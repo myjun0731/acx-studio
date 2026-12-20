@@ -33,6 +33,12 @@ function fakeBin() {
 
 function acx(dir, args, env) {
   const e = Object.assign({}, process.env, env || {})
+  // Windows inherits Path as well as PATH. Only dispatch to the fixture.
+  if (env && env.PATH) {
+    if (process.platform === 'win32') for (const key of Object.keys(e)) if (key !== 'PATH' && key.toUpperCase() === 'PATH') delete e[key]
+    const hit = require(path.join(RUNNER, 'lib', 'adapters.cjs')).resolve('claude', e)
+    assert.equal(hit?.dir, env.PATH.split(path.delimiter)[0])
+  }
   delete e.NODE_TEST_CONTEXT
   const r = spawnSync(process.execPath, [ACX, ...args, '--json'], { cwd: dir, encoding: 'utf8', env: e, timeout: 300000 })
   let json = null
@@ -49,7 +55,7 @@ test('an external implementer: jobs applied per task, secret files and foreign p
   fs.writeFileSync(path.join(dir, 'src', 'settings.js'), 'module.exports = { token: "ghp_' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8" }\n')
   fs.writeFileSync(path.join(dir, 'acx.config.json'), JSON.stringify({ roles: { implementer: 'claude-cli' }, crossReview: { enabled: false, allowExternal: true }, policy: { totalUSD: 1, perCallUSD: 0.1 } }))
   git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'setup')
-  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(dir, { interactive: true })
+  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(require(path.join(RUNNER, 'lib', 'util.cjs')).repoRoot(dir), { interactive: true })
   assert.equal(acx(dir, ['state', 'init', 'j', '--request', 'r', '--host', 'codex']).code, 0)
   const d = path.join(dir, '.sdlc', 'j')
   fs.writeFileSync(path.join(d, '01-analysis.md'), ANALYSIS)
@@ -98,7 +104,7 @@ test('a proposal that breaks the approved checkpoint command stops the later wav
   acx(path.dirname(dir), ['demo', '--dir', dir])
   fs.writeFileSync(path.join(dir, 'acx.config.json'), JSON.stringify({ roles: { implementer: 'claude-cli' }, crossReview: { enabled: false, allowExternal: true }, policy: { totalUSD: 1, perCallUSD: 0.1 } }))
   git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'setup')
-  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(dir, { interactive: true })
+  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(require(path.join(RUNNER, 'lib', 'util.cjs')).repoRoot(dir), { interactive: true })
   acx(dir, ['state', 'init', 'j', '--request', 'r', '--host', 'codex'])
   const d = path.join(dir, '.sdlc', 'j')
   fs.writeFileSync(path.join(d, '01-analysis.md'), ANALYSIS)
@@ -130,7 +136,7 @@ test('a concurrent create rolls back only published files of the interrupted tas
   acx(path.dirname(dir), ['demo', '--dir', dir])
   fs.writeFileSync(path.join(dir, 'acx.config.json'), JSON.stringify({ roles: { implementer: 'claude-cli' }, crossReview: { enabled: false, allowExternal: true }, policy: { totalUSD: 1, perCallUSD: 0.1 } }))
   git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'setup')
-  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(dir, { interactive: true })
+  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(require(path.join(RUNNER, 'lib', 'util.cjs')).repoRoot(dir), { interactive: true })
   acx(dir, ['state', 'init', 'j', '--request', 'r', '--host', 'codex'])
   const d = path.join(dir, '.sdlc', 'j')
   fs.writeFileSync(path.join(d, '01-analysis.md'), ANALYSIS)

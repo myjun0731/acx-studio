@@ -34,6 +34,12 @@ function fakeBin() {
 
 function acx(dir, args, env) {
   const e = Object.assign({}, process.env, env || {})
+  // Windows inherits Path as well as PATH. Only dispatch to the fixture.
+  if (env && env.PATH) {
+    if (process.platform === 'win32') for (const key of Object.keys(e)) if (key !== 'PATH' && key.toUpperCase() === 'PATH') delete e[key]
+    const hit = require(path.join(RUNNER, 'lib', 'adapters.cjs')).resolve('claude', e)
+    assert.equal(hit?.dir, env.PATH.split(path.delimiter)[0])
+  }
   delete e.NODE_TEST_CONTEXT
   const r = spawnSync(process.execPath, [ACX, ...args, '--json'], { cwd: dir, encoding: 'utf8', env: e, timeout: 120000 })
   let json = null
@@ -122,7 +128,7 @@ test('with export allowed the other model family scores the document, and its sc
   const d = path.join(dir, '.sdlc', 'm')
   fs.writeFileSync(path.join(dir, 'acx.config.json'), JSON.stringify({ crossReview: { enabled: true, allowExternal: true }, policy: { totalUSD: 1, perCallUSD: 0.2 } }))
   spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'cfg'], { cwd: dir })
-  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(dir, { interactive: true })
+  require(path.join(RUNNER, 'lib', 'config.cjs')).grantConsent(require(path.join(RUNNER, 'lib', 'util.cjs')).repoRoot(dir), { interactive: true })
   acx(dir, ['state', 'init', 'm', '--request', 'r', '--host', 'codex'])
   const bin = fakeBin()
   const log = path.join(bin, 'log')
