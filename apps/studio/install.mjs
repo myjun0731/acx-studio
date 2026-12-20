@@ -16,7 +16,7 @@ if(fs.existsSync(dest)&&(!fs.existsSync(path.join(dest,'.studio-install'))||fs.l
 fs.mkdirSync(parent,{recursive:true})
 const temp=fs.mkdtempSync(path.join(parent,'stage-'))
 const backup=path.join(parent,'previous-'+randomUUID())
-for(const item of ['apps/studio/host_setup.py','apps/studio/wiki_first.py','apps/studio/launch.mjs','apps/studio/package.json','apps/studio/src','apps/studio/dist','plugins','schemas','acx.config.json']){
+for(const item of ['apps/studio/host_setup.py','apps/studio/wiki_first.py','apps/studio/remote.mjs','apps/studio/launch.mjs','apps/studio/package.json','apps/studio/src','apps/studio/dist','plugins','schemas','acx.config.json']){
   fs.cpSync(path.join(source,item),path.join(temp,item),{recursive:true,filter:p=>{
     if(['node_modules','__pycache__','.git'].includes(path.basename(p)))return false
     if(fs.lstatSync(p).isSymbolicLink())throw Error('Unexpected link: '+p)

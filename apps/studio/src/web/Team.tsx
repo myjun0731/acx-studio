@@ -20,6 +20,7 @@ export default function Team() {
   const [data, setData] = useState<TeamData | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [inviteOrigin,setInviteOrigin]=useState(location.origin)
   const [ticket, setTicket] = useState('')
   const [showLink, setShowLink] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -58,8 +59,9 @@ export default function Team() {
     try {
       const res = await fetch('/v1/team', { method: 'POST', headers: CONTROL, body: JSON.stringify({ name, role }) })
       if (!res.ok) throw new Error(`초대를 만들지 못했습니다 (${res.status})`)
-      const body = (await res.json()) as { ticket?: string }
+      const body = (await res.json()) as { ticket?: string; origin?: string }
       if (!body.ticket) throw new Error('초대 티켓이 없습니다')
+      setInviteOrigin(body.origin??location.origin)
       setTicket(body.ticket)
       setShowLink(false)
       setCopied(false)
@@ -70,6 +72,17 @@ export default function Team() {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function grant(m:Member,role:string){
+    if(!window.confirm(m.name+' · 현재 프로젝트 권한을 '+roleLabel(role as Member['role'])+'(으)로 변경할까요?'))return
+    setBusy(true)
+    try{
+      const res=await fetch('/v1/team',{method:'PATCH',headers:CONTROL,body:JSON.stringify({id:m.id,role})})
+      if(!res.ok)throw Error('역할 변경 실패')
+      await load()
+    }catch(err){setError((err as Error).message)}
+    finally{setBusy(false)}
   }
 
   async function revoke(m: Member) {
@@ -86,7 +99,7 @@ export default function Team() {
     }
   }
 
-  const link = ticket ? `${location.origin}/#${ticket}` : ''
+  const link = ticket ? `${inviteOrigin}/#${ticket}` : ''
 
   async function copy() {
     try {
@@ -124,6 +137,9 @@ export default function Team() {
                   {data.members.map(m => (
                     <li key={m.id}>
                       <span className="team-name">{m.name}</span>
+                      {isOwner&&m.role!=='owner'&&<select disabled={busy} value={m.role} aria-label={m.name+' 프로젝트 역할'} onChange={e=>void grant(m,e.target.value)}>
+                        {INVITE_ROLES.map(r=><option key={r} value={r}>{roleLabel(r)}</option>)}
+                      </select>}
                       <span className={`team-role team-role-${m.role}`}>{roleLabel(m.role)}</span>
                       {isOwner && m.role !== 'owner' && (
                         <button type="button" disabled={busy} onClick={() => void revoke(m)} aria-label={`${m.name} 권한 회수`}>

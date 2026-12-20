@@ -1,5 +1,8 @@
 import {observe,readSnapshot} from './observer.ts'
 import http from 'node:http'
+import https from 'node:https'
+import {TLSSocket} from 'node:tls'
+type Remote={origin:string,cert:Buffer,key:Buffer,ca:Buffer}
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -80,7 +83,7 @@ export function snapshotSink(res:http.ServerResponse){
  }
 }
 
-export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string,editor=false,dev=false){
+export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string,editor=false,dev=false,remote?:Remote){
  if(editor&&!enabled)throw Error('--editor requires --control')
  if(dev&&!editor)throw Error('--dev-tools requires --editor')
  let busy=false
@@ -97,22 +100,30 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   data=value
   for(const send of clients)send(data)
  }
- const server=http.createServer(async(req,res)=>{
+ if(remote){
+  const parsed=new URL(remote.origin)
+  if(parsed.protocol!=='https:'||parsed.origin!==remote.origin)throw Error('Expected exact HTTPS origin')
+ }
+ const handle:http.RequestListener=async(req,res)=>{
   const tracked=metrics.track(res)
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'")
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Referrer-Policy','no-referrer')
   function json(body:unknown,status=200){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(body))}
-  const host='127.0.0.1:'+req.socket.localPort
-  if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return json({error:'Forbidden'},403)
+  const tls=req.socket instanceof TLSSocket?req.socket:undefined
+  const fingerprint=tls?.getPeerCertificate()?.fingerprint256
+  if(tls&&(!tls.authorized||!fingerprint||!remote))return json({error:'Forbidden'},403)
+  const origin=tls?remote!.origin:'http://127.0.0.1:'+req.socket.localPort
+  const host=new URL(origin).host
+  if(req.headers.host!==host||req.headers.origin&&req.headers.origin!==origin)return json({error:'Forbidden'},403)
   const url=req.url?.split('?')[0]??''
-  const member=team.authenticate(req.headers.cookie)
+  const member=team.authenticate(req.headers.cookie,fingerprint)
   if(req.method==='POST'&&url==='/session'){
    if(member)return json({error:'별도 브라우저 프로필에서 초대 링크를 여세요.'},409)
-   const cookie=team.login(String(req.headers['x-token']??''))
+   const cookie=team.login(String(req.headers['x-token']??''),fingerprint)
    if(!cookie)return json({error:'사용할 수 없는 시작 링크입니다.'},401)
-   res.setHeader('Set-Cookie',cookie+'; HttpOnly; SameSite=Strict; Path=/')
+   res.setHeader('Set-Cookie',cookie+(tls?'; Secure':'')+'; HttpOnly; SameSite=Strict; Path=/')
    return json({ok:true,initialSlug})
   }
   try{
@@ -122,23 +133,32 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     return res.end(asset(file))
    }
    if(!member)return json({error:'시작 링크를 다시 열어 주세요.'},401)
-   const owner=member.role==='owner'
+   const role=team.roleIn(member,workspaceId)
+   const owner=role==='owner'
    const denied=(action:string)=>{
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
    }
    if(url==='/v1/team'){
-    if(req.method==='GET')return json(team.view(member))
-    if(!owner||req.headers.origin!=='http://'+host||req.headers['x-studio']!=='control')return denied('team')
+    if(req.method==='GET'){
+     const view=team.view(member)
+     return json({...view,role,members:view.members.map(m=>({...m,role:m.projects[workspaceId]??m.role}))})
+    }
+    if(!owner||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('team')
     let text=''
     req.setEncoding('utf8')
     for await(const chunk of req){text+=chunk;if(text.length>1024)return json({error:'요청 한도 초과'},413)}
     const body=JSON.parse(text)
     if(req.method==='POST'){
-     const ticket=team.invite(body.name,body.role)
+     const ticket=team.invite(body.name,'viewer',{projects:{[workspaceId]:body.role??''}})
      if(!ticket)return json({error:'이름, 역할, 인원 한도를 확인하세요.'},400)
      team.audit(member,'invite','ok')
-     return json({ticket})
+     return json({ticket,origin:remote?.origin})
+    }
+    if(req.method==='PATCH'){
+     if(!body.role||!team.grant(body.id,workspaceId,body.role))return json({error:'역할 변경 실패'},400)
+     team.audit(member,'grant:'+body.role,'ok')
+     return json({ok:true})
     }
     if(req.method==='DELETE'){
      if(!team.revoke(body.id))return json({error:'세션 없음'},404)
@@ -147,12 +167,12 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'Method'},405)
    }
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({role:member.role,enabled:enabled&&member.role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
    if(url==='/v1/dev-tools'){
     // Owner-only, local opt-in: the request names one fixed action and never a command.
     if(!owner||!tools)return denied('dev-tools')
     if(req.method!=='POST')return json({error:'Method'},405)
-    if(req.headers.origin!=='http://'+host||req.headers['x-studio']!=='control')return denied('dev-tools')
+    if(req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('dev-tools')
     let text=''
     req.setEncoding('utf8')
     for await(const chunk of req){text+=chunk;if(text.length>256)return json({error:'요청 한도 초과'},413)}
@@ -174,7 +194,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     try{
      if(req.method==='GET')return json(editorFiles(root))
      if(!write&&req.method!=='POST')return json({error:'Method'},405)
-     if(req.headers.origin!=='http://'+host||req.headers['x-studio']!=='control')return denied('editor')
+     if(req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('editor')
      let body=''
      req.setEncoding('utf8')
      for await(const chunk of req){body+=chunk;if(body.length>1600000)return json({error:'요청 한도 초과'},413)}
@@ -186,12 +206,12 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      return json({error:'대상 파일, 크기, 권한 또는 변경 충돌을 확인하세요.'},409)
     }
    }
-   if(enabled&&req.method==='POST'&&url==='/v1/runs'&&req.headers.origin==='http://'+host&&req.headers['x-studio']==='control'){
+   if(enabled&&req.method==='POST'&&url==='/v1/runs'&&req.headers.origin===origin&&req.headers['x-studio']==='control'){
     let body=''
     req.setEncoding('utf8')
     for await(const chunk of req){body+=chunk;if(body.length>16384)return json({error:'요청 한도 초과'},413)}
     const {slug,request}=JSON.parse(body)
-    if(!team.allowed(member,'create'))return denied('create')
+    if(!team.allowed(member,'create',workspaceId))return denied('create')
     try{
      const result=supervisor.create(slug,request)
      team.audit(member,'create','ok')
@@ -210,20 +230,20 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     if(req.method==='GET'){
      if(command[1]==='evidence')return json({versions:[{...docs(),id:'current',at:new Date().toISOString()},...supervisor.versions(slug)]})
-     return json({...supervisor.view(slug,docs()),role:member.role,enabled:enabled&&member.role!=='viewer'})
+     return json({...supervisor.view(slug,docs()),role,enabled:enabled&&role!=='viewer'})
     }
-    if(enabled&&command[1]==='control'&&req.method==='POST'&&req.headers.origin==='http://'+host&&req.headers['x-studio']==='control'){
+    if(enabled&&command[1]==='control'&&req.method==='POST'&&req.headers.origin===origin&&req.headers['x-studio']==='control'){
      let text=''
      req.setEncoding('utf8')
      for await(const chunk of req){text+=chunk;if(text.length>65536)return json({error:'요청 한도 초과'},413)}
      const body=JSON.parse(text)
      const action=body?.action
      if(!['pause','resume','checkpoint','approve','verify','recovery','step','continue','bind','reconcile'].includes(action))return denied('control')
-     if(!team.allowed(member,action))return denied(action)
+     if(!team.allowed(member,action,workspaceId))return denied(action)
      try{
       const result=await supervisor.apply(slug,body,docs)
       team.audit(member,action,'ok')
-      return json({...result,role:member.role})
+      return json({...result,role})
      }catch(e:any){
       team.audit(member,action,'error')
       if(e.approvalRejected===true)return json({error:'승인 거절 · '+clean(e.message,180)},409)
@@ -232,7 +252,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'제어 비활성'},403)
    }
-   if(diagnostics&&req.method==='POST'&&url==='/v1/diagnostics'&&req.headers.origin==='http://'+host&&req.headers['x-check']==='hosts'){
+   if(diagnostics&&req.method==='POST'&&url==='/v1/diagnostics'&&req.headers.origin===origin&&req.headers['x-check']==='hosts'){
     if(!owner)return denied('diagnostics')
     if(busy)return json({error:'검사 중'},409)
     busy=true
@@ -268,9 +288,13 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    }
   }catch{return json({error:'파일이 없거나 안전하게 읽을 수 없습니다.'},422)}
   json({error:'Not found'},404)
- })
- server.on('close',()=>{stop?.();supervisor.close();tools?.close()})
- return {server,ticket:team.ticket}
+ }
+ const server=http.createServer(handle)
+ const secure=remote?https.createServer({cert:remote.cert,key:remote.key,ca:remote.ca,
+  minVersion:'TLSv1.3',requestCert:true,rejectUnauthorized:true},handle):undefined
+ if(secure)secure.maxConnections=64
+ server.on('close',()=>{secure?.closeAllConnections();secure?.close();team.dispose();stop?.();supervisor.close();tools?.close()})
+ return {server,secure,ticket:team.ticket}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const editor=process.argv.includes('--editor')

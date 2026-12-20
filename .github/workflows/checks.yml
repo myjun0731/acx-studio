@@ -28,7 +28,8 @@ jobs:
       - name: Release consistency and wiki intent
         run: |
           python -B scripts/studio_release.py check
-          python -B apps/studio/tests/wiki_topic_test.py
+          python -B scripts/test_studio_release.py
+          python -B -m unittest discover -s apps/studio/tests -p '*_test.py'
       - name: git identity for the throwaway test repositories
         run: |
           git config --global user.name "acx ci"
@@ -93,6 +94,8 @@ jobs:
           node tests/browser.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/dashboard.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/browser-editor.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/browser-control.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

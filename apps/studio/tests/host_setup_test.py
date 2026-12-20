@@ -87,6 +87,15 @@ class HostSetup(unittest.TestCase):
         self.assertIsNone(wiki.topic('ACX Studio 위키 제외',''))
         self.assertEqual(wiki.topic('ACX Studio 기록',''),'ACX Studio')
 
+    def test_refresh_ranker(self):
+        target=self.data/h.VERSION/'apps/studio/wiki_first.py'
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes((h.HERE/'wiki_first.py').read_bytes())
+        sample=b"  runtime=Path.home()/'.local/share/acx-studio/1.0.0/apps/studio/wiki_first.py'\r\n  runpy.run_path(str(runtime))['ranked_paths']"
+        self.assertEqual(h.refresh_ranker(sample),sample.replace(b'1.0.0',h.VERSION.encode()))
+        for data in [sample+sample,sample.splitlines()[0],sample.replace(b'1.0.0',b'999.0.0')]:
+            self.assertEqual(h.refresh_ranker(data),data)
+
     def test_safety(self):
         self.cli('--apply','--host','codex','--shell','other')
         backup, = (self.data/'backups').iterdir()

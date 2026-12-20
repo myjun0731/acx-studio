@@ -1,6 +1,6 @@
 {
   "name": "mobile",
-  "version": "2.5.0",
+  "version": "3.0.0",
   "description": "모바일 스킬: Android/KMP·Compose·Flutter/Dart.",
   "skills": "./skills/"
 }
