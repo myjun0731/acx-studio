@@ -41,6 +41,29 @@ function read(file:string){
  }
  return mask(raw)
 }
+// Retain only the latest snapshot for a slow connection, never a queue.
+export function snapshotSink(res:http.ServerResponse){
+ let waiting=false,closed=false,latest:any
+ function flush(){
+  waiting=false
+  if(closed||res.destroyed||res.writableEnded)return
+  if(res.writableNeedDrain){
+   waiting=true
+   res.once('drain',flush)
+   return
+  }
+  const value=latest
+  latest=undefined
+  res.write('event: snapshot\ndata: '+JSON.stringify(value)+'\n\n')
+ }
+ res.once('close',()=>{closed=true;latest=undefined;res.off('drain',flush)})
+ return (value:any)=>{
+  if(closed)return
+  latest=value
+  if(!waiting)flush()
+ }
+}
+
 export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string){
  let busy=false
  const root=fs.realpathSync(dir)
@@ -48,13 +71,12 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  if(!fs.statSync(root).isDirectory())throw Error('Invalid workspace')
  let ticket=randomBytes(32).toString('hex')
  const cookie='studio_'+randomBytes(5).toString('hex')+'='+randomBytes(32).toString('hex')
- const clients=new Set<http.ServerResponse>()
+ const clients=new Set<ReturnType<typeof snapshotSink>>()
  let data:any,stop:(()=>void)|undefined
  function publish(value:any){
   data=value
-  for(const res of clients)if(!res.writableNeedDrain)send(res)
+  for(const send of clients)send(data)
  }
- function send(res:http.ServerResponse){res.write('event: snapshot\ndata: '+JSON.stringify(data)+'\n\n')}
  const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'")
@@ -116,9 +138,11 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    if(url==='/v1/events'){
     res.setHeader('Content-Type','text/event-stream')
     res.writeHead(200)
-    clients.add(res)
-    if(!stop)stop=observe(root,publish);if(data)send(res)
-    res.on('close',()=>{clients.delete(res);if(!clients.size){stop?.();stop=undefined;data=undefined}})
+    const send=snapshotSink(res)
+    clients.add(send)
+    if(data)send(data)
+    if(!stop)stop=observe(root,publish)
+    res.on('close',()=>{clients.delete(send);if(!clients.size){stop?.();stop=undefined;data=undefined}})
     return
    }
    if(url==='/v1/runs'){return json(data??{...readSnapshot(root),freshness:"live",apiVersion:1})}

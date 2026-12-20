@@ -70,7 +70,9 @@ jobs:
           New-Item -ItemType Directory -Force $env:CLAUDE_CONFIG_DIR | Out-Null
           python -B scripts/check_windows_links.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --test tests/runner/cross.test.cjs tests/runner/lifecycle-integration.test.cjs
+          node --test "tests/runner/*.test.cjs"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node apps/studio/tests/resilience.mjs
       - name: Studio local contracts and release paths
         working-directory: apps/studio
         shell: pwsh

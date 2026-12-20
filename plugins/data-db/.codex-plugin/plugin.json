@@ -1,6 +1,6 @@
 {
   "name": "data-db",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "데이터·DB 스킬·에이전트: PostgreSQL·MySQL 스키마 설계·쿼리 튜닝·마이그레이션·대량 적재·ClickHouse·Redis 스킬 9개, DB 설계·최적화·리뷰 에이전트 4개, 이관 점검 동적 워크플로 4개.",
   "skills": "./skills/"
 }

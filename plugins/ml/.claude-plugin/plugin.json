@@ -1,6 +1,6 @@
 {
   "name": "ml",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "머신러닝 스킬: PyTorch 패턴, ML 도입 플레이북, 추천 파이프라인 설계, 벵골어 NLP, MLE 워크플로.",
   "author": {
     "name": "Kim Myoung-jun"

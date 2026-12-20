@@ -49,7 +49,7 @@ if(!isMainThread&&workerData?.acxSnapshot===true){
 }
 
 // Request one snapshot at a time. Missed ticks never queue while a reader is busy.
-export function observe(root:string,publish:(data:any)=>void):()=>void{
+export function observe(root:string,publish:(data:any)=>void,spawn=()=>new Worker(new URL(import.meta.url),{workerData:{acxSnapshot:true,root},execArgv:[]})):()=>void{
  let stopped=false, failures=0,seq=0
  let last:any={root:path.basename(root),runs:[],totals:{},problems:[]}
  let active:Worker|undefined, retry:NodeJS.Timeout|undefined, tick:NodeJS.Timeout|undefined, watchdog:NodeJS.Timeout|undefined
@@ -68,12 +68,12 @@ export function observe(root:string,publish:(data:any)=>void):()=>void{
   function fail(){
    if(stopped||active!==worker)return
    clear()
-   const exhausted=failures>=5
-   if(!exhausted)retry=setTimeout(start,1000*2**failures++)
-   publish({...last,epoch,seq:++seq,apiVersion:1,freshness:'stale',problems:[...last.problems,exhausted?'Reconnect required':'Workspace unavailable']})
+   const cooldown=failures>=5
+   retry=setTimeout(start,cooldown?30000:1000*2**failures++)
+   publish({...last,epoch,seq:++seq,apiVersion:1,freshness:'stale',problems:[...last.problems,cooldown?'Workspace unavailable, retrying in 30s':'Workspace unavailable']})
   }
   try{
-   worker=new Worker(new URL(import.meta.url),{workerData:{acxSnapshot:true,root},execArgv:[]})
+   worker=spawn()
    active=worker
   }catch{fail();return}
   worker.on('error',fail)
