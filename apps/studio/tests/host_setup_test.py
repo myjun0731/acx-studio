@@ -25,6 +25,22 @@ class HostSetup(unittest.TestCase):
         with patch.object(sys,'argv',['host_setup',*args]):
             h.main()
 
+    def test_standalone_upgrade(self):
+        root = self.home/'.codex'
+        old = self.data/'1.0.0'
+        h.write(old/'.studio-install',b'1.0.0')
+        for name in ('studio.mjs','SKILL.md'):
+            h.write(old/'plugins/sdlc/skills/studio'/name,b'old')
+            h.write(root/'skills/studio'/name,b'old')
+            h.write(self.data/h.VERSION/'plugins/sdlc/skills/studio'/name,b'new')
+        args = ['--apply','--standalone','--host','codex']
+        self.cli(*args)
+        launcher = root/'skills/studio/studio.mjs'
+        self.assertEqual(launcher.read_bytes(),b'new')
+        launcher.write_bytes(b'manual')
+        self.assertRaises(ValueError,self.cli,*args)
+        self.assertEqual(launcher.read_bytes(), b'manual')
+
     def test_guide_upgrade(self):
         guide = self.home/'.codex/AGENTS.md'
         prefix = '~/.codex/plugins/cache/acx-studio/sdlc/'

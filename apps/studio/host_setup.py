@@ -136,6 +136,29 @@ def tune(text, powershell):
         raise ValueError('Unsupported TOML syntax')
     return text
 
+def standalone_changes(root):
+    names = ('SKILL.md', 'studio.mjs')
+    target = root/'skills/studio'
+    rel = Path('plugins/sdlc/skills/studio')
+    current = [read(target/name) for name in names]
+    payload = [read(DATA/VERSION/rel/name) for name in names]
+    if not all(payload):
+        raise ValueError('Install the Studio runtime first')
+    if any(x is not None for x in current) and current != payload:
+        # Only a complete, byte-identical pair from an older managed install
+        # is eligible. Partial, user-edited and newer installs stay untouched.
+        for old in DATA.iterdir():
+            if not re.fullmatch(r'\d+\.\d+\.\d+', old.name):
+                continue
+            if tuple(map(int,old.name.split('.'))) >= tuple(map(int,VERSION.split('.'))):
+                continue
+            if (read(old/'.studio-install') == old.name.encode() and all(current)
+                    and current == [read(old/rel/name) for name in names]):
+                break
+        else:
+            raise ValueError(f'Review conflicting skill: {target}')
+    return zip((target/name for name in names), current, payload)
+
 def setup(args):
     changes = {}
     def plan(p, old, new, enabled=True):
@@ -154,12 +177,7 @@ def setup(args):
         installed = root / f'plugins/cache/acx-studio/sdlc/{VERSION}/skills/studio/studio.mjs'
         print('Marketplace launcher', installed.is_file())
         if args.standalone and not installed.is_file():
-            for name in ['SKILL.md','studio.mjs']:
-                target = root / 'skills/studio' / name
-                source = DATA / VERSION / 'plugins/sdlc/skills/studio' / name
-                previous, payload = read(target), read(source)
-                if not payload or (previous is not None and previous != payload):
-                    raise ValueError(f'Install runtime or review conflicting skill: {target}')
+            for target, previous, payload in standalone_changes(root):
                 plan(target,previous,payload)
         guide = root / ('AGENTS.md' if host=='codex' else 'CLAUDE.md')
         old = read(guide)
