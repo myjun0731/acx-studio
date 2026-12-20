@@ -1,6 +1,6 @@
 {
   "name": "arch",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "설계 역할 플러그인: 아키텍처, API·계약, ADR, 설계안 비교를 맡는다. 구현 패턴은 build가 맡는다.",
   "author": {
     "name": "Kim Myoung-jun"

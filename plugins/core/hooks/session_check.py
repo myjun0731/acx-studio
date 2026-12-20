@@ -34,11 +34,35 @@ def config_dir():
     return Path(v).expanduser() if v else Path.home() / ".claude"
 
 
+def settings_dir(cwd):
+    """Folder whose .claude/ holds the project and local settings for this session: the nearest folder from cwd up to
+    CLAUDE_PROJECT_DIR (both included) that has .claude/, else the project dir. When cwd is not inside
+    CLAUDE_PROJECT_DIR (or it is unset) only cwd itself is used: the walk never leaves the project, so it cannot pick
+    up the user's ~/.claude or another folder's settings."""
+    if not cwd:
+        return None
+    proj = os.environ.get("CLAUDE_PROJECT_DIR")
+    if not (proj and _covers(proj, cwd)):
+        return Path(cwd)
+    top = Path(os.path.abspath(proj))
+    d = Path(os.path.abspath(cwd))
+    while True:
+        try:
+            if (d / ".claude").is_dir():
+                return d
+        except Exception:
+            pass
+        if os.path.normcase(str(d)) == os.path.normcase(str(top)) or d.parent == d:
+            return top
+        d = d.parent
+
+
 def enabled_state(cwd):
     """Merge enabledPlugins in user -> project -> local order and return {'<name>@<marketplace>': value}."""
     files = [config_dir() / "settings.json"]
-    if cwd:
-        files += [Path(cwd) / ".claude" / "settings.json", Path(cwd) / ".claude" / "settings.local.json"]
+    base = settings_dir(cwd)
+    if base is not None:
+        files += [base / ".claude" / "settings.json", base / ".claude" / "settings.local.json"]
     state = {}
     for f in files:
         try:

@@ -36,6 +36,11 @@ def sync(new=None):
     old = version()
     if new is not None:
         validate(new)
+        if tuple(map(int,new.split('.'))) <= tuple(map(int,old.split('.'))):
+            raise ValueError('Release version must increase')
+        if subprocess.run(['git','tag','--list',f'v{new}'], cwd=ROOT, check=True,
+                          stdout=subprocess.PIPE).stdout.strip():
+            raise ValueError('Existing release tag')
     files = {}
     writer = ROOT/'plugins/runguard/hooks/rg_runs.py'
     data = writer.read_text('utf8')
@@ -87,6 +92,9 @@ def pack(out):
     run(shutil.which('npm') or 'npm','--prefix',str(APP),'run','build')
     out.mkdir(parents=True,exist_ok=True)
     dest = out/f'ACX-Studio-{version()}.zip'
+    checksum = dest.with_suffix('.zip.sha256')
+    if dest.exists() or checksum.exists():
+        raise FileExistsError('Release output already exists')
     source = git('archive','--format=zip',head)
     if git('status','--porcelain') or git('rev-parse','HEAD').decode().strip()!=head:
         raise ValueError('Source changed during build')
@@ -110,7 +118,8 @@ def pack(out):
         if z.testzip() or not z.read('apps/studio/dist/index.html'):
             raise ValueError('Invalid Studio archive')
     digest = hashlib.sha256(dest.read_bytes()).hexdigest()
-    dest.with_suffix('.zip.sha256').write_text(f'{digest}  {dest.name}\n',encoding='ascii',newline='\n')
+    with checksum.open('x', encoding='ascii', newline='\n') as stream:
+        stream.write(f'{digest}  {dest.name}\n')
     print(head, dest, digest)
 
 

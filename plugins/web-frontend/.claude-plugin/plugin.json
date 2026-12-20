@@ -1,6 +1,6 @@
 {
   "name": "web-frontend",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "웹 프론트엔드 스킬: React·Vue·Angular·Nuxt·Next.js·Vite 패턴, 접근성(WCAG)·i18n·모션·디자인 시스템·SEO.",
   "author": {
     "name": "Kim Myoung-jun"
