@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
 import {localTeam} from './team.ts'
+import {edit,editorFiles} from './editor.ts'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {inspect,plan} from './studio.ts'
@@ -65,7 +66,8 @@ export function snapshotSink(res:http.ServerResponse){
  }
 }
 
-export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string){
+export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string,editor=false){
+ if(editor&&!enabled)throw Error('--editor requires --control')
  let busy=false
  const root=fs.realpathSync(dir)
  const supervisor=control(root,enabled,storage)
@@ -126,7 +128,25 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'Method'},405)
    }
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({role:member.role,enabled:enabled&&member.role!=='viewer'})
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({role:member.role,enabled:enabled&&member.role!=='viewer',editor:owner&&editor})
+   if(url==='/v1/editor'){
+    if(!owner||!editor)return denied('editor')
+    const write=req.method==='PUT'
+    try{
+     if(req.method==='GET')return json(editorFiles(root))
+     if(!write&&req.method!=='POST')return json({error:'Method'},405)
+     if(req.headers.origin!=='http://'+host||req.headers['x-studio']!=='control')return denied('editor')
+     let body=''
+     req.setEncoding('utf8')
+     for await(const chunk of req){body+=chunk;if(body.length>1600000)return json({error:'요청 한도 초과'},413)}
+     const doc=edit(root,JSON.parse(body),write)
+     team.audit(member,write?'save':'open','ok')
+     return json(doc)
+    }catch{
+     team.audit(member,write?'save':'open','error')
+     return json({error:'대상 파일, 크기, 권한 또는 변경 충돌을 확인하세요.'},409)
+    }
+   }
    if(enabled&&req.method==='POST'&&url==='/v1/runs'&&req.headers.origin==='http://'+host&&req.headers['x-studio']==='control'){
     let body=''
     req.setEncoding('utf8')
@@ -165,7 +185,11 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
       const result=await supervisor.apply(slug,body,docs)
       team.audit(member,action,'ok')
       return json({...result,role:member.role})
-     }catch(e:any){team.audit(member,action,'error');return json({error:e.code?'로컬 상태 확인 필요':clean(e.message,180)},409)}
+     }catch(e:any){
+      team.audit(member,action,'error')
+      if(e.approvalRejected===true)return json({error:'승인 거절 · '+clean(e.message,180)},409)
+      return json({error:e.code?'로컬 상태 확인 필요':clean(e.message,180)},409)
+     }
     }
     return json({error:'제어 비활성'},403)
    }
@@ -203,7 +227,9 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  return {server,ticket:team.ticket}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const {server,ticket}=studio(process.argv[2]==='--demo'?demo():process.argv[2]||process.cwd(),process.argv.includes('--diagnostics'),process.argv.includes('--control')&&process.argv[2]!=='--demo')
+ const editor=process.argv.includes('--editor')
+ if(editor&&(!process.argv.includes('--control')||process.argv.includes('--demo')))throw Error('--editor requires --control and a trusted project')
+ const {server,ticket}=studio(process.argv[2]==='--demo'?demo():process.argv[2]||process.cwd(),process.argv.includes('--diagnostics'),process.argv.includes('--control')&&process.argv[2]!=='--demo',undefined,undefined,editor)
  process.on('SIGINT',()=>process.exit())
  const port=Number(process.argv.find(arg=>arg.startsWith('--port='))?.slice(7)||0)
  if(port!==0&&(!Number.isInteger(port)||port<1024||port>65535))throw Error('Invalid local port')

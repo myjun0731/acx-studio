@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "unitId": "toolu_01ExampleTest000000002",
+  "parentId": null,
+  "layer": 3,
+  "kind": "workflow",
+  "name": "sdlc:test",
+  "status": "failed",
+  "artifacts": [
+    {"path": ".sdlc/demo-feature/04-test.md", "kind": "record"}
+  ],
+  "changedFiles": [
+    "tests/test_price.py",
+    "tests/test_discount.py"
+  ],
+  "signals": {
+    "testsPass": false,
+    "buildOk": null,
+    "lintOk": null,
+    "unresolvedHigh": null,
+    "checkRefs": null,
+    "checkSkills": null
+  },
+  "summary": "test passed=false total=14 failed=2"
+}

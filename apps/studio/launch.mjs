@@ -48,9 +48,9 @@ export async function openBrowser(url) {
 }
 
 async function worker() {
-  const [{root,control,task,base,id}]=await once(process,'message')
+  const [{root,control,task,base,id,editor}]=await once(process,'message')
   const {studio}=await import('./src/server.ts')
-  const {server,ticket}=studio(root,false,control,undefined,task?.slug)
+  const {server,ticket}=studio(root,false,control,undefined,task?.slug,editor)
   const marker=path.join(base,id+'.run')
   let last=Date.now(),connected=0
   server.on('request',(req,res)=>{
@@ -64,7 +64,7 @@ async function worker() {
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   const port=server.address().port
-  fs.writeFileSync(marker,JSON.stringify({root,port,control}),{flag:'wx',mode:0o600})
+  fs.writeFileSync(marker,JSON.stringify({root,port,control,editor}),{flag:'wx',mode:0o600})
   process.on('exit',()=>{try{fs.unlinkSync(marker)}catch{}})
   let run
   if(task) {
@@ -80,13 +80,13 @@ async function worker() {
 
 export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.cwd()}={}) {
   if(argv.includes('--help')) return [
-    'open [--project PATH | --recent N] [--task SLUG --request TEXT --host codex|claude] [--control]',
+    'open [--project PATH | --recent N] [--task SLUG --request TEXT --host codex|claude] [--control [--editor]]',
     'list | forget N | clear | running | stop ID',
     'Recent numbers start at 1. Browser is read-only unless --control is requested.'
   ]
   const {values:v,positionals}=parseArgs({args:argv,allowPositionals:true,options:{
     project:{type:'string'},host:{type:'string'},recent:{type:'string'},
-    task:{type:'string'},request:{type:'string'},control:{type:'boolean'}
+    task:{type:'string'},request:{type:'string'},control:{type:'boolean'},editor:{type:'boolean'}
   }})
   const [action='open',arg]=positionals
   if(!['open','list','forget','clear','stop','running'].includes(action) ||
@@ -122,6 +122,7 @@ export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.
       throw Error('작업 ID, 요청 내용과 호스트가 필요합니다.')
     task={slug:v.task,request:v.request.trim(),host:v.host}
   }
+  if(v.editor&&!v.control) throw Error('편집은 신뢰하는 프로젝트에서 --control --editor 옵션을 함께 사용하세요.')
   if(task||v.control){
     if(!exists(path.join(root,'.git'))) throw Error('작업 생성 및 제어에는 Git 프로젝트가 필요합니다.')
     const runs=path.join(root,'.sdlc')
@@ -138,7 +139,7 @@ export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.
       child.once('error',reject)
       child.once('exit',()=>{clearTimeout(timer);reject(Error('서버 시작 실패'))})
       child.once('message',msg=>{clearTimeout(timer);msg.error?reject(Error(msg.error)):resolve(msg)})
-      child.send({id,base,root,control:!!v.control,task})
+      child.send({id,base,root,control:!!v.control,editor:!!v.editor,task})
     })
     let authenticated=false
     child.on('message',msg=>{if(msg.authenticated) authenticated=true})
@@ -155,7 +156,7 @@ export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.
     child.unref()
   }
   save(base,[root,...list(base).filter(p=>p!==root)])
-  return {id,root,port:ready.port,control:!!v.control,browserConnected:ready.browserConnected,run:ready.run}
+  return {id,root,port:ready.port,control:!!v.control,editor:!!v.editor,browserConnected:ready.browserConnected,run:ready.run}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===file) {
   if(process.argv[2]==='--worker'&&process.send){

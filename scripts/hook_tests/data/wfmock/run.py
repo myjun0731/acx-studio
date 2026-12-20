@@ -182,6 +182,8 @@ def main(argv):
                 return call(argv2 + ["--renames", tmp] + extra)
             finally:
                 os.unlink(tmp)
+        if "--renames" not in extra and spec.get("renames"):
+            extra += ["--renames", rel(HERE / "renames/studio.json")]
         return call(argv2 + extra)
     names = sorted(p.stem for p in (HERE / "cases").glob("*.json")
                    if case_spec(p.stem).get("golden") == f"golden/{p.stem}.trace.json") if rest == ["--all"] else rest

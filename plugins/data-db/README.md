@@ -8,8 +8,8 @@ ACX Studio 1.0.0
 
 - [clickhouse-io](skills/clickhouse-io/SKILL.md)
 - [data-throughput-accelerator](skills/data-throughput-accelerator/SKILL.md)
-- [database-migration](skills/database-migration/SKILL.md)
-- [database-migrations](skills/database-migrations/SKILL.md)
+- [database-migration](skills/database-migration/SKILL.md) — 서로 다른 플랫폼이나 ORM 간 데이터 이관, 변환, 전환과 복구 계획에 사용합니다.
+- [database-migrations](skills/database-migrations/SKILL.md) — 기존 서비스에서 스키마를 단계별로 변경하거나 인덱스를 추가하고 데이터를 배치로 채울 때 사용합니다.
 - [mysql-patterns](skills/mysql-patterns/SKILL.md)
 - [postgres-patterns](skills/postgres-patterns/SKILL.md)
 - [postgresql-table-design](skills/postgresql-table-design/SKILL.md)

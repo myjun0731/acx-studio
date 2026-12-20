@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "seq": 8,
+  "ts": "2026-12-01T09:12:31Z",
+  "event": "Breaker",
+  "tool_name": null,
+  "sessionId": "example-session-1",
+  "agentId": null,
+  "unitId": null,
+  "ok": null,
+  "summary": "stop unmet: testsPass",
+  "sig": null,
+  "kind": "stop",
+  "action": "would_block"
+}

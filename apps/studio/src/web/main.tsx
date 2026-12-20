@@ -3,6 +3,8 @@ import { StrictMode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import Tools from './Tools';
+import {lazy,Suspense} from 'react';
+const Editor=lazy(()=>import('./Editor'));
 import Team from './Team';
 import './styles.css';
 import {DashboardMenu,Icon,metrics,tools,useDashboard} from './Dashboard';
@@ -801,6 +803,13 @@ function StatusRing({ totals, fallback }: { totals: Record<string, unknown>; fal
 }
 
 function App() {
+  const [editorEnabled,enableEditor] = useState(false)
+  useEffect(()=>{
+    const ac=new AbortController()
+    fetch('/v1/capabilities',{signal:ac.signal}).then(res=>res.json())
+      .then(v=>enableEditor(v.editor===true)).catch(()=>{})
+    return ()=>ac.abort()
+  },[])
   const { data, error, conn, reload } = useSnapshot();
   const initial = useMemo(readHash, []);
   const [selected, setSelected] = useState(initial.slug);
@@ -981,6 +990,7 @@ function App() {
         <div className="scrim" onClick={() => setNavOpen(false)} aria-hidden />
         <main ref={mainRef} tabIndex={0} aria-label="프로젝트 작업 영역" className="main">
           <div className="dash-title"><div><span className="eyebrow">WORKSPACE</span><h2>프로젝트 현황 {c.metrics.length>0&&<button className="metric-toggle" aria-label="현황 지표 전환" aria-expanded={!collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'펼치기 ＋':'접기 −'}</button>}</h2></div><NewRun/></div>
+          {editorEnabled && <Suspense fallback={<p>편집기 준비 중…</p>}><Editor/></Suspense>}
           <Attention runs={data?.runs??[]} jump={jumpIssue}/>
           {c.metrics.length>0 && data?.totals != null && typeof data.totals === 'object' && Object.keys(data.totals as object).length > 0 && (
             <div hidden={collapsed} className="totals">

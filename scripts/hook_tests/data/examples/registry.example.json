@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "exhaustive": false,
+  "entries": [
+    {
+      "kind": "plugin",
+      "name": "runguard",
+      "marketplace": "example-market",
+      "version": "0.6.0"
+    },
+    {
+      "kind": "plugin",
+      "name": "qa",
+      "marketplace": "example-market"
+    },
+    {
+      "kind": "plugin",
+      "name": "example-formatter"
+    },
+    {
+      "kind": "skill",
+      "name": "example-review"
+    },
+    {
+      "kind": "mcp",
+      "name": "example-docs"
+    }
+  ]
+}

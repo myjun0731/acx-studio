@@ -25,6 +25,17 @@ class HostSetup(unittest.TestCase):
         with patch.object(sys,'argv',['host_setup',*args]):
             h.main()
 
+    def test_guide_upgrade(self):
+        guide = self.home/'.codex/AGENTS.md'
+        prefix = '~/.codex/plugins/cache/acx-studio/sdlc/'
+        note = 'sdlc:studio 우선 ' + prefix + '0.9.0/skills/studio/SKILL.md'
+        h.write(guide, note.encode())
+        self.cli('--apply')
+        self.assertEqual(guide.read_text('utf8'), note)
+        h.write(self.home/prefix[2:]/h.VERSION/'skills/studio/studio.mjs', b'// installed')
+        self.cli('--apply')
+        self.assertEqual(guide.read_text('utf8'), note.replace('0.9.0', h.VERSION))
+
     def test_repair(self):
         config = self.home/'.codex/config.toml'
         old = b'[skills]\nmax_context_tokens=20 # keep\n[computer_use.windows.always_allowed_app_ids]\n"obsidian.exe" = true\n'

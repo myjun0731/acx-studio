@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "plugin",
+      "name": "runguard",
+      "marketplace": "example-market"
+    },
+    {
+      "kind": "plugin",
+      "marketplace": "example-market",
+      "version": "0.1.0"
+    }
+  ]
+}

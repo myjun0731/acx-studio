@@ -1028,6 +1028,8 @@ def main():
     ap = argparse.ArgumentParser(description="hook test harness")
     ap.add_argument("-k", action="append", default=[], metavar="PREFIX", help="case id prefix (repeatable)")
     ap.add_argument("--cases", action="append", default=[], metavar="FILE", help="case file (repeatable)")
+    ap.add_argument("--suite", choices=["all","studio","historical"], default="all",
+                    help="default all preserves the complete corpus. Studio excludes only listed retired ACT contracts.")
     ap.add_argument("--list", action="store_true", help="case count per group")
     ap.add_argument("--list-ids", action="store_true", help="every case id")
     ap.add_argument("--self-test", action="store_true")
@@ -1044,6 +1046,13 @@ def main():
         for e in errors:
             print(f"[hooktest] ERROR {e}")
         sys.exit(2)
+    if a.suite != "all":
+        history = json.loads((CASES_DIR / "historical.json").read_text(encoding="utf-8"))
+        retired = {key for ids in history.values() for key in ids}
+        if not a.cases and (retired - {c["id"] for c in cases} or len(retired) != sum(map(len, history.values()))):
+            ap.error("historical inventory contains unknown or duplicate case IDs")
+        cases = [c for c in cases if (c["id"] in retired) == (a.suite == "historical")]
+        print(f"[hooktest] suite={a.suite} historical inventory={len(retired)}; see scripts/hook_tests/historical.json", file=sys.stderr)
     bare = kinds_without_sentinel(cases)
     if bare and a.cases and not a.strict_sentinels:
         print(f"[hooktest] WARN no sentinel for kind {','.join(bare)} in the given case files", file=sys.stderr)

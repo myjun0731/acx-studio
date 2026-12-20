@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "unitId": "toolu_01ExampleReview00000003",
+  "parentId": null,
+  "layer": 3,
+  "kind": "workflow",
+  "name": "sdlc:review",
+  "status": "done",
+  "artifacts": [
+    {"path": ".sdlc/demo-feature/05-review.md", "kind": "record"}
+  ],
+  "changedFiles": [],
+  "signals": {
+    "testsPass": true,
+    "buildOk": null,
+    "lintOk": null,
+    "unresolvedHigh": 0,
+    "checkRefs": null,
+    "checkSkills": null
+  },
+  "summary": "review confirmed=4 fixed=4 unresolvedHigh=0"
+}

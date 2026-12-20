@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "unitId": "toolu_01ExampleImplement0001",
+  "parentId": null,
+  "layer": 3,
+  "kind": "workflow",
+  "name": "sdlc:implement",
+  "status": "done",
+  "artifacts": [
+    {"path": ".sdlc/demo-feature/03-implementation.md", "kind": "record"}
+  ],
+  "changedFiles": [
+    "src/cart/price.py",
+    "src/cart/discount.py",
+    "README.md"
+  ],
+  "signals": {
+    "testsPass": null,
+    "buildOk": true,
+    "lintOk": null,
+    "unresolvedHigh": null,
+    "checkRefs": null,
+    "checkSkills": null
+  },
+  "summary": "implement done 3/3, failed 0"
+}

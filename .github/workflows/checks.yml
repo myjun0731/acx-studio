@@ -33,6 +33,10 @@ jobs:
         run: |
           git config --global user.name "acx ci"
           git config --global user.email "ci@example.invalid"
+      - name: Linked files and hook regressions on a symlink-capable filesystem
+        run: |
+          python -B scripts/test_hooks.py --suite studio --fail-on-skip -k rgcore.log.symlink -k sec.l6.outside -k studio.
+          node --test --test-name-pattern="a linked untracked file" tests/runner/export-policy.test.cjs
       - run: python -B scripts/test_acx_auto.py
       - run: python scripts/check_refs.py
       - run: python scripts/check_skills.py
@@ -91,3 +95,5 @@ jobs:
           node tests/dashboard.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/browser-control.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/launcher.mjs

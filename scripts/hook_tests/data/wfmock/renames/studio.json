@@ -1,0 +1,10 @@
+{
+  "pairs": {
+    "dev-toolkit:architect": "arch:architect",
+    "dev-toolkit:build-error-resolver": "build:build-error-resolver",
+    "dev-toolkit:test-automator": "qa:test-automator",
+    "dev-toolkit:impact-analysis": "research:impact-analysis",
+    "dev-toolkit:sql-db-audit": "data-db:sql-db-audit",
+    "dev-toolkit:migration-verify": "data-db:migration-verify"
+  }
+}

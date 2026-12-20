@@ -1,0 +1,6 @@
+{"id": "studio.release", "kind": "cmd", "cwd": "repo", "argv": ["python", "-B", "scripts/studio_release.py", "check"], "env": {"PYTHONUTF8": "1"}, "timeoutSec": 120, "expect": {"exit": 0}}
+{"id": "studio.hosts", "kind": "cmd", "cwd": "repo", "argv": ["python", "-B", "scripts/hosts.py", "--check"], "env": {"PYTHONUTF8": "1"}, "timeoutSec": 120, "expect": {"exit": 0}}
+{"id": "studio.refs", "kind": "cmd", "cwd": "repo", "argv": ["python", "-B", "scripts/check_refs.py"], "env": {"PYTHONUTF8": "1"}, "timeoutSec": 120, "expect": {"exit": 0}}
+{"id": "studio.skills", "kind": "cmd", "cwd": "repo", "argv": ["python", "-B", "scripts/check_skills.py"], "env": {"PYTHONUTF8": "1"}, "timeoutSec": 120, "expect": {"exit": 0}}
+{"id": "studio.wiki", "kind": "cmd", "cwd": "repo", "argv": ["python", "-B", "apps/studio/tests/wiki_topic_test.py"], "env": {"PYTHONUTF8": "1"}, "timeoutSec": 120, "expect": {"exit": 0}}
+{"id": "studio.pack", "kind": "cmd", "cwd": "repo", "argv": ["python", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_studio_release.py"], "env": {"PYTHONUTF8": "1"}, "timeoutSec": 120, "expect": {"exit": 0}}

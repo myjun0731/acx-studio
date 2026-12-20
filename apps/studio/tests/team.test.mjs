@@ -45,6 +45,14 @@ test('team role boundaries, one-time links and revocation on real local server',
  const view=await (await call(viewer,undefined,'control/demo')).json()
  assert.equal(view.role,'viewer')
  assert.equal(view.enabled,false)
+ fs.writeFileSync(path.join(root,'.sdlc','demo','01-analysis.md'),'incomplete')
+ const review=await (await call(reviewer,undefined,'control/demo')).json()
+ const request={action:'approve',token:review.token,operationId:'review-1'}
+ for(let attempt=0;attempt<2;attempt++){
+  const rejected=await call(reviewer,request,'control/demo')
+  assert.equal(rejected.status,409)
+  assert.match((await rejected.json()).error,/승인 거절/)
+ }
  for(const [user,action] of [[operator,'approve'],[operator,'reconcile'],[reviewer,'pause'],[viewer,'verify']]){
   assert.equal((await call(user,{action},'control/demo')).status,403)
  }

@@ -166,6 +166,12 @@ def setup(args):
         s = (old or b'').decode('utf-8')
         if not ('sdlc:studio' in s and '우선' in s):
             plan(guide,old,(s+'\n'+GUIDE).encode())
+        elif installed.is_file():
+            prefix = f'~/.{host}/plugins/cache/acx-studio/sdlc/'
+            pattern = re.escape(prefix) + r'\d+\.\d+\.\d+(?=/skills/studio/SKILL\.md)'
+            updated = re.sub(pattern, lambda _: prefix + VERSION, s)
+            if updated != s:
+                plan(guide, old, updated.encode())
         if host=='codex':
             config = root / 'config.toml'
             old = read(config)

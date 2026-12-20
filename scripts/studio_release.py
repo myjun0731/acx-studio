@@ -37,6 +37,12 @@ def sync(new=None):
     if new is not None:
         validate(new)
     files = {}
+    writer = ROOT/'plugins/runguard/hooks/rg_runs.py'
+    data = writer.read_text('utf8')
+    stamp = f'WRITER = "runguard {old}"'
+    if data.count(stamp) != 1:
+        raise ValueError('Runner writer version mismatch')
+    files[writer] = data.replace(stamp, f'WRITER = "runguard {new or old}"')
     manifests = [*ROOT.glob('plugins/*/.claude-plugin/plugin.json'),
                  ROOT/'plugins/sdlc/runner/package.json', APP/'package.json',
                  APP/'package-lock.json', ROOT/'.claude-plugin/marketplace.json']

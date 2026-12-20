@@ -1,0 +1,16 @@
+{
+  "v": 2,
+  "seq": 21,
+  "ts": "2026-12-01T09:30:12Z",
+  "event": "PreToolUse",
+  "tool_name": "Edit",
+  "sessionId": "example-session-2",
+  "agentId": null,
+  "unitId": null,
+  "ok": null,
+  "summary": "claim_conflict main:example-sess",
+  "sig": null,
+  "kind": "edit",
+  "action": "claim_conflict",
+  "promptId": "prompt_02example"
+}

@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "seq": 7,
+  "ts": "2026-12-01T09:12:30Z",
+  "event": "PostToolUseFailure",
+  "tool_name": "Bash",
+  "sessionId": "example-session-1",
+  "agentId": null,
+  "unitId": null,
+  "ok": false,
+  "summary": "python -m pytest tests/ -q",
+  "sig": "3f9a1c0b7d2e",
+  "kind": null,
+  "action": null
+}

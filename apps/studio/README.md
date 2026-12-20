@@ -1,4 +1,10 @@
-# ACX Studio · 1.3.0
+# ACX Studio · 2.0.0
+
+## 편집 모드
+
+배포 폴더에서 `node apps/studio/launch.mjs open --project "C:\projects\sample" --control --editor`를 실행합니다. Windows에서는 Git 저장소 폴더를 Open-Studio.cmd에 끌어 놓아도 됩니다. 읽기 전용 데모에서는 편집할 수 없습니다.
+
+소유자는 500개까지의 Git 추적 소스 파일 중 하나를 열어 편집하고 HEAD와 비교할 수 있습니다. 파일 한도는 256 KiB입니다. 외부에서 변경된 파일은 저장을 중단합니다. 줄바꿈이 섞였거나 CR만 쓰는 파일은 읽기 전용입니다. 저장은 작업 트리를 변경하며 Git 커밋이나 에이전트 실행은 별도입니다. 동시에 다른 프로그램에서 같은 파일을 저장하지 마세요.
 
 ## 호스트 설정 및 복원
 
@@ -28,7 +34,7 @@ UserPromptSubmit에 동기 훅을 등록한다. Codex의 훅 신뢰 확인은 �
 
 ## 자연어로 열기
 
-공식 ACX-Studio-1.3.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/1.3.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
+공식 ACX-Studio-2.0.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/2.0.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
 
 Node.js 24 이상과 빌드된 Studio가 필요합니다. 소스 설치 시 apps/studio에서 `npm ci --ignore-scripts`와 `npm run build`를 실행하고 ACX_STUDIO_HOME에 저장소의 절대 경로를 지정하세요. sdlc의 studio 스킬을 설치한 뒤 새 세션에서 요청합니다.
 
