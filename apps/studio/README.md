@@ -196,7 +196,7 @@ tsconfig.json이 있고 프로젝트에 typescript-language-server와 typescript
 기본 실행은 루프백 전용이다. 원격은 프로젝트마다 별도 프로세스와 전용 클라이언트 CA를 사용한다. 신뢰하는 사설 네트워크에서 방화벽으로 접속 대상을 제한한다. 서버 키와 인증서, 설정 파일은 프로젝트 밖에 보관한다. 예시는 다음과 같다.
 
 ~~~json
-{"bind":"192.168.1.20","origin":"https://studio.example.org:8443","key":"C:/tls/server.key","cert":"C:/tls/server.pem","ca":"C:/tls/team-ca.pem"}
+{"bind":"192.0.2.20","origin":"https://studio.example.org:8443","key":"C:/tls/server.key","cert":"C:/tls/server.pem","ca":"C:/tls/team-ca.pem"}
 ~~~
 
 서버 인증서 이름과 origin을 맞추고 각 사용자 브라우저에 고유한 클라이언트 인증서와 키를 준비한다. `node apps/studio/remote.mjs PROJECT CONFIG.json`으로 시작한다. 운영·검토 권한이 필요한 신뢰 프로젝트에서만 --control을 추가한다. 터미널에 표시되는 로컬 소유자 주소는 공유하지 않는다. 팀 메뉴에서 해당 프로젝트 역할을 선택해 발급한 일회용 링크만 대상자에게 전달한다. 링크는 24시간, 초대 세션은 8시간 동안 유효하다. 로그인 시 인증서에 세션이 바인딩된다. 권한 회수로 연결을 끊을 수 있다. 인증서 유출 시 세션을 회수하고 신뢰 구성을 교체해 재시작한다. 조직 계정 연동과 자동 인증서 폐기 목록 갱신은 제공하지 않는다.
