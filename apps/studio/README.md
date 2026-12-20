@@ -1,4 +1,4 @@
-# ACX Studio · 1.2.0
+# ACX Studio · 1.3.0
 
 ## 호스트 설정 및 복원
 
@@ -28,7 +28,7 @@ UserPromptSubmit에 동기 훅을 등록한다. Codex의 훅 신뢰 확인은 �
 
 ## 자연어로 열기
 
-공식 ACX-Studio-1.2.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/1.2.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
+공식 ACX-Studio-1.3.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/1.3.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
 
 Node.js 24 이상과 빌드된 Studio가 필요합니다. 소스 설치 시 apps/studio에서 `npm ci --ignore-scripts`와 `npm run build`를 실행하고 ACX_STUDIO_HOME에 저장소의 절대 경로를 지정하세요. sdlc의 studio 스킬을 설치한 뒤 새 세션에서 요청합니다.
 
@@ -168,3 +168,9 @@ node src/integration.ts ROOT test-files a,b HEAD
 ~~~
 
 선택한 패턴은 승인 지문과 결과에 포함된다. 다른 이름의 테스트, Python 검사 등은 별도 실행해 통과를 확인한 뒤 병합한다. 실행 실패 또는 통과한 테스트가 없는 경우 병합할 수 없다.
+
+## 로컬 팀 세션
+
+사이드바 팀 → 역할에서 소유자가 이름과 권한을 지정한다. 초대 링크는 같은 PC의 별도 브라우저 프로필에서 한 번만 열 수 있다. 링크 소지자가 해당 역할을 받으므로 공개하지 않는다. 서버 재시작 시 세션과 최근 이벤트 100건은 사라진다. 동시 초대는 최대 32명이며 원격 계정이나 조직 인증을 제공하지 않는다.
+
+읽기 전용 서버에서는 초대해도 실행할 수 없다. 제어 모드에서 운영자는 등록·실행, 검토자는 승인·검증, 보기 사용자는 조회만 가능하다. 소유자는 미확정 작업 정리와 권한 회수를 담당한다. 회수는 후속 접근과 실시간 연결을 차단하며 진행 중인 작업을 되돌리지는 않는다.

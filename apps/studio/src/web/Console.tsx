@@ -5,6 +5,7 @@ import "./ConsoleFeedback.css";
 type Ev = { at: string; action: string; status: string; detail: string };
 type Plan = { level: number; hash: string; remaining: number; roles: Record<string, string> };
 type State = {
+  role?: string;
   lease?: {id:string,pid:number};
   enabled: boolean; stage: string; revision: number; token: string; documents: Record<string, string>;
   events: Ev[]; plan: null | Plan; paused: boolean; host: string;
@@ -166,9 +167,11 @@ export default function Console({ slug }: { slug: string }) {
 
   const docs = state ? Object.entries(state.documents) : [];
   const emptyDocs = docs.filter(([, v]) => v.trim() === "").map(([k]) => k);
-  const approvable = !!state && APPROVAL_STAGES.has(state.stage) && docs.length > 0 && emptyDocs.length === 0;
+  const approvable = !!state && state.role!=='operator' && APPROVAL_STAGES.has(state.stage) && docs.length > 0 && emptyDocs.length === 0;
 
   const disabled = (a: Action): boolean => {
+    if (state?.role==='reviewer' && !['approve','verify'].includes(a)) return true;
+    if (state?.role==='operator' && ['approve','reconcile'].includes(a)) return true;
     if (!state || (busy && a !== 'pause')) return true;
     if (a === "approve") return !approvable || !approveChecked;
     if (a === "reconcile") return !state.lease || !state.paused;

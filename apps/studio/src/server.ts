@@ -2,7 +2,8 @@ import {observe,readSnapshot} from './observer.ts'
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
-import {randomBytes,createHash} from 'node:crypto'
+import {createHash} from 'node:crypto'
+import {localTeam} from './team.ts'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {inspect,plan} from './studio.ts'
@@ -69,8 +70,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const root=fs.realpathSync(dir)
  const supervisor=control(root,enabled,storage)
  if(!fs.statSync(root).isDirectory())throw Error('Invalid workspace')
- let ticket=randomBytes(32).toString('hex')
- const cookie='studio_'+randomBytes(5).toString('hex')+'='+randomBytes(32).toString('hex')
+ const team=localTeam()
  const clients=new Set<ReturnType<typeof snapshotSink>>()
  let data:any,stop:(()=>void)|undefined
  function publish(value:any){
@@ -86,8 +86,11 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   const host='127.0.0.1:'+req.socket.localPort
   if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return json({error:'Forbidden'},403)
   const url=req.url?.split('?')[0]??''
-  if(req.method==='POST'&&url==='/session'&&ticket&&req.headers['x-token']===ticket){
-   ticket=''
+  const member=team.authenticate(req.headers.cookie)
+  if(req.method==='POST'&&url==='/session'){
+   if(member)return json({error:'별도 브라우저 프로필에서 초대 링크를 여세요.'},409)
+   const cookie=team.login(String(req.headers['x-token']??''))
+   if(!cookie)return json({error:'사용할 수 없는 시작 링크입니다.'},401)
    res.setHeader('Set-Cookie',cookie+'; HttpOnly; SameSite=Strict; Path=/')
    return json({ok:true,initialSlug})
   }
@@ -97,14 +100,44 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8')
     return res.end(fs.readFileSync(path.join(dist,file)))
    }
-   if(!req.headers.cookie?.split('; ').includes(cookie))return json({error:'시작 링크를 다시 열어 주세요.'},401)
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({enabled})
+   if(!member)return json({error:'시작 링크를 다시 열어 주세요.'},401)
+   const owner=member.role==='owner'
+   const denied=(action:string)=>{
+    team.audit(member,action,'denied')
+    return json({error:'현재 역할에는 권한이 없습니다.'},403)
+   }
+   if(url==='/v1/team'){
+    if(req.method==='GET')return json(team.view(member))
+    if(!owner||req.headers.origin!=='http://'+host||req.headers['x-studio']!=='control')return denied('team')
+    let text=''
+    req.setEncoding('utf8')
+    for await(const chunk of req){text+=chunk;if(text.length>1024)return json({error:'요청 한도 초과'},413)}
+    const body=JSON.parse(text)
+    if(req.method==='POST'){
+     const ticket=team.invite(body.name,body.role)
+     if(!ticket)return json({error:'이름, 역할, 인원 한도를 확인하세요.'},400)
+     team.audit(member,'invite','ok')
+     return json({ticket})
+    }
+    if(req.method==='DELETE'){
+     if(!team.revoke(body.id))return json({error:'세션 없음'},404)
+     team.audit(member,'revoke','ok')
+     return json({ok:true})
+    }
+    return json({error:'Method'},405)
+   }
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({role:member.role,enabled:enabled&&member.role!=='viewer'})
    if(enabled&&req.method==='POST'&&url==='/v1/runs'&&req.headers.origin==='http://'+host&&req.headers['x-studio']==='control'){
     let body=''
     req.setEncoding('utf8')
     for await(const chunk of req){body+=chunk;if(body.length>16384)return json({error:'요청 한도 초과'},413)}
     const {slug,request}=JSON.parse(body)
-    try{return json(supervisor.create(slug,request))}catch{return json({error:'Git 루트·작업 ID 중복·변경 사항을 확인하세요.'},409)}
+    if(!team.allowed(member,'create'))return denied('create')
+    try{
+     const result=supervisor.create(slug,request)
+     team.audit(member,'create','ok')
+     return json(result)
+    }catch{team.audit(member,'create','error');return json({error:'Git 루트·작업 ID 중복·변경 사항을 확인하세요.'},409)}
    }
    const command=url.match(/^\/v1\/(control|evidence)\/([\w.-]+)$/)
    if(command&&slugPattern.test(command[2])){
@@ -118,18 +151,26 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     if(req.method==='GET'){
      if(command[1]==='evidence')return json({versions:[{...docs(),id:'current',at:new Date().toISOString()},...supervisor.versions(slug)]})
-     return json(supervisor.view(slug,docs()))
+     return json({...supervisor.view(slug,docs()),role:member.role,enabled:enabled&&member.role!=='viewer'})
     }
     if(enabled&&command[1]==='control'&&req.method==='POST'&&req.headers.origin==='http://'+host&&req.headers['x-studio']==='control'){
      let text=''
      req.setEncoding('utf8')
      for await(const chunk of req){text+=chunk;if(text.length>65536)return json({error:'요청 한도 초과'},413)}
-     try{return json(await supervisor.apply(slug,JSON.parse(text),docs))}
-     catch(e:any){return json({error:e.code?'로컬 상태 확인 필요':clean(e.message,180)},409)}
+     const body=JSON.parse(text)
+     const action=body?.action
+     if(!['pause','resume','checkpoint','approve','verify','recovery','step','continue','bind','reconcile'].includes(action))return denied('control')
+     if(!team.allowed(member,action))return denied(action)
+     try{
+      const result=await supervisor.apply(slug,body,docs)
+      team.audit(member,action,'ok')
+      return json({...result,role:member.role})
+     }catch(e:any){team.audit(member,action,'error');return json({error:e.code?'로컬 상태 확인 필요':clean(e.message,180)},409)}
     }
     return json({error:'제어 비활성'},403)
    }
    if(diagnostics&&req.method==='POST'&&url==='/v1/diagnostics'&&req.headers.origin==='http://'+host&&req.headers['x-check']==='hosts'){
+    if(!owner)return denied('diagnostics')
     if(busy)return json({error:'검사 중'},409)
     busy=true
     try{return json(await Promise.all([probe('claude'),probe('codex')]))}finally{busy=false}
@@ -139,6 +180,8 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     res.setHeader('Content-Type','text/event-stream')
     res.writeHead(200)
     const send=snapshotSink(res)
+    member.streams.add(res)
+    res.once('close',()=>member.streams.delete(res))
     clients.add(send)
     if(data)send(data)
     if(!stop)stop=observe(root,publish)
@@ -146,7 +189,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     return
    }
    if(url==='/v1/runs'){return json(data??{...readSnapshot(root),freshness:"live",apiVersion:1})}
-   if(url==='/v1/workspace')return json({...inspect(root),diagnostics,workspaceId:createHash('sha256').update(root).digest('hex')})
+   if(url==='/v1/workspace')return json({...inspect(root),diagnostics:owner&&diagnostics,workspaceId:createHash('sha256').update(root).digest('hex')})
    const m=url.match(/^\/v1\/runs\/([^/]+)\/(?:artifacts\/([a-z]+)|inspect)$/)
    if(m&&slugPattern.test(m[1])){
     const base=['.sdlc',m[1]]
@@ -157,7 +200,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   json({error:'Not found'},404)
  })
  server.on('close',()=>{stop?.();supervisor.close()})
- return {server,ticket}
+ return {server,ticket:team.ticket}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const {server,ticket}=studio(process.argv[2]==='--demo'?demo():process.argv[2]||process.cwd(),process.argv.includes('--diagnostics'),process.argv.includes('--control')&&process.argv[2]!=='--demo')

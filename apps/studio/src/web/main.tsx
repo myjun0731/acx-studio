@@ -3,6 +3,7 @@ import { StrictMode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import Tools from './Tools';
+import Team from './Team';
 import './styles.css';
 import {DashboardMenu,Icon,metrics,tools,useDashboard} from './Dashboard';
 import './dashboard.css';
@@ -734,7 +735,7 @@ function DocumentPanel({ run, kind, tc }: { run: Run; kind: DocKind;tc?:string }
 
 function NewRun(){
  const [enabled,set]=useState(false),[message,show]=useState('')
- useEffect(()=>{void fetch('/v1/capabilities').then(r=>r.json()).then(r=>set(r.enabled===true)).catch(()=>set(false))},[])
+ useEffect(()=>{void fetch('/v1/capabilities').then(r=>r.json()).then(r=>set(r.enabled===true && r.role!=='reviewer')).catch(()=>set(false))},[])
  if(!enabled)return <details className="access-note"><summary className="read-mode">읽기 전용</summary><p>승인과 작업 생성을 사용하려면 신뢰하는 저장소에서 Studio를 <code>--control</code> 옵션으로 시작하세요. 데모에서는 변경할 수 없습니다.</p></details>
  return <details className="toolcard new-run"><summary>새 작업 만들기</summary>
  <form onSubmit={async e=>{
@@ -969,6 +970,7 @@ function App() {
 
       <div className="layout">
         <Sidebar controls={<>
+          <Team/>
           <div className="side-title">빠른 실행</div>
           <nav className="pins" aria-label="빠른 실행">{c.pins.map(i=><button key={i} aria-label={'바로 열기 '+tools[i]} aria-current={tab==='tools'&&tool===i?'page':undefined} onClick={()=>openTool(i)}><Icon id={i}/>{tools[i]}</button>)}
           <button onClick={()=>{setNavOpen(false);document.querySelector<HTMLButtonElement>('.cmd')?.click()}}><Icon id={9}/>모든 도구 보기</button></nav>

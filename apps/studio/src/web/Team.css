@@ -1,0 +1,31 @@
+.team { font-size: 13px; line-height: 1.4; }
+.team-box { border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; padding: 4px 8px; margin: 4px 0; }
+.team-box > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+.team-box > summary:focus-visible, .team button:focus-visible, .team input:focus-visible, .team select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+.team h2 { font-size: 14px; margin: 0; }
+.team-me, .team-muted, .team time { opacity: .75; }
+.team-count { font-size: 11px; padding: 0 6px; border-radius: 8px; background: rgba(127, 127, 127, .2); }
+.team-list { list-style: none; margin: 4px 0; padding: 0; }
+.team-list li { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(127, 127, 127, .15); }
+.team-list li:last-child { border-bottom: 0; }
+.team-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-events .team-name { flex: 0 1 auto; }
+.team-role, .team-status { font-size: 11px; padding: 0 6px; border-radius: 4px; border: 1px solid currentColor; }
+.team-status-ok, .team-status-success, .team-status-accepted { color: #15803d; }
+.team-status-failed, .team-status-error, .team-status-revoked, .team-status-denied { color: #b91c1c; }
+.team button { font: inherit; padding: 1px 8px; cursor: pointer; }
+.team button:disabled { cursor: not-allowed; opacity: .6; }
+.team-invite { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 6px 0; }
+.team-invite label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.team input, .team select { font: inherit; padding: 1px 4px; }
+.team-ticket { margin: 6px 0; padding: 6px 8px; border-radius: 6px; background: rgba(59, 130, 246, .08); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.team-ticket p { margin: 0; }
+.team-warn { color: #b45309; }
+.team-link { display: flex; gap: 6px; width: 100%; }
+.team-link input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }
+.team-plain { background: none; border: 0; text-decoration: underline; }
+.team-error { color: #b91c1c; margin: 4px 0; }
+@media (prefers-reduced-motion: no-preference) { .team-box > summary { transition: opacity .15s; } }
+
+.team :is(label, input, select, summary, .team-ticket) { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.team .team-events { max-height: 18rem; overflow: auto; }
