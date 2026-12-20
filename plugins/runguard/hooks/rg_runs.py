@@ -9,7 +9,7 @@ import datetime
 import hashlib
 
 SCHEMA_VERSION = 2
-WRITER = "runguard 2.2.0"  # meta.writer, stamped by rg_store.commit on every commit (D-2b-07)
+WRITER = "runguard 2.3.0"  # meta.writer, stamped by rg_store.commit on every commit (D-2b-07)
 OWNER = "runguard"
 ZERO12 = "000000000000"
 SIGNAL_IDS = ("testsPass", "buildOk", "lintOk", "unresolvedHigh", "checkRefs", "checkSkills", "uiTestsPass")

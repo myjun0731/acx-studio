@@ -7,6 +7,8 @@ const max=256*1024
 const extension=/\.(?:[mc]?[jt]sx?|py|java|kt|go|rs|c|cpp|h|cs|swift|rb|php|scala|vue|svelte|html|css|scss|md)$/i
 const privatePart=/(?:^\.|^node_modules$|^vendor$|^dist$|^build$|secret|passwd|password|credential|private|config|token|\.env\b|^env\.|settings|^agents\.md$|^claude\.md$)/i
 function check(ok:unknown):asserts ok{if(!ok)throw Error('Editor unavailable')}
+/** True when any path segment looks private (dotfiles, secrets, configs, vendored or build output). */
+export function privatePath(name:string){return name.split('/').some(p=>privatePart.test(p))}
 function git(root:string,args:string[],limit=4194304){
  return execFileSync('git',['-c','core.fsmonitor=false','-C',root,...args],{maxBuffer:limit,timeout:4000,windowsHide:true,stdio:['ignore','pipe','pipe']})
 }

@@ -11,6 +11,7 @@ import {inspect,plan} from './studio.ts'
 import {probe} from './diagnostics.ts'
 import {demo} from './demo.ts'
 import {control} from './control.ts'
+import {devTools} from './devtools.ts'
 
 const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/dashboard.cjs')
 const dist=path.resolve(import.meta.dirname,'../dist')
@@ -66,12 +67,14 @@ export function snapshotSink(res:http.ServerResponse){
  }
 }
 
-export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string,editor=false){
+export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string,editor=false,dev=false){
  if(editor&&!enabled)throw Error('--editor requires --control')
+ if(dev&&!editor)throw Error('--dev-tools requires --editor')
  let busy=false
  const root=fs.realpathSync(dir)
  const supervisor=control(root,enabled,storage)
  if(!fs.statSync(root).isDirectory())throw Error('Invalid workspace')
+ const tools=dev?devTools(root):undefined
  const team=localTeam()
  const clients=new Set<ReturnType<typeof snapshotSink>>()
  let data:any,stop:(()=>void)|undefined
@@ -128,7 +131,27 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'Method'},405)
    }
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({role:member.role,enabled:enabled&&member.role!=='viewer',editor:owner&&editor})
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({role:member.role,enabled:enabled&&member.role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
+   if(url==='/v1/dev-tools'){
+    // Owner-only, local opt-in: the request names one fixed action and never a command.
+    if(!owner||!tools)return denied('dev-tools')
+    if(req.method!=='POST')return json({error:'Method'},405)
+    if(req.headers.origin!=='http://'+host||req.headers['x-studio']!=='control')return denied('dev-tools')
+    let text=''
+    req.setEncoding('utf8')
+    for await(const chunk of req){text+=chunk;if(text.length>256)return json({error:'요청 한도 초과'},413)}
+    let action:unknown
+    try{action=JSON.parse(text)?.action}catch{}
+    if(typeof action!=='string'||!['status','diff','test','diagnostics','help'].includes(action))return json({error:'지원하지 않는 작업입니다.'},400)
+    try{
+     const result=await tools.run(action)
+     team.audit(member,'dev-tools:'+action,result.ok?'ok':'error')
+     return json(result)
+    }catch(e:any){
+     team.audit(member,'dev-tools:'+action,'error')
+     return json({error:e?.code==='busy'?'다른 개발 도구 작업이 실행 중입니다.':'개발 도구를 사용할 수 없습니다.'},409)
+    }
+   }
    if(url==='/v1/editor'){
     if(!owner||!editor)return denied('editor')
     const write=req.method==='PUT'
@@ -223,13 +246,15 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   }catch{return json({error:'파일이 없거나 안전하게 읽을 수 없습니다.'},422)}
   json({error:'Not found'},404)
  })
- server.on('close',()=>{stop?.();supervisor.close()})
+ server.on('close',()=>{stop?.();supervisor.close();tools?.close()})
  return {server,ticket:team.ticket}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const editor=process.argv.includes('--editor')
+ const dev=process.argv.includes('--dev-tools')
  if(editor&&(!process.argv.includes('--control')||process.argv.includes('--demo')))throw Error('--editor requires --control and a trusted project')
- const {server,ticket}=studio(process.argv[2]==='--demo'?demo():process.argv[2]||process.cwd(),process.argv.includes('--diagnostics'),process.argv.includes('--control')&&process.argv[2]!=='--demo',undefined,undefined,editor)
+ if(dev&&!editor)throw Error('--dev-tools requires --control --editor and a trusted project')
+ const {server,ticket}=studio(process.argv[2]==='--demo'?demo():process.argv[2]||process.cwd(),process.argv.includes('--diagnostics'),process.argv.includes('--control')&&process.argv[2]!=='--demo',undefined,undefined,editor,dev)
  process.on('SIGINT',()=>process.exit())
  const port=Number(process.argv.find(arg=>arg.startsWith('--port='))?.slice(7)||0)
  if(port!==0&&(!Number.isInteger(port)||port<1024||port>65535))throw Error('Invalid local port')
