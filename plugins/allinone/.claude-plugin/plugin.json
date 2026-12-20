@@ -1,6 +1,6 @@
 {
   "name": "allinone",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "개인용 올인원: 이 플러그인 하나를 설치하면 acx 마켓의 기본 플러그인 전부(따로 고르는 옵트인 플러그인 2개와 폐기된 dev-toolkit 제외)와 공식 플러그인 8종이 함께 설치된다",
   "author": {
     "name": "Kim Myoung-jun"

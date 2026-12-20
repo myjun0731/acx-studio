@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url'
 const home=os.homedir()
 const local=path.resolve(import.meta.dirname,'../../../..')
 const roots=process.env.ACX_STUDIO_HOME?[process.env.ACX_STUDIO_HOME]:[
-  path.join(home,'.local/share/acx-studio/2.3.0'),
+  path.join(home,'.local/share/acx-studio/2.4.0'),
   ...(['plugins','codex'].includes(path.basename(path.resolve(import.meta.dirname,'../../..')))?[local]:[]),
   path.join(home,'.codex/.tmp/marketplaces/acx-studio'),
   path.join(home,'.claude/plugins/marketplaces/acx-studio')

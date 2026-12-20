@@ -1,0 +1,46 @@
+// Isolated analysis plans. No repository reads, workspace writes or automatic submissions.
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
+import {spawnSync} from 'node:child_process'
+import {createRequire} from 'node:module'
+import os from 'node:os'
+import fs from 'node:fs'
+import {orchestrate} from './orchestrate.ts'
+
+if(!isMainThread){
+  const {host,prompt,limit}=workerData
+  const adapters=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/adapters.cjs')
+  const schema={type:'object',properties:{answer:{type:'string'}},required:['answer'],additionalProperties:false}
+  const result=adapters.call(host+'-cli',{root:os.tmpdir(),prompt,schema,limit},(bin,args,opts)=>{
+    if(host==='codex')args.splice(args.indexOf('exec')+1,0,'--ignore-user-config','--ignore-rules','-c','features.shell_tool=false','-c','features.multi_agent=false','-c','web_search="disabled"')
+    const env={...process.env}
+    if(host==='codex'&&process.platform==='win32')delete env.CODEX_WINDOWS_REGISTERED_CORE
+    return spawnSync(bin,args,{...opts,env,timeout:120000})
+  })
+  if(!result.ok||typeof result.content?.answer!=='string')throw Error(result.failure||'Invalid output')
+  parentPort.postMessage(result.content.answer.slice(0,8000))
+}else{
+  const [plan,approval]=process.argv.slice(2)
+  if(!plan||fs.statSync(plan).size>65536)throw Error('Expected a JSON plan up to 64 KiB')
+  const {tasks,concurrency=2,limit}=JSON.parse(fs.readFileSync(plan,'utf8'))
+  if(!Array.isArray(tasks)||!tasks.length||tasks.length>12||!(limit>0&&Number.isFinite(limit))||
+    tasks.some(t=>!['codex','claude'].includes(t.host)||typeof t.prompt!=='string'||t.prompt.length>8000))
+    throw Error('Expected 1-12 tasks and positive per-call limit')
+  const controller=new AbortController()
+  process.once('SIGINT',()=>controller.abort())
+  const live=approval==='--send'
+  if(live&&['OPENAI_API_KEY','ANTHROPIC_API_KEY'].some(k=>process.env[k]))throw Error('Use subscription logins without API keys')
+  const result=await orchestrate(tasks,async(task,inputs,signal)=>{
+    if(!live)return 'dry run'
+    const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
+    if(prompt.length>24000)throw Error('Context limit')
+    return new Promise((resolve,reject)=>{
+      const worker=new Worker(new URL(import.meta.url),{workerData:{host:task.host,prompt,limit}})
+      worker.once('message',resolve)
+      worker.once('error',reject)
+      worker.once('exit',()=>reject(Error('Worker exited')))
+      signal?.addEventListener('abort',()=>{void worker.terminate();reject(Error('Cancelled'))},{once:true})
+    })
+  },{concurrency,signal:controller.signal})
+  if(result.status!=='succeeded')process.exitCode=1
+  console.log(JSON.stringify({live,result},(_,v)=>v instanceof Map?Object.fromEntries(v):v,2))
+}

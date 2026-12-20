@@ -1,6 +1,6 @@
 {
   "name": "design-eng",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "디자인 엔지니어링·애니메이션 스킬 7종(Apple식 모션, Emil Kowalski 원칙, 모션 감사·리뷰, UI 라이브러리 선택)",
   "skills": "./skills/"
 }
