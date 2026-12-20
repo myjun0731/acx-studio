@@ -26,34 +26,113 @@ def sensitive(value):
         r'api[ _-]*(?:key|키)|(?:인증|접근|액세스)\s*토큰|password|credentials?|private[ _-]*key|secrets?|\.env\b',
         norm(value)))
 
+# ranked_paths helpers. Titles reach the model as hook context, so they are filtered fail-closed.
+_RANK_PATH = re.compile(r'(concepts|sources|qa)/[^./\\:\r\n?#][^/\\:\r\n?#]{0,180}\.md')
+_RANK_SEP = re.compile(r'[\s_\-.·・]+')
+_RANK_HIDDEN = {'Cc', 'Cf', 'Co', 'Cs', 'Zl', 'Zp'}  # controls, zero-width/bidi, private use
+_RANK_VERSION = re.compile(r'(?<![\d.])\d+(?:\.\d+)+(?![\d.]*\d)')
+_RANK_PRIVATE_SPACED = re.compile(  # matched after separators collapse to single spaces
+    r'주민\s*번호|전화\s*번호|휴대\s*(?:폰|전화)\s*번호|계좌\s*번호|카드\s*번호|여권\s*번호|'
+    r'(?:개인|비밀|암호)\s*키|비번|인증서(?!버)|'
+    r'(?<![a-z0-9])(?:access|refresh|bearer|auth|api|oauth)\s?tokens?(?![a-z0-9])|ssh\s?keys?(?![a-z0-9])|'
+    r'(?<![a-z0-9])bearer(?![a-z0-9])|passwd|passphrase|seed\s?phrase|mnemonic|(?<![a-z0-9])ssn(?![a-z0-9])|social\s?security|'
+    r'(?<!\d)01[016-9]\s?\d{3,4}\s?\d{4}(?!\d)|'   # Korean mobile number
+    r'(?<!\d)\d{6}\s?[1-8]\d{6}(?!\d)|'           # resident registration number
+    r'(?<!\d)\d{4}(?:\s?\d{4}){3}(?!\d)')          # card number
+_RANK_PRIVATE_FLAT = re.compile(  # matched on the NFKC title with separators intact
+    r'[^\s@]+@[^\s@]+\.[a-z]{2,}|'                 # e-mail address
+    r'(?<![a-z0-9])(?:sk|pk|rk)-[a-z0-9_-]{16,}|gh[pousr]_[a-z0-9]{20,}|github_pat_|'
+    r'(?<![a-z0-9])akia[0-9a-z]{16}|xox[abprs]-|eyj[a-z0-9_-]{10,}\.')
+_RANK_STOP = set('the and for with from this that what how are was is to of in on an it my me please about'.split())
+_RANK_PARTICLES = ('에서', '으로', '에게', '까지', '부터', '은', '는', '이', '가', '을', '를', '의', '에', '로', '와', '과', '도', '만')
+
+
+def _rank_flat(value):
+    return unicodedata.normalize('NFKC', value).casefold()
+
+
+def _rank_spaced(value):
+    return _RANK_SEP.sub(' ', _rank_flat(value)).strip()
+
+
+def _rank_private(stem):
+    if any(unicodedata.category(c) in _RANK_HIDDEN for c in stem):
+        return True
+    flat, spaced = _rank_flat(stem), _rank_spaced(stem)
+    if sensitive(flat) or sensitive(spaced) or _RANK_PRIVATE_SPACED.search(spaced) or _RANK_PRIVATE_FLAT.search(flat):
+        return True
+    # Unbroken 24+ letter+digit runs look like keys or tokens (also full commit hashes; fail closed).
+    # Hyphen/underscore slugs are not runs, so long readable titles stay.
+    return any(re.search('[a-z]', r) and re.search(r'\d', r) for r in re.findall(r'[a-z0-9+=]{24,}', flat))
+
+
+def _rank_term(word):
+    """Latin terms match whole words (so 'act' misses 'contact'); Hangul terms match as substrings."""
+    if re.search('[가-힣]', word):
+        return re.compile(re.escape(word))
+    return re.compile(r'(?<![a-z0-9])' + re.escape(word) + r'(?![a-z0-9])')
+
+
+def _rank_versions(text):
+    return [tuple(map(int, v.split('.'))) for v in _RANK_VERSION.findall(text) if len(v) <= 64]
+
+
 def ranked_paths(hits, key, prompt):
     """Rank safe titles only. Never include a note body in hook context."""
-    q, key = norm(prompt), norm(key)
-    words = set(re.findall('[가-힣a-z0-9]{2,}', q))
+    if not isinstance(hits, list) or not isinstance(key, str):
+        return []
+    prompt = prompt if isinstance(prompt, str) else ''
+    key_form = _rank_spaced(key)
+    key_parts = key_form.split()
+    key_re = re.compile(r'(?<![a-z0-9])' + ' ?'.join(map(re.escape, key_parts)) + r'(?![a-z0-9])') if key_parts else None
+    alias = {'wiki': '위키', 'obsidian': '옵시디언'}.get(key_form)
+    flat_q = _rank_flat(prompt[:4096])
+    asked = set(_rank_versions(flat_q))
+    q = _rank_spaced(_RANK_VERSION.sub(' ', flat_q))
+    words = set()
+    for w in re.findall('[가-힣a-z0-9]{2,}', q):
+        words.add(w)
+        if re.search('[가-힣]', w):
+            for suffix in _RANK_PARTICLES:
+                if w.endswith(suffix) and len(w) - len(suffix) >= 2:
+                    words.add(w[:-len(suffix)])
+                    break
     words.update(w for w in '출시 배포 마켓 설치 호스트 검증 개발 설계 테스트 mcp'.split() if w in q)
     if '배포' in words:
         words.add('출시')
     if '스킬' in q:
         words.add('호스트')
-    words.difference_update(key.split())
+    words.difference_update(key_parts)
+    words.difference_update(_RANK_STOP)
+    terms = [_rank_term(w) for w in sorted(words)[:64]]
     recent = bool(re.search('최신|현재|최근', q))
-    scored = {}
+    scored, order, seen = {}, {}, set()
     for hit in hits:
         path = hit.get('filename') if isinstance(hit, dict) else None
-        if not isinstance(path, str) or not re.fullmatch(r'(concepts|sources|qa)/[^./\\:\r\n?#][^/\\:\r\n?#]{0,180}\.md', path):
+        if not isinstance(path, str) or not _RANK_PATH.fullmatch(path):
             continue
-        title = norm(Path(path).stem)
-        if sensitive(title):
+        ident = unicodedata.normalize('NFC', path).casefold()
+        if ident in seen:  # NFC/NFD or case variants of one note count once
             continue
-        match = key in title or (key == 'wiki' and '위키' in title) or (key == 'obsidian' and '옵시디언' in title)
-        score = 10 * match + 2 * sum(w in title for w in words)
+        seen.add(ident)
+        stem = Path(path).stem
+        if _rank_private(stem):
+            continue
+        title = _rank_spaced(stem)
+        match = bool(key_re and key_re.search(title)) or bool(alias and alias in title)
+        score = 10 * match + 2 * sum(bool(t.search(title)) for t in terms)
+        versions = _rank_versions(_rank_flat(stem))
         if match and recent and '출시' in title:
             score += 4
+        if match and asked and asked.intersection(versions):
+            score += 6
         if match or score >= 4:
             scored[path] = score
+            order[path] = (score, max(versions, default=()) if recent else ())
     best = max(scored.values(), default=0)
-    return [p for p in sorted(scored, key=scored.get, reverse=True)
-            if best < 14 or scored[p] != 10 or norm(Path(p).stem) == key][:3]
+    # sorted() is stable, so equal ranks keep the search server's order.
+    return [p for p in sorted(scored, key=order.get, reverse=True)
+            if best < 14 or scored[p] != 10 or _rank_spaced(Path(p).stem) == key_form][:3]
 
 def topic(prompt, cwd):
     prompt = norm(prompt)
@@ -81,7 +160,7 @@ def topic(prompt, cwd):
             return name
     return None
 
-async def lookup(server, key, prompt=''):
+async def lookup(server, key, prompt='', cache=None):
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
     params = StdioServerParameters(command=sys.executable,args=['-I',str(server)],cwd=str(server.parent))
@@ -94,13 +173,21 @@ async def lookup(server, key, prompt=''):
                     if result.isError:
                         raise RuntimeError('MCP error')
                     return json.loads(result.content[0].text)
-                hits = await call('simple_search',{'query':key,'context_length':0})
-                files = []
-                for path in ranked_paths(hits, key, prompt):
-                    body = await call('get_file_contents',{'filepath':path})
-                    if isinstance(body,str) and body.strip():
-                        files.append(path)
-                return files
+                return await preflight(call, key, prompt, {} if cache is None else cache)
+
+
+async def preflight(call, key, prompt, cache):
+    # Single prompt only. Retain paths and success flags, never note contents.
+    if 'paths' not in cache:
+        hits = await call('simple_search', {'query': key, 'context_length': 0})
+        cache['paths'] = dict.fromkeys(ranked_paths(hits, key, prompt))
+    paths = cache['paths']
+    for path, ready in paths.items():
+        if ready is None:
+            body = await call('get_file_contents', {'filepath': path})
+            paths[path] = isinstance(body, str) and bool(body.strip())
+    return [path for path, ready in paths.items() if ready]
+
 
 def main():
     event = json.loads(sys.stdin.buffer.read().decode('utf-8-sig'))
@@ -109,9 +196,10 @@ def main():
     key = topic(event.get('prompt',''),event.get('cwd',''))
     if not key:
         return
+    cache = {}
     for attempt in range(2):
         try:
-            paths = asyncio.run(asyncio.wait_for(lookup(Path(sys.argv[1]),key,event.get('prompt','')),12))
+            paths = asyncio.run(asyncio.wait_for(lookup(Path(sys.argv[1]),key,event.get('prompt',''),cache),12))
             break
         except Exception:
             if attempt:

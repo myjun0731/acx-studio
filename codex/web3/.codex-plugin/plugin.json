@@ -1,6 +1,6 @@
 {
   "name": "web3",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "웹3 스킬: DeFi AMM 보안, EVM 토큰 소수점, keccak256 해시 함정, 예측시장 오라클·리스크 검토.",
   "skills": "./skills/"
 }

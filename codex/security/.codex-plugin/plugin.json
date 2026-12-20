@@ -1,6 +1,6 @@
 {
   "name": "security",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "보안 스킬: 보안 리뷰 체크리스트, OWASP Top 10:2025 외곽 진단, 버그바운티 헌팅, 리버스 엔지니어링, 트레이딩 에이전트 보안, 설정 보안 스캔.",
   "skills": "./skills/"
 }

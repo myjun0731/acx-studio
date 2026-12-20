@@ -1,6 +1,6 @@
 {
   "name": "lang-toolkit",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "언어·백엔드 프레임워크 스킬 50개(C++·C#/.NET·F#·Go·Java·Kotlin·Perl·Python·Rust·TypeScript·Bun, Spring·JPA·MyBatis·Django·FastAPI·Laravel·NestJS·Prisma·Quarkus·Rails·Ktor·tinystruct, Godot)와 언어별 리뷰어·빌드 해결 에이전트 21개.",
   "skills": "./skills/"
 }
