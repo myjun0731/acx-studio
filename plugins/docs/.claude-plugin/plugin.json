@@ -1,6 +1,6 @@
 {
   "name": "docs",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "문서 역할 플러그인: 문서 거버넌스, 결정 맥락(ADR 작성은 arch), 지식 관리, 모듈 거버넌스, 성장 기록, 코드 투어를 맡는다",
   "author": {
     "name": "Kim Myoung-jun"
