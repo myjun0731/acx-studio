@@ -1,6 +1,6 @@
 ---
 name: wiki-setup
-description: 개인 LLM 위키(옵시디언 볼트, git 저장소)를 이 PC에서 찾거나 받아 연결한다. 위키 볼트가 없다는 말이 나오거나, 새 PC에서 위키를 처음 쓸 때, 볼트 위치·원격 저장소를 바꿀 때 쓴다.
+description: Auto, Local, Wiki, Hybrid 문서 모드 설정·확인 및 프로젝트 docs 초기화. 개인 LLM 위키(옵시디언 볼트, git 저장소)를 이 PC에서 찾거나 받아 연결한다. 위키 볼트가 없다는 말이 나오거나, 새 PC에서 위키를 처음 쓸 때, 볼트 위치·원격 저장소를 바꿀 때 쓴다.
 argument-hint: "[볼트 경로] [원격 저장소 URL 또는 owner/name]"
 metadata:
   hosts: [claude, codex]
@@ -9,6 +9,16 @@ metadata:
 # 위키 연결
 
 `wiki-ask`·`wiki-ingest`·`wiki-link`가 쓰는 볼트를 이 PC에 준비한다. 위키 내용은 볼트 안에 있고, 이 플러그인에는 사용법만 있다.
+
+## 문서 모드 (기존 볼트 절차보다 우선)
+
+프로젝트 루트에서 이 플러그인의 `skills/wiki-setup/scripts/docs_mode.py`를 사용한다. 현재 SKILL.md 기준 `../wiki-setup/scripts/docs_mode.py`다. 아래의 TOOL은 이 파일의 절대 경로로 바꾼다.
+
+1. 모드 변경 요청이면 `python -X utf8 TOOL set auto|local|wiki|hybrid` 중 하나를 실행한다. 프로젝트의 .acx-docs-mode에 저장한다. 일회성 --mode, ACX_DOCS_MODE, 프로젝트 설정, auto 순서로 우선한다. 확인은 `python -X utf8 TOOL status`. wiki가 없어 종료 코드 2여도 mode를 확인한다.
+2. local이면 개인 위키와 MCP를 조회하지 않는다. 다른 모드는 호스트에 obsidian이 등록된 경우에만 obsidian_get_file_contents로 meta/index.md를 읽어 확인한다. 성공하면 `python -X utf8 TOOL --mcp-ready status`로 다시 판정한다. 도구가 없거나 실패하면 최초 결과를 사용한다. 이후 명령에도 같은 옵션을 유지한다.
+3. sources의 모든 위치를 조회하고 출처를 구분한다. auto는 MCP → 유효한 파일 볼트 → docs/ 순이다. hybrid는 프로젝트와 위키를 함께 검색하고 충돌 시 둘 다 표시한다. 위키가 없으면 로컬만 사용했다고 알린다. wiki 전용에서 둘 다 없으면 연결 방법과 local 전환을 안내하고 임의 저장하지 않는다. 명시적 볼트 연결 요청은 wiki-setup의 기존 절차로 진행한다.
+4. local 소스는 현재 프로젝트 docs/다. 초기화 요청은 `python -X utf8 TOOL init`, 질의는 `python -X utf8 TOOL search "핵심어"`로 관련 문서를 찾아 본문과 경로·줄을 확인한다. 없으면 근거 없음을 알린다. 저장 요청은 정리한 본문을 UTF-8 표준입력으로 `python -X utf8 TOOL add "제목"`에 전달한다. 기존 문서는 덮어쓰지 말고 요청 범위만 편집한다. 링크 검사는 `python -X utf8 TOOL check`로 상대 .md 링크를 점검하고 앵커와 위키링크는 별도 확인한다. 읽기만 할 때 폴더를 만들지 않는다.
+5. obsidian 소스는 MCP 검색·본문 읽기로 처리한다. 저장·링크 작업은 볼트 CLAUDE.md와 목차를 MCP로 읽고 해당 규칙을 적용해 요청한 변경만 쓰고 재조회한다. 파일 경로나 Git 작업을 가정하지 않는다. vault 소스에만 아래 파일 볼트 절차를 적용한다. Git이 없으면 원격 단계는 생략한다. hybrid 쓰기는 기본 local이며 명시적으로 요청한 자료만 위키에도 보낸다. 부분 실패를 알리고 자동 재전송하지 않는다. 로컬만으로 완료했으면 아래 절차를 실행하지 않는다.
 
 ## 볼트 위치를 정하는 순서
 
