@@ -52,3 +52,5 @@ npm start -- --demo
 마켓 식별자는 `acx-studio`입니다. Claude Code는 `claude plugin marketplace add myjun0731/acx-studio` 후 `claude plugin install allinone@acx-studio`로 설치합니다. Codex는 `codex plugin marketplace add https://github.com/myjun0731/acx-studio.git` 후 필요한 플러그인을 `codex plugin add core@acx-studio`처럼 추가합니다.
 
 기존 `acx`와 등록 및 캐시 경로가 분리됩니다. 스킬 이름이 같은 플러그인은 한쪽만 활성화하세요. 프로젝트 작업 상태와 기존 위키 설정은 유지됩니다.
+
+선택형 개인 위키 훅은 양쪽 호스트의 재설치나 로컬 IDE의 소스 편집처럼 프로젝트명을 생략한 요청도 인식합니다. 사전 조회는 제목 관련도를 기준으로 중복을 제거한 뒤 최대 3건만 읽습니다. 개인정보·API 키 등 민감한 제목을 제외하지만 본문을 검사하거나 다른 도구의 접근을 제한하지는 않습니다. 조회를 원하지 않으면 요청에 ‘위키 제외’를 명시하세요. 별도로 관리하는 사용자 훅은 재설치 시 유지됩니다.
