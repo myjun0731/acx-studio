@@ -6,10 +6,21 @@ from pathlib import Path
 import re
 import sys
 
+_NOT_NEG = r'(?!지\s*(?:마|말|않))'
+_SUBJ = r'(?:위키|옵시디언|외부|개인\s*노트|wiki|obsidian|mcp)'
+_PART = r'(?:\s*(?:에서|으로|은|는|이|가|을|를|도|에|의|로|만))?'
+_ACT = r'(?:\s*(?:조회|검색|참조|사용|확인|호출|연동|lookup|search))?'
+_SKIP = (r'(?:제외(?!하지\s*(?:마|말))|없이|빼고|생략' + r'|건너\s*뛰' + _NOT_NEG + r'|스킵' + _NOT_NEG
+         + r'|(?:하|쓰|보|찾)지\s*(?:마|말)|말아|말고|금지|필요\s*없)')
+SKIP_KO = re.compile(_SUBJ + _PART + _ACT + _PART + r'\s*' + _SKIP, re.I)
+SKIP_EN = re.compile(r'\b(?:no|without|skip|ignore|exclude|do\s+not\s+use|don\'?t\s+use)\s+(?:the\s+)?(?:wiki|obsidian|mcp)\b', re.I)
+LATIN = r'[A-Za-z0-9]'
+
 def topic(prompt, cwd):
-    if re.search(r'(위키|옵시디언|외부|wiki|obsidian|mcp).{0,20}(제외|없이|말아|말고|하지\s*마|금지)|\b(no|without|skip|ignore|do not use)\s+(the\s+)?(wiki|obsidian|mcp)', prompt, re.I):
+    if SKIP_KO.search(prompt) or SKIP_EN.search(prompt):
         return None
-    if re.search(r'\bacx[ _-]?studio\b',prompt,re.I):
+    # Korean particles are \w in Unicode regex, so \b fails after "ACX Studio의".
+    if re.search(rf'(?<!{LATIN})acx[ _-]?studio(?!{LATIN})',prompt,re.I):
         return 'ACX Studio'
     if re.search(r'obsidian|옵시디언',prompt,re.I):
         return 'Obsidian'

@@ -1,6 +1,6 @@
 {
   "name": "agentic",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "에이전트 엔지니어링 스킬: 보안 하드닝·아키텍처 감사·벤치마크 최적화 + 멀티에이전트/병렬 오케스트레이션·자율 루프(parallel-execution-optimizer, agentic-os, loop-design-check 등).",
   "author": {
     "name": "Kim Myoung-jun"

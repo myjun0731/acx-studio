@@ -123,7 +123,7 @@ function hashes(root, slug, stage) {
   return out
 }
 
-function approve(root, slug, o, expected) {
+function approve(root, slug, o, expected, beforeSave) {
   const st = load(root, slug)
   const stage = o.stage
   if (!Object.hasOwn(APPROVAL_FILES, stage)) throw new AcxError('--stage must be analysis or design', 2)
@@ -159,6 +159,7 @@ function approve(root, slug, o, expected) {
   st.approvals = st.approvals.filter((a) => a.stage !== stage).concat([entry])
   st.stage = stage === 'analysis' ? 'design' : 'implement'
   st.history.push({ type: 'approve', at: entry.approvedAt, stage, score: entry.score, target: entry.target, rounds: entry.rounds, scoring: entry.scoring })
+  beforeSave?.()
   save(root, slug, st)
   return { state: st, approval: entry }
 }
@@ -376,13 +377,26 @@ function conditionalApprove(root, slug, o) {
   const request = digest([reviewToken, stage, score, target, rounds, scoring])
   if (fs.existsSync(file)) {
     const receipt = readJson(file)
+    if (receipt.request === request && receipt.rejection && !receipt.approval)
+      throw Object.assign(new AcxError(receipt.rejection, 2), { approvalRejected: true })
     if (receipt.request !== request || !receipt.approval) throw new AcxError('operation conflict or outcome unknown; inspect state', 2)
     return { approval: receipt.approval, replayed: true, state: load(root, slug) }
   }
   const expected = preview(root, slug, o)
   if (expected.reviewToken !== reviewToken) throw new AcxError('review conflict', 2)
   writeJsonAtomic(file, { request })
-  const result = approve(root, slug, o, expected)
+  // Once the state write starts, even a thrown error requires reconciliation.
+  let writing = false
+  let result
+  try {
+    result = approve(root, slug, o, expected, () => { writing = true })
+  } catch (error) {
+    if (!writing && error instanceof AcxError && error.code === 2) {
+      writeJsonAtomic(file, { request, rejection: error.message })
+      error.approvalRejected = true
+    }
+    throw error
+  }
   writeJsonAtomic(file, { request, approval: result.approval })
   return result
 }

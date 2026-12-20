@@ -39,14 +39,12 @@ def set_marketplace_version(newv):
     """Precisely replace only metadata.version in marketplace.json (plugin entries are left alone)."""
     p = ROOT / ".claude-plugin" / "marketplace.json"
     text = p.read_text(encoding="utf-8")
-    m = re.search(r'"metadata"\s*:\s*\{', text)
-    if not m:
-        sys.exit("[release] marketplace.json 에 metadata 블록이 없습니다.")
-    head, tail = text[: m.end()], text[m.end():]
-    tail2, n = re.subn(r'("version"\s*:\s*")[^"]*(")', r"\g<1>" + newv + r"\g<2>", tail, count=1)
-    if n != 1:
-        sys.exit("[release] metadata.version 을 찾지 못했습니다.")
-    p.write_text(head + tail2, encoding="utf-8", newline="\n")
+    data = json.loads(text)
+    meta = data.get("metadata")
+    if not isinstance(meta, dict) or not isinstance(meta.get("version"), str):
+        sys.exit("[release] missing metadata.version")
+    meta["version"] = newv
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def changelog_section(text, ver):
@@ -604,7 +602,7 @@ def main():
         git("commit", "-m", f"release: {newv}")
         head = git("rev-parse", "HEAD").stdout.strip()
     if not pending:
-        git("tag", "-a", mtag, "-m", f"act {newv}")
+        git("tag", "-a", mtag, "-m", f"ACX Studio {newv}")
     for t, msg in plugin_tags:
         if t not in (pending or []):
             git("tag", "-a", t, "-m", msg)
@@ -632,7 +630,7 @@ def main():
         f.write(notes)
     notes_file = Path(notes_path)
     gh = find_gh()
-    cmd = [gh or "gh", "release", "create", mtag, "--verify-tag", "--title", f"act {newv}", "--notes-file", str(notes_file)]
+    cmd = [gh or "gh", "release", "create", mtag, "--verify-tag", "--title", f"ACX Studio {newv}", "--notes-file", str(notes_file)]
     if cfg["prerelease"]:
         cmd.append("--prerelease")
     if cfg["latest"]:

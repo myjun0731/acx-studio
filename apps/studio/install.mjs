@@ -8,7 +8,9 @@ import {execFileSync} from 'node:child_process'
 if(Number(process.versions.node.split('.')[0])<24) throw Error('Node.js 24+ required')
 const source=path.resolve(import.meta.dirname,'../..')
 const parent=path.join(os.homedir(),'.local/share/acx-studio')
-const dest=path.join(parent,'1.0.0')
+const version=JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'package.json'),'utf8')).version
+if(!/^\d+\.\d+\.\d+$/.test(version))throw Error('Invalid Studio version')
+const dest=path.join(parent,version)
 if(fs.existsSync(dest)&&(!fs.existsSync(path.join(dest,'.studio-install'))||fs.lstatSync(dest).isSymbolicLink()))
   throw Error('Existing unmanaged installation: '+dest)
 fs.mkdirSync(parent,{recursive:true})
@@ -23,7 +25,7 @@ for(const item of ['apps/studio/host_setup.py','apps/studio/wiki_first.py','apps
 }
 fs.accessSync(path.join(temp,'apps/studio/dist/index.html'))
 execFileSync(process.execPath,['--input-type=module','-e',"await import('./apps/studio/src/server.ts');await import('./plugins/sdlc/runner/lib/state.cjs')"],{cwd:temp})
-fs.writeFileSync(path.join(temp,'.studio-install'),'1.0.0')
+fs.writeFileSync(path.join(temp,'.studio-install'),version)
 async function rename(from,to){
   for(let i=0;;i++){
     try{return fs.renameSync(from,to)}catch(e){

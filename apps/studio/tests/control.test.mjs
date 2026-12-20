@@ -34,3 +34,20 @@ test('shared SQLite lease survives restart and requires explicit reconciliation'
  assert.equal(updated.plan.revision,2)
  assert.equal(updated.paused,true)
 })
+
+test('rejected approval releases the lease and preserves rejection on retry',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'studio-reject-'))
+ const {execFileSync}=await import('node:child_process')
+ const git=(...args)=>execFileSync('git',args,{cwd:root})
+ git('init','-q')
+ git('-c','user.name=test','-c','user.email=t@t','commit','--allow-empty','-qm','init')
+ const c=control(root,true,root)
+ t.after(()=>{c.close();fs.rmSync(root,{recursive:true,force:true,maxRetries:4})})
+ c.create('demo','demo')
+ const docs={state:JSON.stringify({stage:'analysis',revision:1}),analysis:'incomplete'}
+ fs.writeFileSync(path.join(root,'.sdlc','demo','01-analysis.md'),docs.analysis)
+ const request={action:'approve',operationId:randomUUID(),token:c.view('demo',docs).token}
+ await assert.rejects(c.apply('demo',request,()=>docs),/KEEP-n/)
+ assert.ok(!c.view('demo',docs).lease)
+ await assert.rejects(c.apply('demo',request,()=>docs),/승인 거절/)
+})

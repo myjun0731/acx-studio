@@ -99,6 +99,7 @@ export function control(root:string,enabled:boolean,storage?:string){
   const digest=hash(input)
   const receipt=db.prepare('SELECT * FROM receipts WHERE id=?').get(id)
   if(receipt){
+   if(receipt.slug===slug&&receipt.digest===digest&&receipt.status==='rejected')throw Error('승인 거절 · 문서 수정 후 새 요청 필요')
    ensure(receipt.slug===slug&&receipt.digest===digest&&receipt.status==='done','중복 요청 또는 결과 미확인')
    return view(slug,read())
   }
@@ -205,9 +206,11 @@ export function control(root:string,enabled:boolean,storage?:string){
    if(owns)db.prepare('DELETE FROM leases WHERE slug=? AND id=?').run(slug,id)
    return view(slug,read())
   }catch(err){
-   db.prepare('UPDATE receipts SET status=? WHERE id=?').run(uncertain?'unknown':'failed',id)
+   const rejected=action==='approve'&&err instanceof Error&&'approvalRejected' in err&&err.approvalRejected===true
+   if(rejected) uncertain=false
+   db.prepare('UPDATE receipts SET status=? WHERE id=?').run(rejected?'rejected':uncertain?'unknown':'failed',id)
    if(owns)db.prepare(uncertain?'UPDATE leases SET pid=0 WHERE slug=? AND id=?':'DELETE FROM leases WHERE slug=? AND id=?').run(slug,id)
-   event(slug,action,'error','실행 중단 · 상태 확인 필요')
+   event(slug,action,'error',rejected?'승인 거절 · 문서 수정 후 새 요청 필요':'실행 중단 · 상태 확인 필요')
    throw err
   }finally{if(action!=='pause')active.delete(slug)}
  }

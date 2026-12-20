@@ -256,3 +256,19 @@ test('conditional approval binds document and stage, serializes legacy writers a
   assert.equal(replay.state.approvals.length,1)
   assert.equal(approve(previous).code,2)
 })
+
+test('approval rejection replays without advancing state; corrected input needs a new ID', () => {
+  const dir = repo()
+  const call = (...args) => acx(dir, ['state', ...args])
+  assert.equal(call('init','feature','--request','feature').code, 0)
+  const file = path.join(dir,'.sdlc','feature','01-analysis.md')
+  const preview = () => call('preview','feature','--stage','analysis').json.reviewToken
+  const approve = (token,id) => call('approve','feature','--stage','analysis','--review-token',token,'--operation-id',id)
+  fs.writeFileSync(file,'incomplete')
+  const token=preview()
+  for(let i=0;i<2;i++) assert.match(approve(token,'reject-1').stderr,/KEEP-n/)
+  fs.writeFileSync(file, ANALYSIS)
+  const next=preview()
+  assert.equal(approve(next,'reject-1').code,2)
+  assert.equal(approve(next,'accept-1').code,0)
+})

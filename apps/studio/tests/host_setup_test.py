@@ -47,7 +47,7 @@ class HostSetup(unittest.TestCase):
         self.assertFalse((self.home/'.claude/CLAUDE.md').exists())
 
     def test_wiki(self):
-        hook = self.data/'1.0.0/apps/studio/wiki_first.py'
+        hook = self.data/h.VERSION/'apps/studio/wiki_first.py'
         h.write(hook,Path(wiki.__file__).read_bytes())
         server = self.home/'server.py'
         h.write(server,b'')
