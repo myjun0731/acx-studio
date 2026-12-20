@@ -1,5 +1,17 @@
 # ACX Studio · 1.0.0
 
+## 자연어로 열기
+
+공식 ACX-Studio-1.0.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/1.0.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
+
+Node.js 24 이상과 빌드된 Studio가 필요합니다. 소스 설치 시 apps/studio에서 `npm ci --ignore-scripts`와 `npm run build`를 실행하고 ACX_STUDIO_HOME에 저장소의 절대 경로를 지정하세요. sdlc의 studio 스킬을 설치한 뒤 새 세션에서 요청합니다.
+
+- “현재 프로젝트에서 ACX Studio 열어줘”라고 하면 가장 가까운 상위 .git 또는 .sdlc 폴더의 프로젝트를 찾아 로컬 서버를 시작하고 기본 브라우저를 엽니다. 매번 별도 서버가 시작되며 연결 없이 15분간 유휴 상태면 종료합니다.
+- “로그인 제한 개발 작업을 대시보드에서 시작해줘”라고 하면 Git 프로젝트에 분석 단계 작업을 등록합니다. 구현은 acx-run 절차로 이어집니다. 브라우저에서 직접 제어하려면 신뢰하는 프로젝트에서 “실행 제어를 켜고 열어줘”라고 요청하세요. 기본 화면은 읽기 전용입니다.
+- “최근 프로젝트 보여줘”, “최근 1번 다시 열어줘”, “최근 목록에서 1번 빼줘”로 관리합니다. 두 호스트가 ~/.config/acx-studio/launcher/recent.json에 최근 경로 10개를 공유합니다. 목록 제거는 프로젝트 파일에 영향을 주지 않습니다.
+
+터미널에서는 프로젝트 폴더에서 `node <설치경로>/apps/studio/launch.mjs --help`로 명령을 확인합니다.
+
 Windows와 Node.js 24, Git을 기준으로 한다. 기본 실행은 프로젝트 읽기 전용이다. 로컬에서 신뢰하는 저장소만 연다. 브라우저를 닫은 뒤 콘솔에서 Ctrl+C로 종료한다.
 
 ## 빠른 실행

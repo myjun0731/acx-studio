@@ -41,7 +41,7 @@ function read(file:string){
  }
  return mask(raw)
 }
-export function studio(dir:string,diagnostics=false,enabled=false,storage?:string){
+export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string){
  let busy=false
  const root=fs.realpathSync(dir)
  const supervisor=control(root,enabled,storage)
@@ -67,7 +67,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   if(req.method==='POST'&&url==='/session'&&ticket&&req.headers['x-token']===ticket){
    ticket=''
    res.setHeader('Set-Cookie',cookie+'; HttpOnly; SameSite=Strict; Path=/')
-   return json({ok:true})
+   return json({ok:true,initialSlug})
   }
   try{
    if(url==='/'||/^\/assets\/[\w.-]+\.(css|js)$/.test(url)){
@@ -114,7 +114,8 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    }
    if(req.method!=='GET')return json({error:'Read only'},405)
    if(url==='/v1/events'){
-    res.writeHead(200,{'Content-Type':'text/event-stream'})
+    res.setHeader('Content-Type','text/event-stream')
+    res.writeHead(200)
     clients.add(res)
     if(!stop)stop=observe(root,publish);if(data)send(res)
     res.on('close',()=>{clients.delete(res);if(!clients.size){stop?.();stop=undefined;data=undefined}})
