@@ -33,4 +33,6 @@ npm start -- --demo
 
 [실행 및 운영 가이드](apps/studio/README.md) · [플러그인 목록](.claude-plugin/marketplace.json) · [라이선스](LICENSE) · [출처](NOTICE.md)
 
-마켓 식별자는 `acx`입니다. 같은 이름의 마켓을 이미 사용 중이라면 기존 등록을 덮어쓰지 말고 먼저 소스와 설정을 확인하세요.
+마켓 식별자는 `acx-studio`입니다. Claude Code는 `claude plugin marketplace add myjun0731/acx-studio` 후 `claude plugin install allinone@acx-studio`로 설치합니다. Codex는 `codex plugin marketplace add https://github.com/myjun0731/acx-studio.git` 후 필요한 플러그인을 `codex plugin add core@acx-studio`처럼 추가합니다.
+
+기존 `acx`와 등록 및 캐시 경로가 분리됩니다. 스킬 이름이 같은 플러그인은 한쪽만 활성화하세요. 프로젝트 작업 상태와 기존 위키 설정은 유지됩니다.

@@ -46,12 +46,15 @@ function duplicates() {
   try {
     const en = JSON.parse(fs.readFileSync(settings, 'utf8')).enabledPlugins || {}
     const names = (m) => new Set(Object.keys(en).filter((k) => en[k] && k.endsWith('@' + m)).map((k) => k.split('@')[0]))
-    const a = names('act'); const x = names('acx')
-    const both = [...x].filter((n) => a.has(n))
-    if (both.length) out.push(`Claude: ${both.join(', ')} enabled from both act and acx (skills show twice; disable one: claude plugin disable <name>@act)`)
+    const studio = names('acx-studio')
+    for (const legacy of ['act', 'acx']) {
+      const old = names(legacy)
+      const both = [...studio].filter(n => old.has(n))
+      if (both.length) out.push(`Claude: ${both.join(', ')} enabled from both ${legacy} and acx-studio. Check claude plugin list.`)
+    }
   } catch { /* no settings */ }
   const codexToml = path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml')
-  if (enabledIn(codexToml, /@act"/) && enabledIn(codexToml, /@acx"/)) out.push('Codex: plugins from both an act-named and the acx marketplace are configured; check codex plugin list')
+  if (enabledIn(codexToml, /@(?:act|acx)"/) && enabledIn(codexToml, /@acx-studio"/)) out.push('Codex: plugins from both a legacy marketplace and acx-studio are configured; check codex plugin list')
   return out
 }
 

@@ -624,7 +624,7 @@ def main():
     notes += (
         f"\n\n단계: {a.stage}\n설치를 이 버전으로 고정하려면:\n```\n"
         f"claude plugin marketplace add myjun0731/acx-studio#{mtag}\n"
-        "claude plugin install allinone@acx\n```\n")
+        "claude plugin install allinone@acx-studio\n```\n")
     # A private file with an unpredictable name (mkstemp: O_EXCL, owner-only), never a fixed path in a shared temp dir.
     # It is removed after the Release is created; on failure it is kept because the printed retry command uses it.
     fd, notes_path = tempfile.mkstemp(prefix="act-release-notes-", suffix=".md")

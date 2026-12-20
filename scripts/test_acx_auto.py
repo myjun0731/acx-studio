@@ -17,7 +17,7 @@ class History(unittest.TestCase):
         overrides = patch.multiple(auto, root=self.home/'.codex', history=self.home/'history.jsonl')
         overrides.start()
         self.addCleanup(overrides.stop)
-        self.cache = auto.root/'plugins/cache/acx/demo'
+        self.cache = auto.root/'plugins/cache/acx-studio/demo'
         self.source = self.home/'source'
         self.source.mkdir()
         (self.source/'SKILL.md').write_text('new')
@@ -98,14 +98,14 @@ class History(unittest.TestCase):
 
     def test_partial_retry(self):
         (auto.root/'config.toml').write_text(
-            '[marketplaces.acx]\nsource_type="git"\nsource="https://github.com/myjun0731/acx-studio.git"\nref="main"')
+            '[marketplaces.acx-studio]\nsource_type="git"\nsource="https://github.com/myjun0731/acx-studio.git"\nref="main"')
         items = []
         for name in ('first','demo','last'):
-            src = auto.root/'.tmp/marketplaces/acx/plugins'/name
+            src = auto.root/'.tmp/marketplaces/acx-studio/plugins'/name
             (src/'.codex-plugin').mkdir(parents=True)
             (src/'.codex-plugin/plugin.json').write_text('{"version":"1.0.1"}')
             (src/'SKILL.md').write_text('new')
-            items.append(dict(name=name, enabled=True, pluginId=name+'@acx',
+            items.append(dict(name=name, enabled=True, pluginId=name+'@acx-studio',
                               version='1.0.0', source={'path':str(src)}))
         adds = []
         def cli(action, *args):
@@ -123,7 +123,7 @@ class History(unittest.TestCase):
         with patch.object(auto,'run',side_effect=cli):
             with self.assertRaises(auto.PartialUpdate):
                 auto.main()
-            status = (self.home/'acx-auto.status').read_text()
+            status = (self.home/'acx-studio-auto.status').read_text()
             self.assertIn('plugin=demo completed=1 updated=1 pending=1 cache=1.0.0 active=matched', status)
             self.assertNotIn('private failure',status)
             self.assertEqual([r['outcome'] for r in self.rows()],['updated','cache-restored','not-run'])
@@ -131,11 +131,21 @@ class History(unittest.TestCase):
             self.assertEqual(auto.update(),'OK checked=3 updated=2')
             self.assertEqual(adds,['first','demo','demo','last'])
 
+    def test_legacy_market_is_isolated(self):
+        legacy = auto.root/'plugins/cache/acx/legacy/2.0.0'
+        legacy.mkdir(parents=True)
+        self.assertNotIn('legacy', auto.inventory())
+        (auto.root/'config.toml').write_text('[marketplaces.acx]\nsource_type="git"')
+        with patch.object(auto, 'run') as run:
+            with self.assertRaises(KeyError):
+                auto.update()
+            run.assert_not_called()
+
     def test_observed(self):
         f = self.home/'.claude/plugins/installed_plugins.json'
         f.parent.mkdir(parents=True)
         for version in ['1.0.0', '1.0.0', '1.1.0']:
-            f.write_text(json.dumps({'plugins': {'demo@acx': [{'scope': 'user', 'version': version}]}}))
+            f.write_text(json.dumps({'plugins': {'demo@acx': [{'scope': 'user', 'version': '8.0.0'}], 'demo@acx-studio': [{'scope': 'user', 'version': version}]}}))
             auto.observe_claude()
         self.assertEqual(len(self.rows()), 2)
         self.assertEqual(self.rows()[-1]['before'], '1.0.0')

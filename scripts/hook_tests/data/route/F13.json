@@ -3,7 +3,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "architect",
       "plugin": "arch",
       "synced": false,
@@ -19,7 +19,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "build-error-resolver",
       "plugin": "build",
       "synced": false,
@@ -38,7 +38,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "database-architect",
       "plugin": "data-db",
       "synced": false,
@@ -54,7 +54,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "sql-pro",
       "plugin": "data-db",
       "synced": false,
@@ -70,7 +70,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "doc-updater",
       "plugin": "docs",
       "synced": false,
@@ -121,7 +121,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "go-build-resolver",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -142,7 +142,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "go-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -161,7 +161,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "java-build-resolver",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -182,7 +182,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "java-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -201,7 +201,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "kotlin-build-resolver",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -222,7 +222,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "python-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -241,7 +241,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "typescript-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -260,7 +260,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "dart-build-resolver",
       "plugin": "mobile",
       "synced": false,
@@ -281,7 +281,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "flutter-reviewer",
       "plugin": "mobile",
       "synced": false,
@@ -331,7 +331,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "test-automator",
       "plugin": "qa",
       "synced": false,
@@ -343,7 +343,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "security-reviewer",
       "plugin": "security",
       "synced": false,
@@ -364,7 +364,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "react-build-resolver",
       "plugin": "web-frontend",
       "synced": false,
@@ -385,7 +385,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "react-reviewer",
       "plugin": "web-frontend",
       "synced": false,
@@ -403,7 +403,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "vue-reviewer",
       "plugin": "web-frontend",
       "synced": false,
@@ -440,7 +440,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "agentic",
       "plugin": "agentic",
       "synced": false,
@@ -452,7 +452,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "arch",
       "plugin": "arch",
       "synced": false,
@@ -464,7 +464,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "build",
       "plugin": "build",
       "synced": false,
@@ -500,7 +500,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "core",
       "plugin": "core",
       "synced": false,
@@ -512,7 +512,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "data-db",
       "plugin": "data-db",
       "synced": false,
@@ -524,7 +524,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "design-eng",
       "plugin": "design-eng",
       "synced": false,
@@ -536,7 +536,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "docs",
       "plugin": "docs",
       "synced": false,
@@ -560,7 +560,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "infra-devops",
       "plugin": "infra-devops",
       "synced": false,
@@ -584,7 +584,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "lang-toolkit",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -596,7 +596,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "media-docs",
       "plugin": "media-docs",
       "synced": false,
@@ -608,7 +608,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "ml",
       "plugin": "ml",
       "synced": false,
@@ -620,7 +620,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "mobile",
       "plugin": "mobile",
       "synced": false,
@@ -632,7 +632,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "overkill",
       "plugin": "overkill",
       "synced": false,
@@ -668,7 +668,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "qa",
       "plugin": "qa",
       "synced": false,
@@ -680,7 +680,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "recursive-research",
       "plugin": "recursive-research",
       "synced": false,
@@ -692,7 +692,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "research",
       "plugin": "research",
       "synced": false,
@@ -704,7 +704,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "review",
       "plugin": "review",
       "synced": false,
@@ -716,7 +716,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "sdlc",
       "plugin": "sdlc",
       "synced": false,
@@ -728,7 +728,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "security",
       "plugin": "security",
       "synced": false,
@@ -764,7 +764,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "web-frontend",
       "plugin": "web-frontend",
       "synced": false,
@@ -776,7 +776,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "web3",
       "plugin": "web3",
       "synced": false,
@@ -800,7 +800,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "agent-eval",
       "plugin": "agentic",
       "synced": false,
@@ -812,7 +812,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "route",
       "plugin": "core",
       "synced": false,
@@ -824,7 +824,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "search-first",
       "plugin": "research",
       "synced": false,
@@ -836,7 +836,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "pipeline",
       "plugin": "sdlc",
       "synced": false,
@@ -848,7 +848,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "retro",
       "plugin": "sdlc",
       "synced": false,
@@ -862,7 +862,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "design-approaches",
       "plugin": "arch",
       "synced": false,
@@ -874,7 +874,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "migration-verify",
       "plugin": "data-db",
       "synced": false,
@@ -886,7 +886,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "sql-db-audit",
       "plugin": "data-db",
       "synced": false,
@@ -898,7 +898,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "test-coverage-boost",
       "plugin": "qa",
       "synced": false,
@@ -910,7 +910,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "codebase-map",
       "plugin": "research",
       "synced": false,
@@ -922,7 +922,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "impact-analysis",
       "plugin": "research",
       "synced": false,
@@ -934,7 +934,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "pre-merge-gate",
       "plugin": "review",
       "synced": false,
@@ -946,7 +946,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "review-changes",
       "plugin": "review",
       "synced": false,
@@ -958,7 +958,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "analyze",
       "plugin": "sdlc",
       "synced": false,
@@ -970,7 +970,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "deliver",
       "plugin": "sdlc",
       "synced": false,
@@ -982,7 +982,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "design",
       "plugin": "sdlc",
       "synced": false,
@@ -994,7 +994,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "implement",
       "plugin": "sdlc",
       "synced": false,
@@ -1006,7 +1006,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "report",
       "plugin": "sdlc",
       "synced": false,
@@ -1018,7 +1018,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "review",
       "plugin": "sdlc",
       "synced": false,
@@ -1030,7 +1030,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "test",
       "plugin": "sdlc",
       "synced": false,
@@ -1055,6 +1055,6 @@
     }
   ],
   "exhaustive": true,
-  "installSetHash": "d32280be6f2495cea30286f13891a41020f7615ce9ff9f63ddbcefeaba95ee45",
+  "installSetHash": "c81c25ea1f07610441b7c7582510362d90eeb0f7655253fc4f72af10cf9054e4",
   "version": 1
 }

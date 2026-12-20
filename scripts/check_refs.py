@@ -275,7 +275,7 @@ def deprecated_shells(plugins):
         except ValueError:
             continue
         for e in (data.get("plugins") or []) if isinstance(data, dict) else []:
-            if isinstance(e, dict) and e.get("name") and e.get("marketplace") in (None, "acx", "act"):
+            if isinstance(e, dict) and e.get("name") and e.get("marketplace") in (None, "acx-studio", "act"):
                 out.add(e["name"])
     return out
 

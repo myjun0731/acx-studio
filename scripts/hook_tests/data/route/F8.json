@@ -3,7 +3,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "build-error-resolver",
       "plugin": "build",
       "synced": false,
@@ -22,7 +22,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "go-build-resolver",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -43,7 +43,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "go-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -62,7 +62,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "java-build-resolver",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -83,7 +83,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "java-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -102,7 +102,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "kotlin-build-resolver",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -123,7 +123,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "python-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -142,7 +142,7 @@
     {
       "enabled": true,
       "kind": "agent",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "typescript-reviewer",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -161,7 +161,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "build",
       "plugin": "build",
       "synced": false,
@@ -173,7 +173,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "core",
       "plugin": "core",
       "synced": false,
@@ -185,7 +185,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "lang-toolkit",
       "plugin": "lang-toolkit",
       "synced": false,
@@ -197,7 +197,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "sdlc",
       "plugin": "sdlc",
       "synced": false,
@@ -209,7 +209,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "route",
       "plugin": "core",
       "synced": false,
@@ -221,7 +221,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "pipeline",
       "plugin": "sdlc",
       "synced": false,
@@ -233,7 +233,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "retro",
       "plugin": "sdlc",
       "synced": false,
@@ -247,7 +247,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "analyze",
       "plugin": "sdlc",
       "synced": false,
@@ -259,7 +259,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "deliver",
       "plugin": "sdlc",
       "synced": false,
@@ -271,7 +271,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "design",
       "plugin": "sdlc",
       "synced": false,
@@ -283,7 +283,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "implement",
       "plugin": "sdlc",
       "synced": false,
@@ -295,7 +295,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "report",
       "plugin": "sdlc",
       "synced": false,
@@ -307,7 +307,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "review",
       "plugin": "sdlc",
       "synced": false,
@@ -319,7 +319,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "test",
       "plugin": "sdlc",
       "synced": false,
@@ -330,6 +330,6 @@
     }
   ],
   "exhaustive": true,
-  "installSetHash": "506deb8c0f53789f7a189738745a4c28d1dde0b2599896a54997f7f3cfaa5d0b",
+  "installSetHash": "a0d998cf7486b6e8f7639440b8a262c2b271eefda1d5f99076c04ce6a24184b9",
   "version": 1
 }

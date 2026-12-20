@@ -1,7 +1,7 @@
 {
-  "name": "acx",
+  "name": "acx-studio",
   "interface": {
-    "displayName": "acx"
+    "displayName": "acx-studio"
   },
   "plugins": [
     {

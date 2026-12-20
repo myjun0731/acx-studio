@@ -167,7 +167,7 @@ def check_m1_link():
 def _collision_registry(path):
     reg = json.loads(ROUTE_FIXTURE.read_text(encoding="utf-8"))
     for e in list(reg["entries"]):
-        if e["plugin"] == "review" and e["marketplace"] == "acx":
+        if e["plugin"] == "review" and e["marketplace"] == "acx-studio":
             f = dict(e)
             f["marketplace"] = "x-mkt"
             reg["entries"].append(f)
@@ -217,7 +217,7 @@ def check_m2_route():
              json.dumps((plan2 or {}).get("untrusted")))
         # without the act copy the colliding plugin alone is never admitted by mode installed
         only = json.loads(reg.read_text(encoding="utf-8"))
-        only["entries"] = [e for e in only["entries"] if not (e["plugin"] == "review" and e["marketplace"] == "acx")]
+        only["entries"] = [e for e in only["entries"] if not (e["plugin"] == "review" and e["marketplace"] == "acx-studio")]
         reg2 = d / "foreign-only.json"
         write_json(reg2, only)
         code, plan3, _ = _plan(d, reg2, "--trust", "installed")

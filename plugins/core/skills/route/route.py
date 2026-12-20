@@ -71,7 +71,7 @@ CLI = ["claude", "plugin", "list", "--json"]
 CLI_TIMEOUT = 60
 MAX_TRUST_BYTES = 65536
 
-ACT = "acx"  # this marketplace (act upstream used "act")
+ACT = "acx-studio"  # this marketplace (act upstream used "act")
 OFFICIAL = "claude-plugins-official"
 SYNCED = "synced"
 GENERIC = "general-purpose"

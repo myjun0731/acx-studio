@@ -430,17 +430,17 @@ def check_list(name):
         if name == "F1":
             for r in ("research", "arch", "build", "qa"):
                 fact(f"list F1 role {r} missing with install command",
-                     f"role {r} missing  claude plugin install {r}@acx" in lines, text)
+                     f"role {r} missing  claude plugin install {r}@acx-studio" in lines, text)
             # docs: sdlc:retro carries the docs tag (mapping.json), so F1 has one docs-tagged element -> partial
             fact("list F1 role docs partial (sdlc:retro tagged docs) with install command",
                  any(ln.startswith("role docs partial (1 elements tagged docs") and
-                     ln.endswith("claude plugin install docs@acx") for ln in lines), text)
+                     ln.endswith("claude plugin install docs@acx-studio") for ln in lines), text)
             fact("list F1 role review installed", "role review installed" in lines, text)
         else:
             for r in ("research", "arch", "build", "qa", "review", "docs"):
                 fact(f"list F2 role {r} installed", f"role {r} installed" in lines, text)
         fact(f"list {name} runguard missing with install command",
-             any(ln.startswith("foundation runguard missing  claude plugin install runguard@acx") for ln in lines), text)
+             any(ln.startswith("foundation runguard missing  claude plugin install runguard@acx-studio") for ln in lines), text)
         fact(f"list {name} order research, arch, build, qa, review, docs, runguard",
              [ln.split()[1] for ln in lines[:7]] == ["research", "arch", "build", "qa", "review", "docs", "runguard"],
              json.dumps([ln.split()[1] for ln in lines[:7]]))
@@ -591,7 +591,7 @@ def _listing(sb, versions=None, disabled=("delta",)):
         for n in ("alpha", "beta", "gamma", "delta"):
             _plugin_tree(src, n, workflow=(n == "gamma"))
     versions = versions or {}
-    items = [{"id": f"{n}@acx", "version": versions.get(n, "1.0.0"), "enabled": n not in disabled, "scope": "user",
+    items = [{"id": f"{n}@acx-studio", "version": versions.get(n, "1.0.0"), "enabled": n not in disabled, "scope": "user",
               "installPath": str(src / n)} for n in ("alpha", "beta", "gamma", "delta")]
     path = sb.dir / "list.json"
     path.write_text(json.dumps(items), encoding="utf-8")
@@ -641,7 +641,7 @@ def check_reg_hash():
         b = load(_registry_file(sb))
         fact("same input twice -> same installSetHash (AC-012-3)", a["installSetHash"] == b["installSetHash"], "differs")
         fact("same input twice -> same registry bytes", a == b, "differs")
-        want = hashlib.sha256("\n".join(sorted(f"{n}@acx@1.0.0" for n in ("alpha", "beta", "gamma")))
+        want = hashlib.sha256("\n".join(sorted(f"{n}@acx-studio@1.0.0" for n in ("alpha", "beta", "gamma")))
                               .encode("utf-8")).hexdigest()
         fact("installSetHash = sha256 of sorted plugin@marketplace@version", a["installSetHash"] == want, "other hash")
         sb.route("registry", "--from-list", _listing(sb, versions={"beta": "1.0.1"}))
@@ -728,7 +728,7 @@ def check_reg_cache():
              f"calls {len(_calls(bindir))} {t2.strip()}")
         sb.route("plan", "--text", "리뷰", "--out", "-", env=env)
         fact("plan without --registry-in reuses the cache", len(_calls(bindir)) == 1, f"calls {len(_calls(bindir))}")
-        installed.write_text('{"version": 2, "plugins": {"alpha@acx": []}}', encoding="utf-8")
+        installed.write_text('{"version": 2, "plugins": {"alpha@acx-studio": []}}', encoding="utf-8")
         sb.route("registry", env=env)
         fact("install stamp changed -> claude called again", len(_calls(bindir)) == 2, f"calls {len(_calls(bindir))}")
         sb.route("registry", "--refresh", env=env)
@@ -795,7 +795,7 @@ def check_reg_perf():
         if cli("plugin", "marketplace", "add", str(REPO)) != 0:
             fact("local marketplace added to the sandbox config", False, "claude plugin marketplace add failed")
             return
-        failed = [n for n in names if cli("plugin", "install", f"{n}@acx") != 0]
+        failed = [n for n in names if cli("plugin", "install", f"{n}@acx-studio") != 0]
         fact("every act plugin installs into the sandbox config", not failed, " ".join(failed))
         times, text = [], ""
         for _ in range(5):

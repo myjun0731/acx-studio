@@ -21,7 +21,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "core",
       "plugin": "core",
       "synced": false,
@@ -33,7 +33,7 @@
     {
       "enabled": true,
       "kind": "plugin",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "sdlc",
       "plugin": "sdlc",
       "synced": false,
@@ -57,7 +57,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "route",
       "plugin": "core",
       "synced": false,
@@ -69,7 +69,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "pipeline",
       "plugin": "sdlc",
       "synced": false,
@@ -81,7 +81,7 @@
     {
       "enabled": true,
       "kind": "skill",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "retro",
       "plugin": "sdlc",
       "synced": false,
@@ -95,7 +95,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "analyze",
       "plugin": "sdlc",
       "synced": false,
@@ -107,7 +107,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "deliver",
       "plugin": "sdlc",
       "synced": false,
@@ -119,7 +119,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "design",
       "plugin": "sdlc",
       "synced": false,
@@ -131,7 +131,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "implement",
       "plugin": "sdlc",
       "synced": false,
@@ -143,7 +143,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "report",
       "plugin": "sdlc",
       "synced": false,
@@ -155,7 +155,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "review",
       "plugin": "sdlc",
       "synced": false,
@@ -167,7 +167,7 @@
     {
       "enabled": true,
       "kind": "workflow",
-      "marketplace": "acx",
+      "marketplace": "acx-studio",
       "name": "test",
       "plugin": "sdlc",
       "synced": false,
@@ -178,6 +178,6 @@
     }
   ],
   "exhaustive": true,
-  "installSetHash": "76ee8abc31074bf244cc7810e4b02fd536682b269237dc51ec8eafcd9c39c4ff",
+  "installSetHash": "5d66d7cd656a939f497657c65fe067578744008a103d8e7a1129d68d633d181c",
   "version": 1
 }

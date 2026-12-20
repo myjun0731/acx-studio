@@ -40,34 +40,34 @@ RO = ["Read", "Grep", "Glob"]
 RW = ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 PLUGINS = {
     # foundation
-    ("core", "acx"): [("skill", "route", [], None)],
-    ("sdlc", "acx"): [("skill", "pipeline", [], None), ("skill", "retro", ["docs"], None)]
+    ("core", "acx-studio"): [("skill", "route", [], None)],
+    ("sdlc", "acx-studio"): [("skill", "pipeline", [], None), ("skill", "retro", ["docs"], None)]
     + [("workflow", w, [], None) for w in ("analyze", "design", "implement", "test", "review", "report", "deliver")],
     # role plugins
-    ("research", "acx"): [("workflow", "impact-analysis", [], None), ("workflow", "codebase-map", [], None),
+    ("research", "acx-studio"): [("workflow", "impact-analysis", [], None), ("workflow", "codebase-map", [], None),
                           ("skill", "search-first", [], None)],
-    ("arch", "acx"): [("agent", "architect", [], RO), ("workflow", "design-approaches", [], None)],
-    ("build", "acx"): [("agent", "build-error-resolver", [], RW)],
-    ("qa", "acx"): [("agent", "test-automator", [], None), ("workflow", "test-coverage-boost", [], None)],
-    ("review", "acx"): [("workflow", "review-changes", [], None), ("workflow", "pre-merge-gate", [], None)],
-    ("docs", "acx"): [("agent", "doc-updater", [], RW)],
+    ("arch", "acx-studio"): [("agent", "architect", [], RO), ("workflow", "design-approaches", [], None)],
+    ("build", "acx-studio"): [("agent", "build-error-resolver", [], RW)],
+    ("qa", "acx-studio"): [("agent", "test-automator", [], None), ("workflow", "test-coverage-boost", [], None)],
+    ("review", "acx-studio"): [("workflow", "review-changes", [], None), ("workflow", "pre-merge-gate", [], None)],
+    ("docs", "acx-studio"): [("agent", "doc-updater", [], RW)],
     # object / stack / domain plugins
-    ("security", "acx"): [("agent", "security-reviewer", ["review"], RW)],
-    ("data-db", "acx"): [("agent", "sql-pro", [], RO), ("agent", "database-architect", [], RO),
+    ("security", "acx-studio"): [("agent", "security-reviewer", ["review"], RW)],
+    ("data-db", "acx-studio"): [("agent", "sql-pro", [], RO), ("agent", "database-architect", [], RO),
                          ("workflow", "sql-db-audit", [], None), ("workflow", "migration-verify", [], None)],
-    ("lang-toolkit", "acx"): [("agent", "java-reviewer", ["review"], RO + ["Bash"]),
+    ("lang-toolkit", "acx-studio"): [("agent", "java-reviewer", ["review"], RO + ["Bash"]),
                               ("agent", "java-build-resolver", ["build"], RW),
                               ("agent", "typescript-reviewer", ["review"], RO + ["Bash"]),
                               ("agent", "python-reviewer", ["review"], RO + ["Bash"]),
                               ("agent", "go-reviewer", ["review"], RO + ["Bash"]),
                               ("agent", "go-build-resolver", ["build"], RW),
                               ("agent", "kotlin-build-resolver", ["build"], RW)],
-    ("web-frontend", "acx"): [("agent", "react-reviewer", ["review"], RO), ("agent", "vue-reviewer", ["review"], RO),
+    ("web-frontend", "acx-studio"): [("agent", "react-reviewer", ["review"], RO), ("agent", "vue-reviewer", ["review"], RO),
                               ("agent", "react-build-resolver", ["build"], RW)],
-    ("mobile", "acx"): [("agent", "flutter-reviewer", ["review"], RO), ("agent", "dart-build-resolver", ["build"], RW)],
-    ("agentic", "acx"): [("skill", "agent-eval", [], None)],
-    ("design-eng", "acx"): [], ("overkill", "acx"): [], ("recursive-research", "acx"): [],
-    ("infra-devops", "acx"): [], ("web3", "acx"): [], ("ml", "acx"): [], ("media-docs", "acx"): [],
+    ("mobile", "acx-studio"): [("agent", "flutter-reviewer", ["review"], RO), ("agent", "dart-build-resolver", ["build"], RW)],
+    ("agentic", "acx-studio"): [("skill", "agent-eval", [], None)],
+    ("design-eng", "acx-studio"): [], ("overkill", "acx-studio"): [], ("recursive-research", "acx-studio"): [],
+    ("infra-devops", "acx-studio"): [], ("web3", "acx-studio"): [], ("ml", "acx-studio"): [], ("media-docs", "acx-studio"): [],
     # official plugins installed with allinone
     ("pr-review-toolkit", OFFICIAL): [("agent", "code-reviewer", [], RO), ("agent", "silent-failure-hunter", [], RO)],
     ("feature-dev", OFFICIAL): [("agent", "code-architect", [], RO), ("agent", "code-explorer", [], RO)],
@@ -82,7 +82,7 @@ PLUGINS = {
 PLUGINS[("x-review+wf", "x-review")] = PLUGINS[("x-review", "x-review")] + [
     ("workflow", "review-changes-digest", ["review"], None)]
 # max8: one slot with 12 matching candidates (analyze.impact/workflow, nameAny "impact")
-PLUGINS[("research+12", "acx")] = PLUGINS[("research", "acx")] + [
+PLUGINS[("research+12", "acx-studio")] = PLUGINS[("research", "acx-studio")] + [
     ("workflow", "impact-%02d" % i, [], None) for i in range(1, 12)]
 
 ALLINONE = ["core", "design-eng", "overkill", "recursive-research", "agentic", "sdlc", "lang-toolkit", "security",

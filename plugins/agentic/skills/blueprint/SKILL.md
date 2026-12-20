@@ -65,7 +65,7 @@ Produces a plan with parallel steps where possible (e.g., "implement Anthropic p
 
 ## Installation
 
-Ships with the acx `agentic` plugin (`claude plugin install agentic@acx`, also pulled in by `allinone`). No separate installation is needed.
+Ships with the acx `agentic` plugin (`claude plugin install agentic@acx-studio`, also pulled in by `allinone`). No separate installation is needed.
 
 ## Requirements
 

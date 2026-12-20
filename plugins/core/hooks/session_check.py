@@ -62,7 +62,7 @@ def duplicates(cwd):
     return {n: m for n, m in by_name.items() if len(m) > 1}
 
 
-ACT = "acx"  # this marketplace (act upstream used "act")
+ACT = "acx-studio"  # this marketplace (act upstream used "act")
 
 
 def load_deprecated(root):
@@ -209,8 +209,8 @@ def skill_dup_notice(enabled, data, cwd=None):
         fix = " / ".join(f"claude plugin update {k}" for k in stale)
         how = f"구 버전을 껍데기로 갱신하도록({fix}) 알려 주세요."
     else:
-        how = "한쪽을 갱신하거나 끄도록(claude plugin update <이름>@acx) 알려 주세요."
-    return [f"[core] 같은 스킬이 acx의 여러 플러그인에서 보입니다(부분 업그레이드): {items}. 사용자에게 {how}"]
+        how = "한쪽을 갱신하거나 끄도록(claude plugin update <이름>@acx-studio) 알려 주세요."
+    return [f"[core] 같은 스킬이 acx-studio의 여러 플러그인에서 보입니다(부분 업그레이드): {items}. 사용자에게 {how}"]
 
 
 def main():

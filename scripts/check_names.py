@@ -34,7 +34,7 @@ except Exception:
     pass
 
 ROOT = Path(__file__).resolve().parents[1]
-ACT = "acx"  # this marketplace (act upstream used "act")
+ACT = "acx-studio"  # this marketplace (act upstream used "act")
 SYNCED = "synced"
 DEFAULT_NAMES = ("research", "arch", "build", "qa", "review", "docs")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")

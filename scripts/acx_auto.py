@@ -2,6 +2,8 @@ import sys, json, re, subprocess, tomllib, datetime, shutil, tempfile, filecmp
 from pathlib import Path
 root = Path.home()/'.codex'
 cli = Path.home()/'AppData/Roaming/npm/codex.cmd'
+if not cli.is_file():
+    cli = shutil.which('codex') or cli
 def run(*args):
     return json.loads(subprocess.check_output([str(cli),'plugin',*args,'--json'],timeout=240))
 def version_key(value):
@@ -45,7 +47,7 @@ def valid(source, dest, ctx=None):
         ctx['differences'] = counts
     return not any(counts.values())
 
-history = Path.home()/'.local/acx-auto.history.jsonl'
+history = Path.home()/'.local/acx-studio-auto.history.jsonl'
 
 def locked(action):
     # A kernel lock is released if the scheduled process dies.
@@ -89,7 +91,7 @@ def observe_claude():
             except (ValueError, AttributeError, KeyError, TypeError):
                 continue
     for ident, entries in json.loads(registry.read_bytes())['plugins'].items():
-        if not re.fullmatch('[a-z0-9-]+@acx',ident):
+        if not re.fullmatch('[a-z0-9-]+@acx-studio',ident):
             continue
         name=ident.split('@')[0]
         for entry in entries:
@@ -104,11 +106,11 @@ def installed(folder):
     return max(found,key=version_key,default=None)
 
 def inventory():
-    return {p.name:installed(p) for p in (root/'plugins/cache/acx').glob('*')
+    return {p.name:installed(p) for p in (root/'plugins/cache/acx-studio').glob('*')
             if re.fullmatch('[a-z0-9-]+',p.name) and p.is_dir() and not p.is_symlink() and not p.is_junction()}
 
 def install(source, name, version, prior=None):
-    folder=root/'plugins/cache/acx'/name
+    folder=root/'plugins/cache/acx-studio'/name
     before=installed(folder) if prior is None else prior.get(name)
     ctx={'outcome':'failed','backup':None}
     try:
@@ -122,7 +124,7 @@ def install(source, name, version, prior=None):
     return changed
 
 def apply(source, name, version, ctx):
-    folder=root/'plugins/cache/acx'/name
+    folder=root/'plugins/cache/acx-studio'/name
     dest=folder/version
     known=[version_key(p.name) for p in folder.glob('*') if p.is_dir() and re.fullmatch(r'\d+\.\d+\.\d+',p.name)]
     if known and max(known)>version_key(version):
@@ -131,7 +133,7 @@ def apply(source, name, version, ctx):
         raise RuntimeError('Unexpected cache link')
     if valid(source,dest,ctx):
         return 0
-    backup=root/'acx-backups'
+    backup=root/'acx-studio-backups'
     backup.mkdir(exist_ok=True)
     saved=Path(tempfile.mkdtemp(prefix=name+'-',dir=backup))
     ctx['backup']=saved.name
@@ -143,7 +145,7 @@ def apply(source, name, version, ctx):
     if dest.exists():
         dest.rename(saved/'stale')
     try:
-        run('add',name+'@acx')
+        run('add',name+'@acx-studio')
         if not valid(source,dest):
             raise RuntimeError('Verification failed: '+name)
     except Exception:
@@ -162,26 +164,26 @@ class PartialUpdate(RuntimeError):
     pass
 
 def active_version(name):
-    for item in run('list','--marketplace','acx')['installed']:
-        if item['pluginId'] == name+'@acx' and item['enabled']:
+    for item in run('list','--marketplace','acx-studio')['installed']:
+        if item['pluginId'] == name+'@acx-studio' and item['enabled']:
             return item.get('version')
     return None
 
 def update():
     config = tomllib.loads((root/'config.toml').read_text('utf8'))
-    market = config['marketplaces']['acx']
-    if (market['source_type'],market['source'],market['ref']) != ('git','https://github.com/myjun0731/acx-studio.git','main'):
+    market = config['marketplaces']['acx-studio']
+    if (market['source_type'],market['source'],market.get('ref','main')) != ('git','https://github.com/myjun0731/acx-studio.git','main'):
         raise RuntimeError('Source changed')
     prior=inventory()
-    run('marketplace','upgrade','acx')
+    run('marketplace','upgrade','acx-studio')
     plan = []
-    for item in run('list','--marketplace','acx')['installed']:
+    for item in run('list','--marketplace','acx-studio')['installed']:
         name = item['name']
-        if not item['enabled'] or not re.fullmatch('[a-z0-9-]+',name) or item['pluginId'] != name+'@acx':
+        if not item['enabled'] or not re.fullmatch('[a-z0-9-]+',name) or item['pluginId'] != name+'@acx-studio':
             continue
         manifest = Path('.codex-plugin/plugin.json')
         source = Path(item['source']['path'])
-        if source not in [root/'.tmp/marketplaces/acx'/part/name for part in ('plugins','codex')]:
+        if source not in [root/'.tmp/marketplaces/acx-studio'/part/name for part in ('plugins','codex')]:
             raise RuntimeError('Unexpected path')
         version = json.loads((source/manifest).read_bytes())['version']
         if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',version):
@@ -197,8 +199,8 @@ def update():
             pending = plan[index+1:]
             for _,other,target in pending:
                 record('codex',other,prior.get(other),target,
-                       installed(root/'plugins/cache/acx'/other),'not-run')
-            cached = installed(root/'plugins/cache/acx'/name)
+                       installed(root/'plugins/cache/acx-studio'/other),'not-run')
+            cached = installed(root/'plugins/cache/acx-studio'/name)
             try:
                 active = active_version(name)
                 state = 'matched' if cached and active == cached else 'mismatch'
@@ -209,7 +211,7 @@ def update():
                                 f'error={type(exc).__name__}') from exc
     return f'OK checked={len(plan)} updated={changed}'
 def main():
-    status=history.parent/'acx-auto.status'
+    status=history.parent/'acx-studio-auto.status'
     try:
         result=update()
         try:

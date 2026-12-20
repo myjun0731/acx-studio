@@ -86,7 +86,7 @@ MD_LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)")
 FENCE = re.compile(r"```.*?```|~~~.*?~~~", re.S)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-OWN_ORIGINS = {"", "acx", "act"}  # these values mean "not an external origin"
+OWN_ORIGINS = {"", "acx-studio", "act"}  # these values mean "not an external origin"
 
 # runtime markers that do not work without the ECC harness
 RUNTIME = [

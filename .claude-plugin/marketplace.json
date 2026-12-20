@@ -1,5 +1,5 @@
 {
-  "name": "acx",
+  "name": "acx-studio",
   "owner": {
     "name": "Kim Myoung-jun"
   },
@@ -11,7 +11,7 @@
     {
       "name": "allinone",
       "source": "./plugins/allinone",
-      "description": "개인용 올인원 (acx 플러그인 전부, runguard·obsidian·dev-toolkit 제외 + 공식 플러그인 8종)"
+      "description": "개인용 올인원 (acx-studio 플러그인 전부, runguard·obsidian·dev-toolkit 제외 + 공식 플러그인 8종)"
     },
     {
       "name": "core",
