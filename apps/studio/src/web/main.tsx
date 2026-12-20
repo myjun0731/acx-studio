@@ -5,6 +5,27 @@ import { createRoot } from 'react-dom/client';
 import Tools from './Tools';
 import {lazy,Suspense} from 'react';
 const Editor=lazy(()=>import('./Editor'));
+import type {Health} from '../metrics.ts'
+function HealthPanel(){
+ const [info,setInfo]=useState<Health>()
+ const [error,setError]=useState(false)
+ async function refresh(){
+  try{
+   const res=await fetch('/v1/health',{cache:'no-store'})
+   if(!res.ok)throw Error()
+   setInfo(await res.json())
+   setError(false)
+  }catch{setError(true)}
+ }
+ return <details onToggle={e=>{if(e.currentTarget.open)void refresh()}}>
+  <summary>서버 상태</summary>
+  <button onClick={refresh}>다시 측정</button>
+  {error?<p role="alert">상태 조회 실패</p>:info&&<p role="status">
+   {info.status==='ok'?'정상':'점검 필요'} · 가동 {Math.floor(info.uptimeSeconds)}초 · 요청 {info.requests.total}건 · 서버 오류 {info.errors.total}건 ·
+   응답 시간 p95 {info.latencyMs.p95??'–'} ms · 메모리 {Math.round(info.memory.rssBytes/1048576)} MiB
+  </p>}
+ </details>
+}
 import AgentPlan from './AgentPlan'
 const DevTools=lazy(()=>import('./DevTools'));
 import Team from './Team';
@@ -805,12 +826,13 @@ function StatusRing({ totals, fallback }: { totals: Record<string, unknown>; fal
 }
 
 function App() {
+  const [isOwner,setOwner]=useState(false)
   const [editorEnabled,enableEditor] = useState(false)
   const [devToolsEnabled,enableDevTools] = useState(false)
   useEffect(()=>{
     const ac=new AbortController()
     fetch('/v1/capabilities',{signal:ac.signal}).then(res=>res.json())
-      .then(v=>{enableEditor(v.editor===true);enableDevTools(v.editor===true&&v.devTools===true)}).catch(()=>{})
+      .then(v=>{setOwner(v.role==='owner');enableEditor(v.editor===true);enableDevTools(v.editor===true&&v.devTools===true)}).catch(()=>{})
     return ()=>ac.abort()
   },[])
   const { data, error, conn, reload } = useSnapshot();
@@ -994,6 +1016,7 @@ function App() {
         <main ref={mainRef} tabIndex={0} aria-label="프로젝트 작업 영역" className="main">
           <div className="dash-title"><div><span className="eyebrow">WORKSPACE</span><h2>프로젝트 현황 {c.metrics.length>0&&<button className="metric-toggle" aria-label="현황 지표 전환" aria-expanded={!collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'펼치기 ＋':'접기 −'}</button>}</h2></div><NewRun/></div>
           {editorEnabled && <Suspense fallback={<p>편집기 준비 중…</p>}><Editor/></Suspense>}
+          {isOwner && <HealthPanel/>}
           {devToolsEnabled && <AgentPlan/>}
           {devToolsEnabled && <Suspense fallback={<p>개발 도구 준비 중…</p>}><DevTools/></Suspense>}
           <Attention runs={data?.runs??[]} jump={jumpIssue}/>

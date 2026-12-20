@@ -12,6 +12,7 @@ import {probe} from './diagnostics.ts'
 import {demo} from './demo.ts'
 import {control} from './control.ts'
 import {devTools} from './devtools.ts'
+import {createMetrics} from './metrics.ts'
 
 const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/dashboard.cjs')
 const dist=path.resolve(import.meta.dirname,'../dist')
@@ -26,6 +27,18 @@ function safe(root:string,parts:string[]){
  }
  if(fs.realpathSync(p)!==p)throw Error()
  return p
+}
+// Bounded in-memory cache for built UI files. A stat check keeps rebuilt files fresh
+// while skipping repeated reads under load; large or excess files are read directly.
+const assetCache=new Map<string,{mtimeMs:number,size:number,body:Buffer}>()
+function asset(file:string){
+ const full=path.join(dist,file)
+ const stat=fs.statSync(full)
+ const hit=assetCache.get(full)
+ if(hit&&hit.mtimeMs===stat.mtimeMs&&hit.size===stat.size)return hit.body
+ const body=fs.readFileSync(full)
+ if(body.length<=4194304&&(assetCache.has(full)||assetCache.size<64))assetCache.set(full,{mtimeMs:stat.mtimeMs,size:stat.size,body})
+ return body
 }
 function read(file:string){
  const stat=fs.lstatSync(file)
@@ -77,12 +90,15 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const tools=dev?devTools(root):undefined
  const team=localTeam()
  const clients=new Set<ReturnType<typeof snapshotSink>>()
+ const metrics=createMetrics()
+ const workspaceId=createHash('sha256').update(root).digest('hex')
  let data:any,stop:(()=>void)|undefined
  function publish(value:any){
   data=value
   for(const send of clients)send(data)
  }
  const server=http.createServer(async(req,res)=>{
+  const tracked=metrics.track(res)
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'")
   res.setHeader('X-Content-Type-Options','nosniff')
@@ -103,7 +119,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    if(url==='/'||/^\/assets\/[\w.-]+\.(css|js)$/.test(url)){
     const file=url==='/'?'index.html':url
     res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8')
-    return res.end(fs.readFileSync(path.join(dist,file)))
+    return res.end(asset(file))
    }
    if(!member)return json({error:'시작 링크를 다시 열어 주세요.'},401)
    const owner=member.role==='owner'
@@ -222,10 +238,17 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     busy=true
     try{return json(await Promise.all([probe('claude'),probe('codex')]))}finally{busy=false}
    }
+   if(url==='/v1/health'){
+    // Owner-only aggregate numbers; contains no paths, slugs, names or addresses.
+    if(!owner)return denied('health')
+    if(req.method!=='GET')return json({error:'Method'},405)
+    return json(metrics.health())
+   }
    if(req.method!=='GET')return json({error:'Read only'},405)
    if(url==='/v1/events'){
     res.setHeader('Content-Type','text/event-stream')
     res.writeHead(200)
+    tracked.stream()
     const send=snapshotSink(res)
     member.streams.add(res)
     res.once('close',()=>member.streams.delete(res))
@@ -236,7 +259,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     return
    }
    if(url==='/v1/runs'){return json(data??{...readSnapshot(root),freshness:"live",apiVersion:1})}
-   if(url==='/v1/workspace')return json({...inspect(root),diagnostics:owner&&diagnostics,workspaceId:createHash('sha256').update(root).digest('hex')})
+   if(url==='/v1/workspace')return json({...inspect(root),diagnostics:owner&&diagnostics,workspaceId})
    const m=url.match(/^\/v1\/runs\/([^/]+)\/(?:artifacts\/([a-z]+)|inspect)$/)
    if(m&&slugPattern.test(m[1])){
     const base=['.sdlc',m[1]]

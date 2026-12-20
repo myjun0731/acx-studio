@@ -1,6 +1,6 @@
 {
   "name": "review",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "리뷰 단계 역할 플러그인: 변경·커밋·릴리스 준비 리뷰와 머지 게이트. 언어별 리뷰어는 lang-toolkit, 보안·DB 리뷰어는 security·data-db에 있다.",
   "author": {
     "name": "Kim Myoung-jun"

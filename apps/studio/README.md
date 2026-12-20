@@ -1,4 +1,4 @@
-# ACX Studio · 2.4.0
+# ACX Studio · 2.5.0
 
 ## 편집 모드
 
@@ -34,7 +34,7 @@ UserPromptSubmit에 동기 훅을 등록한다. Codex의 훅 신뢰 확인은 �
 
 ## 자연어로 열기
 
-공식 ACX-Studio-2.4.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/2.4.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
+공식 ACX-Studio-2.5.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/2.5.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
 
 Node.js 24 이상과 빌드된 Studio가 필요합니다. 소스 설치 시 apps/studio에서 `npm ci --ignore-scripts`와 `npm run build`를 실행하고 ACX_STUDIO_HOME에 저장소의 절대 경로를 지정하세요. sdlc의 studio 스킬을 설치한 뒤 새 세션에서 요청합니다.
 

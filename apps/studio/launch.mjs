@@ -24,17 +24,21 @@ export function project(start, explicit=false) {
   }
 }
 
-function list(base) {
-  const f=path.join(base,'recent.json')
+function list(base,name='recent.json') {
+  const f=path.join(base,name)
   if(!exists(f)) return []
+  const st=fs.lstatSync(f)
+  if(!st.isFile()||st.nlink!==1||st.size>1048576)throw Error('최근 목록 파일 오류')
   const paths=JSON.parse(fs.readFileSync(f,'utf8'))
   if(!Array.isArray(paths)||!paths.every(p=>typeof p==='string'&&path.isAbsolute(p))) throw Error('최근 목록 형식 오류')
   return paths
 }
 function save(base,paths) {
+  for(const name of ['recent.backup.json','recent.json']){
   const tmp=path.join(base,randomUUID()+'.tmp')
   fs.writeFileSync(tmp,JSON.stringify(paths.slice(0,10)),{flag:'wx',mode:0o600})
-  fs.renameSync(tmp,path.join(base,'recent.json'))
+  fs.renameSync(tmp,path.join(base,name))
+  }
 }
 
 export async function openBrowser(url) {
@@ -81,7 +85,7 @@ async function worker() {
 export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.cwd()}={}) {
   if(argv.includes('--help')) return [
     'open [--project PATH | --recent N] [--task SLUG --request TEXT --host codex|claude] [--control [--editor [--dev-tools]]]',
-    'list | forget N | clear | running | stop ID',
+    'list | restore-recent | forget N | clear | running | stop ID',
     'Recent numbers start at 1. Browser is read-only unless --control is requested.',
     '--dev-tools adds owner-only Git status/diff, test and TypeScript diagnostics with fixed commands.'
   ]
@@ -92,7 +96,7 @@ export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.
   const devTools=!!v['dev-tools']
   if(devTools&&!(v.editor&&v.control)) throw Error('개발 도구는 신뢰하는 프로젝트에서 --control --editor --dev-tools 옵션을 함께 사용하세요.')
   const [action='open',arg]=positionals
-  if(!['open','list','forget','clear','stop','running'].includes(action) ||
+  if(!['open','list','restore-recent','forget','clear','stop','running'].includes(action) ||
     positionals.length>(['forget','stop'].includes(action)?2:1)) throw Error('명령 형식 오류')
   fs.mkdirSync(base,{recursive:true,mode:0o700})
   if(action==='running') return fs.readdirSync(base).filter(n=>n.endsWith('.run')).map(n=>({
@@ -103,9 +107,15 @@ export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.
     fs.unlinkSync(path.join(base,arg+'.run'))
     return {stopping:arg}
   }
+  if(action==='restore-recent'){
+    if(!exists(path.join(base,'recent.backup.json')))throw Error('복구할 백업이 없습니다.')
+    const backup=list(base,'recent.backup.json')
+    save(base,backup)
+    return {restored:backup.length}
+  }
+  if(action==='clear') {save(base,[]);return {cleared:true}}
   const recent=list(base)
   if(action==='list') return recent.map((root,i)=>({index:i+1,root,available:exists(root)}))
-  if(action==='clear') {save(base,[]);return {cleared:true}}
   const index=action==='forget'?arg:v.recent
   if(action==='forget'||index!==undefined){
     if(!/^[1-9]\d*$/.test(index||'')||!recent[Number(index)-1]||v.project!==undefined) throw Error('최근 프로젝트 번호 오류')
