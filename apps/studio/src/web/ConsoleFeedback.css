@@ -1,0 +1,30 @@
+.cf-alert {
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 4px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 4px;
+}
+.cf-alert:focus { outline: none; }
+.cf-alert:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+.cf-alert p { margin: 0; }
+.cf-title { font-weight: 600; }
+.cf-detail { font-size: 12px; opacity: 0.9; word-break: break-word; }
+.cf-steps { margin: 2px 0 0; padding-left: 20px; display: grid; gap: 2px; }
+.cf-steps code { font-size: 12px; }
+
+.cf-rejected { color: #82071e; background: #ffebe9; border-color: #cf222e; }
+.cf-unknown  { color: #7d4e00; background: #fff8c5; border-color: #bf8700; }
+.cf-stale    { color: #0a3069; background: #ddf4ff; border-color: #0969da; }
+.cf-busy     { color: #3d444d; background: #f6f8fa; border-color: #8c959f; }
+.cf-general  { color: #82071e; background: #ffebe9; border-color: #cf222e; }
+
+.cf-live:empty { display: none; }
+.cf-live { padding: 8px; border-radius: 4px; }
+.cf-live--ok { color: #1a7f37; background: #dafbe1; }
+.cf-live--busy { color: #57606a; background: #f6f8fa; }
+
+@media (forced-colors: active) {
+  .cf-alert { border-color: CanvasText; }
+}

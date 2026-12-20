@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, Ref } from "react";
+import "./ConsoleFeedback.css";
 
 type Ev = { at: string; action: string; status: string; detail: string };
 type Plan = { level: number; hash: string; remaining: number; roles: Record<string, string> };
@@ -9,6 +10,8 @@ type State = {
   events: Ev[]; plan: null | Plan; paused: boolean; host: string;
 };
 type Action = "bind" | "approve" | "step" | "continue" | "pause" | "resume" | "checkpoint" | "verify" | "recovery" | "reconcile";
+type FeedbackKind = "rejected" | "unknown" | "stale" | "busy" | "load" | "general";
+type Feedback = { kind: FeedbackKind; text: string };
 
 const LABELS: Record<Action, string> = {
   reconcile:"미확정 결과 확인",
@@ -18,6 +21,61 @@ const LABELS: Record<Action, string> = {
 const ACTIONS = Object.keys(LABELS) as Action[];
 const DRAFT_KEY = "acx.flow.draft.v1";
 const APPROVAL_STAGES = new Set(["analysis", "design"]);
+
+// 서버(control.ts) 오류 문구를 복구 안내 유형으로 분류한다. 새 동작은 없고 기존 버튼만 안내한다.
+function classify(msg: string): FeedbackKind {
+  if (/승인 거절/.test(msg)) return "rejected";
+  if (/결과 미확인|상태 미확인|응답 확인 필요|recovery 확인/.test(msg)) return "unknown";
+  if (/다른 세션에서 변경|새로고침 필요|동시 요청 충돌|실행 직전 상태 변경|원본 불일치/.test(msg)) return "stale";
+  if (/작업 진행 중/.test(msg)) return "busy";
+  return "general";
+}
+
+const UNKNOWN_STEPS = (slug: string) => [
+  `[${LABELS.pause}]으로 새 배정을 먼저 막으세요.`,
+  `[${LABELS.recovery}]로 실행기 기록을 조회하고 .sdlc/${slug}/ 의 실제 파일과 대조하세요.`,
+  `남아 있는 실행 프로세스가 없음을 확인한 뒤 [${LABELS.reconcile}]으로 작업 예약을 해제하세요.`,
+  "결과가 반영되지 않았다면 그다음에 같은 작업을 새 요청으로 다시 실행하세요.",
+];
+
+const GUIDE: Record<FeedbackKind, { title: string; steps: (slug: string) => string[] }> = {
+  rejected: {
+    title: "승인이 거절되었습니다",
+    steps: () => [
+      "아래 이력에서 거절 기록(상태 error)을 확인하세요.",
+      "원본 문서(01-analysis.md 또는 02-design.md · 02-tasks.json)를 수정하세요.",
+      `[새로고침]으로 수정본을 불러와 전체를 다시 검토하고 확인란을 다시 선택하세요.`,
+      `거절된 요청은 다시 전송되지 않습니다. [${LABELS.approve}]을 누르면 새 요청으로 처리됩니다.`,
+    ],
+  },
+  unknown: {
+    title: "요청 결과를 확인할 수 없습니다 — 자동 재시도하지 않았습니다",
+    steps: (slug) => ["같은 버튼을 바로 다시 누르지 마세요. 이중 실행될 수 있습니다.", ...UNKNOWN_STEPS(slug)],
+  },
+  stale: {
+    title: "다른 세션에서 상태가 바뀌었습니다",
+    steps: () => [
+      "최신 상태를 다시 불러왔습니다. 위의 단계·리비전과 아래 이력을 확인하세요.",
+      "승인 대상이었다면 바뀐 문서를 다시 검토하고 확인란을 다시 선택하세요(토큰이 바뀌면 해제됩니다).",
+      "변경 내용이 의도와 맞을 때만 작업을 다시 실행하세요.",
+    ],
+  },
+  busy: {
+    title: "다른 작업이 진행 중입니다",
+    steps: () => [
+      "진행 중인 작업이 끝난 뒤 [새로고침]으로 상태를 확인하세요.",
+      `멈춰야 하면 [${LABELS.pause}]을 사용하세요. 다음 배정부터 적용됩니다.`,
+    ],
+  },
+  load: {
+    title: "상태를 불러오지 못했습니다",
+    steps: () => [
+      "Studio 서버가 실행 중인지 확인하세요.",
+      "[새로고침] 또는 브라우저 새로 고침으로 다시 시도하세요. 이 동안 실행 요청은 보내지 않았습니다.",
+    ],
+  },
+  general: { title: "요청을 처리하지 못했습니다", steps: () => [] },
+};
 
 const S: Record<string, CSSProperties> = {
   root: { font: "13px/1.5 system-ui, sans-serif", color: "#1f2328", display: "grid", gap: 12, padding: 12, maxWidth: 960 },
@@ -59,16 +117,35 @@ function changesOf(a: State, b: State): string[] {
   return out;
 }
 
+function FeedbackPanel({ fb, slug, focusRef }: { fb: Feedback; slug: string; focusRef?: Ref<HTMLDivElement> }) {
+  const g = GUIDE[fb.kind];
+  const steps = g.steps(slug);
+  return (
+    <div ref={focusRef} tabIndex={-1} role="alert" aria-atomic="true" className={`cf-alert cf-${fb.kind}`}>
+      <p className="cf-title">오류: {g.title}</p>
+      <p className="cf-detail">{fb.text}</p>
+      {steps.length > 0 && (
+        <ol className="cf-steps" aria-label="복구 방법">
+          {steps.map((s) => <li key={s}>{s}</li>)}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 export default function Console({ slug }: { slug: string }) {
   const url = `/v1/control/${encodeURIComponent(slug)}`;
   const [state, setState] = useState<State | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Feedback | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [approveChecked, setApproveChecked] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  const fail = (text: string, kind: FeedbackKind = classify(text)) => setError({ kind, text });
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -76,14 +153,16 @@ export default function Console({ slug }: { slug: string }) {
       const body: unknown = await res.json();
       if (isState(body)) { setState(body); return; }
       const msg = (body as { error?: unknown } | null)?.error;
-      setError(typeof msg === "string" ? msg : `상태 조회 실패 (HTTP ${res.status})`);
+      setError({ kind: "load", text: typeof msg === "string" ? msg : `상태 조회 실패 (HTTP ${res.status})` });
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) setError("상태를 불러오지 못했습니다.");
+      if (!(e instanceof DOMException && e.name === "AbortError")) setError({ kind: "load", text: "상태를 불러오지 못했습니다." });
     }
   }, [url]);
 
   useEffect(() => { const c = new AbortController(); void load(c.signal); return () => c.abort(); }, [load]);
   useEffect(() => { setApproveChecked(false); }, [state?.token]);
+  // 오류가 생기면 안내로 포커스를 옮겨 키보드·스크린리더 사용자가 바로 확인하게 한다.
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
 
   const docs = state ? Object.entries(state.documents) : [];
   const emptyDocs = docs.filter(([, v]) => v.trim() === "").map(([k]) => k);
@@ -105,12 +184,12 @@ export default function Console({ slug }: { slug: string }) {
     let draft: unknown;
     if (action === "bind") {
       const d = readDraft();
-      if (!d.ok) { setError(d.reason); return; }
+      if (!d.ok) { fail(d.reason, "general"); return; }
       draft = d.draft;
     }
     if (action === "approve") {
-      if (!approvable) { setError("분석/설계 단계에서 모든 문서가 채워져 있어야 승인할 수 있습니다."); return; }
-      if (!approveChecked) { setError("문서를 모두 검토했다는 확인란을 선택하세요."); return; }
+      if (!approvable) { fail("분석/설계 단계에서 모든 문서가 채워져 있어야 승인할 수 있습니다.", "general"); return; }
+      if (!approveChecked) { fail("문서를 모두 검토했다는 확인란을 선택하세요.", "general"); return; }
     }
     const extra = action === "approve" ? `\n문서 ${docs.length}건(${docs.map(([k]) => k).join(", ")})을 승인합니다.` : ['step','continue'].includes(action) ? '\n기존 실행기의 파일 변경·테스트와 프로젝트 정책으로 허용된 외부 호출이 실행될 수 있습니다.' : "";
     if (!window.confirm(`[${LABELS[action]}] 실행할까요?\n단계: ${state.stage} · 리비전 ${state.revision}${extra}`)) return;
@@ -130,11 +209,12 @@ export default function Console({ slug }: { slug: string }) {
         setNotice(ch.length ? `${LABELS[action]} 완료 — ${ch.join(", ")}` : `${LABELS[action]}: 실제 변경 없음`);
       } else {
         const msg = (body as { error?: unknown } | null)?.error;
-        setError(`${LABELS[action]} 실패: ${typeof msg === "string" ? msg : `HTTP ${res.status}`} (자동 재시도 안 함)`);
+        const text = typeof msg === "string" ? msg : `HTTP ${res.status}`;
+        fail(`${LABELS[action]} 실패: ${text} (자동 재시도 안 함)`, typeof msg === "string" ? classify(msg) : "general");
         await load();
       }
     } catch {
-      setError(`${LABELS[action]} 요청 결과를 확인할 수 없습니다. 재시도하지 않고 최신 상태를 다시 불러왔습니다.`);
+      fail(`${LABELS[action]} 요청 결과를 확인할 수 없습니다. 재시도하지 않고 최신 상태를 다시 불러왔습니다.`, "unknown");
       await load();
     } finally {
       if(action!=='pause')setBusy(false);
@@ -150,15 +230,35 @@ export default function Console({ slug }: { slug: string }) {
   const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i].slice(-2)));
   const pair = picked.length === 2 ? picked.map((i) => events[i]).filter((e): e is Ev => !!e) : [];
 
-  if (!state) return <div className="control-view" style={S.root}>{error ? <div style={S.err}>{error}</div> : "불러오는 중…"}</div>;
-  if (!state.enabled) {
-    return <div className="control-view" style={S.root}><div style={S.err}>제어 기능이 꺼져 있습니다. 서버를 <code>--control</code> 옵션으로 실행해야 합니다.</div></div>;
+  if (!state) {
+    return (
+      <div className="control-view" style={S.root} aria-busy={!error}>
+        {error ? <FeedbackPanel fb={error} slug={slug} focusRef={errorRef} /> : <div role="status">불러오는 중…</div>}
+      </div>
+    );
   }
+  if (!state.enabled) {
+    return <div className="control-view" style={S.root}><div role="alert" style={S.err}>제어 기능이 꺼져 있습니다. 서버를 <code>--control</code> 옵션으로 실행해야 합니다.</div></div>;
+  }
+
+  const live = busy ? "처리 중… (중복 실행 차단)" : notice ?? "";
 
   return (
     <div className="control-view" style={S.root}>
-      <div className="control-card" style={S.card}>
-        {state.lease&&<div style={S.err}>실행 중 또는 결과 미확인 · {state.lease.id} · 중지 후 복구 조회로 확인하세요.</div>}
+      <div className="control-card" style={S.card} aria-busy={busy}>
+        {state.lease && (state.lease.pid === 0 ? (
+          <div role="status" className="cf-alert cf-unknown">
+            <p className="cf-title">이전 요청의 결과가 확정되지 않았습니다 · {state.lease.id}</p>
+            <ol className="cf-steps" aria-label="미확정 결과 정리 방법">
+              {UNKNOWN_STEPS(slug).map((s) => <li key={s}>{s}</li>)}
+            </ol>
+          </div>
+        ) : (
+          <div role="status" className="cf-alert cf-busy">
+            <p className="cf-title">실행 중이거나 결과 미확인 작업이 있습니다 · {state.lease.id}</p>
+            <p className="cf-detail">완료될 때까지 기다리세요. 실행 세션이 이미 끝났다면 [{LABELS.pause}] → [{LABELS.recovery}] → [{LABELS.reconcile}] 순서로 정리합니다.</p>
+          </div>
+        ))}
         <div style={S.row}>
           <strong>{slug}</strong>
           <span style={S.meta}>단계 {state.stage} · 리비전 {state.revision} · {state.host}{state.paused ? " · ⏸ 일시정지" : ""}</span>
@@ -170,7 +270,7 @@ export default function Console({ slug }: { slug: string }) {
             {Object.entries(state.plan.roles).map(([r, a]) => `${r}=${a}`).join(", ")}
           </div>
         )}
-        <div style={S.row}>
+        <div style={S.row} role="group" aria-label="실행 제어">
           {ACTIONS.map((a) => (
             <button key={a} style={{ ...S.btn, opacity: disabled(a) ? 0.5 : 1 }} disabled={disabled(a)} onClick={() => void run(a)}>
               {LABELS[a]}
@@ -178,9 +278,9 @@ export default function Console({ slug }: { slug: string }) {
           ))}
         </div>
         <div style={S.meta}>세션 인계 시 표시된 호스트에서 .sdlc/{slug}/run/handoff/ 안의 지시서를 처리하세요. 결과 파일을 작성한 뒤 한 단계 실행으로 반영합니다. 중지는 다음 배정부터 적용됩니다.</div>
-        {busy && <div style={S.meta}>처리 중… (중복 실행 차단)</div>}
-        {error && <div style={S.err}>{error}</div>}
-        {notice && <div style={S.ok}>{notice}</div>}
+        {error && <FeedbackPanel fb={error} slug={slug} focusRef={errorRef} />}
+        <div role="status" aria-live="polite" aria-atomic="true"
+          className={`cf-live ${busy ? "cf-live--busy" : notice ? "cf-live--ok" : ""}`}>{live}</div>
       </div>
 
       {APPROVAL_STAGES.has(state.stage) && (
@@ -205,8 +305,8 @@ export default function Console({ slug }: { slug: string }) {
       <div className="control-card" style={S.card}>
         <div style={S.row}>
           <strong>이력</strong>
-          <input placeholder="action/detail 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <input placeholder="action/detail 검색" aria-label="이력 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <select aria-label="상태 필터" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">전체 상태</option>
             {statuses.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>

@@ -1,6 +1,6 @@
 {
   "name": "qa",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "시험 역할: TDD·E2E·회귀·PICT·커버리지 보강·완료 전 검증 스킬 12개, 시험 작성 에이전트(test-automator) 1개, 커버리지 워크플로·커맨드 1개씩과 웹 QA·시각 회귀 안내 문서.",
   "author": {
     "name": "Kim Myoung-jun"

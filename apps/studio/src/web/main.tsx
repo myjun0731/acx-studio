@@ -1,4 +1,5 @@
-import { StrictMode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {useSnapshot,useArtifact,type Conn,type DocKind,type Run} from './workspaceData';
+import { StrictMode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import Tools from './Tools';
@@ -8,31 +9,7 @@ import './dashboard.css';
 import './scroll.css';
 import './studio-surface.css';
 
-type Run = {
-  documents?: Record<string,string|null>;
-  slug: string;
-  stage: string;
-  request: string;
-  updatedAt: string | null;
-  revision: string | number;
-  problems: string[];
-  failedSteps: unknown;
-  ledger: unknown;
-  cost: unknown;
-};
-
-type Snapshot = {
-  root: string;
-  runs: Run[];
-  totals: unknown;
-  problems: string[];
-  freshness: string;
-};
-
-type DocKind = 'analysis' | 'design' | 'tasks' | 'trace';
 type TabKey = 'overview' | DocKind | 'tools';
-type Conn = 'connecting' | 'live' | 'offline';
-
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'overview', label: '개요' },
   { key: 'analysis', label: '분석' },
@@ -54,10 +31,6 @@ const STAGE_LABEL: Record<string, string> = {
 };
 
 /* ---------- helpers ---------- */
-
-function isSnapshot(v: unknown): v is Snapshot {
-  return !!v && typeof v === 'object' && Array.isArray((v as Snapshot).runs);
-}
 
 function asArray<T = unknown>(v: unknown): T[] {
   return Array.isArray(v) ? (v as T[]) : [];
@@ -119,107 +92,6 @@ function readHash(): { slug: string; tab: TabKey; tool:number } {
   try { slug=decodeURIComponent(parts[0]||'') } catch { /* keep selection on invalid URLs */ }
   const tab = (TABS.find((t) => t.key === parts[1])?.key ?? 'overview') as TabKey;
   return { slug, tab, tool:tools.findIndex((_,i)=>String(i)===parts[2]) };
-}
-
-/* ---------- data hooks ---------- */
-
-function useSnapshot() {
-  const [data, setData] = useState<Snapshot | null>(null);
-  const [error, setError] = useState<string>('');
-  const [conn, setConn] = useState<Conn>('connecting');
-
-  const load = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const res = await fetch('/v1/runs', { signal, headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json: unknown = await res.json();
-      if (!isSnapshot(json)) throw new Error('응답 형식이 올바르지 않습니다');
-      setData(json);
-      setError('');
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
-      setError((e as Error).message || '불러오기 실패');
-    }
-  }, []);
-
-  useEffect(() => {
-    const ac = new AbortController();
-    void load(ac.signal);
-    let es: EventSource | null = null;
-    if (typeof EventSource !== 'undefined') {
-      es = new EventSource('/v1/events');
-      es.onopen = () => setConn('live');
-      es.onerror = () => setConn(es && es.readyState === EventSource.CLOSED ? 'offline' : 'connecting');
-      es.addEventListener('snapshot', (ev) => {
-        try {
-          const json: unknown = JSON.parse((ev as MessageEvent<string>).data);
-          if (isSnapshot(json)) {
-            setData(json);
-            setError('');
-            setConn('live');
-          }
-        } catch {
-          /* ignore malformed event */
-        }
-      });
-    } else {
-      setConn('offline');
-    }
-    return () => {
-      ac.abort();
-      es?.close();
-    };
-  }, [load]);
-
-  return { data, error, conn, reload: () => load() };
-}
-
-type ArtifactState = { status: 'idle' | 'loading' | 'ok' | 'error'; text: string; error: string };
-
-function useArtifact(slug: string, kind: DocKind | null, revision: string) {
-  const cache = useRef(new Map<string, ArtifactState>());
-  const [state, setState] = useState<ArtifactState>({ status: 'idle', text: '', error: '' });
-  const [nonce, setNonce] = useState(0);
-
-  useEffect(() => {
-    if (!slug || !kind) {
-      setState({ status: 'idle', text: '', error: '' });
-      return;
-    }
-    const key = `${slug}|${kind}|${revision}`;
-    const hit = cache.current.get(key);
-    if (hit && nonce === 0) {
-      setState(hit);
-      return;
-    }
-    const ac = new AbortController();
-    setState((s) => ({ ...s, status: 'loading', error: '' }));
-    fetch(`/v1/runs/${encodeURIComponent(slug)}/artifacts/${kind}`, {
-      signal: ac.signal,
-      headers: { Accept: 'application/json' },
-    })
-      .then(async (res) => {
-        let body: unknown = null;
-        try {
-          body = await res.json();
-        } catch {
-          /* non-json */
-        }
-        const b = (body ?? {}) as { text?: unknown; error?: unknown };
-        let next: ArtifactState;
-        if (typeof b.error === 'string' && b.error) next = { status: 'error', text: '', error: b.error };
-        else if (!res.ok) next = { status: 'error', text: '', error: `HTTP ${res.status}` };
-        else next = { status: 'ok', text: typeof b.text === 'string' ? b.text : '', error: '' };
-        if (next.status === 'ok') cache.current.set(key, next);
-        setState(next);
-      })
-      .catch((e: Error) => {
-        if (e.name !== 'AbortError') setState({ status: 'error', text: '', error: e.message || '불러오기 실패' });
-      });
-    return () => ac.abort();
-  }, [slug, kind, revision, nonce]);
-
-  return { ...state, retry: () => setNonce((n) => n + 1) };
 }
 
 /* ---------- small components ---------- */
@@ -1075,13 +947,14 @@ function App() {
           <DashboardMenu settings={settings} openTool={openTool}/>
           {data && data.freshness !== 'live' && <span className="muted small" title="데이터 신선도">오래된 정보</span>}
 
-          <StatusDot conn={conn} />
+          <StatusDot conn={data?.freshness === "stale" ? "connecting" : conn} />
           <button type="button" className="btn" onClick={reload} title="새로고침">
             ↻
           </button>
         </div>
       </header>
 
+      {!error && data?.freshness === "stale" && <ErrorBox message="마지막으로 확인한 상태입니다. 자동 재연결 중이니 승인 전에 최신 상태를 확인하세요." onRetry={reload} />}
       {error && <ErrorBox message={`실행 목록을 불러오지 못했습니다: ${error}`} onRetry={reload} />}
       {globalProblems.length > 0 && (
         <div className="banner" role="status">
