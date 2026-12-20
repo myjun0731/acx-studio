@@ -92,16 +92,23 @@ def main():
     sub.add_parser('set').add_argument('choice', choices=MODES)
     sub.add_parser('add').add_argument('name')
     sub.add_parser('search').add_argument('query')
+    import hybrid_pair
+    hybrid_pair.register(sub)
     args = parser.parse_args()
     root = args.project.resolve(strict=True)
     cfg = safe(root, '.acx-docs-mode')
+    def selected():
+        return args.mode or os.getenv('ACX_DOCS_MODE') or (cfg.read_text().strip() if cfg.exists() else 'auto')
+
+    if args.action == 'pair':
+        return hybrid_pair.run(root, vault(), args, selected)
     if args.action == 'set':
         if cfg.exists() and cfg.read_text().strip() not in MODES:
             raise ValueError('Refusing to overwrite unknown config')
         cfg.write_text(args.choice + '\n', encoding='ascii')
         mode = args.choice
     else:
-        mode = args.mode or os.getenv('ACX_DOCS_MODE') or (cfg.read_text().strip() if cfg.exists() else 'auto')
+        mode = selected()
     if mode not in MODES:
         raise ValueError('Invalid document mode')
     info = route(root, mode, args.mcp_ready)

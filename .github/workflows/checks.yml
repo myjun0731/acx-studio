@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Document modes and Hybrid rollback
+        run: python -B -m unittest discover -s tests -p "test_*.py"
       - name: git identity for the throwaway test repositories
         run: |
           git config --global user.name "acx ci"
@@ -49,6 +51,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Document modes and Hybrid rollback
+        run: python -B -m unittest discover -s tests -p "test_*.py"
       - name: Windows cache recovery, junctions and execution lock
         run: python -B scripts/test_acx_auto.py -v
       - name: Windows link checks and both runner entrypoints
