@@ -1,0 +1,78 @@
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import host_setup as h
+import wiki_first as wiki
+
+class HostSetup(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(dir=Path.cwd())
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.data = self.home / '.local/share/acx-studio'
+        for mock in [patch.object(h,'HOME',self.home),patch.object(h,'DATA',self.data),
+                     patch('shutil.which',return_value='cli')]:
+            mock.start()
+            self.addCleanup(mock.stop)
+
+    def cli(self,*args):
+        with patch.object(sys,'argv',['host_setup',*args]):
+            h.main()
+
+    def test_repair(self):
+        config = self.home/'.codex/config.toml'
+        old = b'[skills]\nmax_context_tokens=20 # keep\n[computer_use.windows.always_allowed_app_ids]\n"obsidian.exe" = true\n'
+        h.write(config,old)
+        root=self.home/'.codex/plugins/cache/openai-primary-runtime/spreadsheets/test/skills'
+        h.write(root/'spreadsheets/assets/file-spreadsheet.png',b'\x89PNGtest')
+        yaml=root/'excel-live-control/agents/openai.yaml'
+        h.write(yaml,b'icon_small: "../spreadsheets/assets/file-spreadsheet.png"')
+        self.cli()
+        self.assertEqual(config.read_bytes(),old)
+        args=['--apply','--shell','powershell','--icons']
+        self.cli(*args)
+        self.assertIn('10000 # keep',config.read_text())
+        self.assertIn('shell_snapshot = false',config.read_text())
+        self.assertIn('./assets/',yaml.read_text())
+        self.cli(*args)
+        backup, = (self.data/'backups').iterdir()
+        self.cli('--restore',backup.name)
+        self.assertEqual(config.read_bytes(),old)
+        self.assertFalse((self.home/'.claude/CLAUDE.md').exists())
+
+    def test_wiki(self):
+        hook = self.data/'1.0.0/apps/studio/wiki_first.py'
+        h.write(hook,Path(wiki.__file__).read_bytes())
+        server = self.home/'server.py'
+        h.write(server,b'')
+        with patch('subprocess.run'):
+            for _ in range(2):
+                self.cli('--apply','--wiki',str(server))
+        for f in ['.codex/hooks.json','.claude/settings.json']:
+            groups=json.loads((self.home/f).read_bytes())['hooks']['UserPromptSubmit']
+            self.assertEqual(len(groups),1)
+        self.assertIsNone(wiki.topic('ACX Studio 위키 제외',''))
+        self.assertEqual(wiki.topic('ACX Studio 기록',''),'ACX Studio')
+
+    def test_safety(self):
+        self.cli('--apply','--host','codex','--shell','other')
+        backup, = (self.data/'backups').iterdir()
+        config=self.home/'.codex/config.toml'
+        self.assertNotIn('shell_snapshot',config.read_text())
+        config.write_bytes(b'# manual edit')
+        with self.assertRaises(RuntimeError):
+            h.restore(backup.name)
+        self.assertRaises(ValueError,h.restore,'..')
+        with patch('subprocess.call',return_value=0) as call, patch.dict(os.environ,{'CODEX_WINDOWS_REGISTERED_CORE':'1'}):
+            self.cli('--codex','--version')
+            self.assertNotIn('CODEX_WINDOWS_REGISTERED_CORE',call.call_args.kwargs['env'])
+            self.assertIn('CODEX_WINDOWS_REGISTERED_CORE',os.environ)
+
+if __name__=='__main__':
+    unittest.main()

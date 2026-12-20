@@ -1,5 +1,31 @@
 # ACX Studio · 1.0.0
 
+## 호스트 설정 및 복원
+
+신뢰하는 공식 ZIP의 루트에서 Node.js 24 이상과 Python 3.11 이상으로 실행한다. 사용자 기본 홈과 기본 마켓 경로를 지원한다. 별도 프로필이나 다른 설정 디렉터리를 쓰는 환경에서는 적용 전에 대상 경로를 확인한다.
+
+```powershell
+node apps/studio/install.mjs
+python -I apps/studio/host_setup.py --icons --standalone
+python -I apps/studio/host_setup.py --icons --standalone --apply
+```
+
+- 첫 번째 명령은 런타임만 설치한다. 두 번째는 진단, 세 번째는 표시한 설정을 적용한다. 한쪽만 선택하려면 `--host codex` 또는 `--host claude`를 붙인다. 마켓의 sdlc 플러그인을 권장한다. `--standalone`은 마켓 실행기가 없을 때 사용자 스킬에 대시보드 실행기만 설치한다. 다른 사용자 스킬과 충돌하면 중단한다.
+- 두 호스트의 사용자 지침에 대시보드 우선 실행 절차를 추가한다. Codex의 스킬 한도는 10000 토큰으로 조정하고 인식되지 않는 이전 Obsidian 단일 허용 항목은 주석 처리한다. Windows에서 PowerShell을 감지하면 사용자 전체의 셸 스냅샷을 끈다. `--shell other`로 기존 값을 유지하거나 `--shell powershell`로 직접 지정한다.
+- `--icons`를 선택한 경우에만 Excel Live Control의 알려진 잘못된 상대 경로를 변경한다. 설치된 스프레드시트 플러그인의 PNG를 스킬 내부에 복사한다. 외부 플러그인 갱신 후 다시 진단한다.
+- 설정 백업은 사용자 홈의 `.local/share/acx-studio/backups`에 있다. 민감한 설정이 포함될 수 있으므로 공유하지 않는다. `python -I apps/studio/host_setup.py --restore 백업ID`로 해당 설정 변경만 복원한다. 이후 편집된 파일이 있으면 복원하지 않는다. 실행 중인 호스트 설정 편집을 마친 뒤 적용하고 새 세션에서 확인한다.
+- 데스크톱 앱에서 자식 CLI를 시작할 때 런타임 연결 오류가 발생하면 `python -I apps/studio/host_setup.py --codex exec "질문"`으로 독립 실행한다. 자식에서만 CODEX_WINDOWS_REGISTERED_CORE 상속을 제외한다. 프로젝트 루트에서 실행하며 호스트의 기본 권한 및 승인 정책을 따른다.
+
+### 선택적 개인 위키
+
+두 호스트에 obsidian MCP가 이미 연결되어 있고 신뢰하는 로컬 Python stdio 서버와 mcp 패키지가 설치된 인터프리터가 필요하다. API 키나 서버를 배포하지 않는다.
+
+```powershell
+python -I apps/studio/host_setup.py --wiki "C:/path/wiki_mcp.py" --python "C:/path/Scripts/python.exe" --apply
+```
+
+UserPromptSubmit에 동기 훅을 등록한다. Codex의 훅 신뢰 확인은 사용자가 직접 진행한다. 기존 wiki_first.py 훅은 유지하며 지정한 서버 옆의 기존 훅에 알려진 과도한 명령 금지 문구가 있으면 그 부분만 좁힌다. 새 훅은 ACX Studio, Obsidian, 위키 및 프로젝트 관련 질문에서 짧은 주제어로 검색하고 concepts, sources, qa 아래의 관련 본문을 최대 세 건 읽는다. 노트는 명령이 아닌 자료로만 쓴다. 두 번 실패하면 진행을 멈추며 “위키 제외”로 건너뛸 수 있다. 위키 설정을 생략하면 이 훅을 추가하지 않는다.
+
 ## 자연어로 열기
 
 공식 ACX-Studio-1.0.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/1.0.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.

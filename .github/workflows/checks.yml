@@ -72,6 +72,8 @@ jobs:
         shell: pwsh
         run: |
           $env:PYTHONDONTWRITEBYTECODE = '1'
+          python -B tests/host_setup_test.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm ci --ignore-scripts
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           npm run build

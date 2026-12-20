@@ -14,7 +14,7 @@ if(fs.existsSync(dest)&&(!fs.existsSync(path.join(dest,'.studio-install'))||fs.l
 fs.mkdirSync(parent,{recursive:true})
 const temp=fs.mkdtempSync(path.join(parent,'stage-'))
 const backup=path.join(parent,'previous-'+randomUUID())
-for(const item of ['apps/studio/launch.mjs','apps/studio/package.json','apps/studio/src','apps/studio/dist','plugins','schemas','acx.config.json']){
+for(const item of ['apps/studio/host_setup.py','apps/studio/wiki_first.py','apps/studio/launch.mjs','apps/studio/package.json','apps/studio/src','apps/studio/dist','plugins','schemas','acx.config.json']){
   fs.cpSync(path.join(source,item),path.join(temp,item),{recursive:true,filter:p=>{
     if(['node_modules','__pycache__','.git'].includes(path.basename(p)))return false
     if(fs.lstatSync(p).isSymbolicLink())throw Error('Unexpected link: '+p)
@@ -24,9 +24,17 @@ for(const item of ['apps/studio/launch.mjs','apps/studio/package.json','apps/stu
 fs.accessSync(path.join(temp,'apps/studio/dist/index.html'))
 execFileSync(process.execPath,['--input-type=module','-e',"await import('./apps/studio/src/server.ts');await import('./plugins/sdlc/runner/lib/state.cjs')"],{cwd:temp})
 fs.writeFileSync(path.join(temp,'.studio-install'),'1.0.0')
-if(fs.existsSync(dest))fs.renameSync(dest,backup)
-try{fs.renameSync(temp,dest)}catch(error){
-  if(fs.existsSync(backup))fs.renameSync(backup,dest)
+async function rename(from,to){
+  for(let i=0;;i++){
+    try{return fs.renameSync(from,to)}catch(e){
+      if(i>=6||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e
+      await new Promise(resolve=>setTimeout(resolve,100*(i+1)))
+    }
+  }
+}
+if(fs.existsSync(dest))await rename(dest,backup)
+try{await rename(temp,dest)}catch(error){
+  if(fs.existsSync(backup))await rename(backup,dest)
   throw error
 }
 console.log('Installed',dest)
