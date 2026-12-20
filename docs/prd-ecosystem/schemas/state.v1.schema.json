@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "state.v1.schema.json",
+  "title": "runguard state v1",
+  "description": "Snapshot of one session's current run (<act>/sessions/<sk>/state.json). Written atomically under the session lock; events.jsonl is the audit log. Frozen copy of the v1 state schema: identical to state.schema.json at the start of phase 2b except $id (made unique so both files can share one $id registry) and the last two sentences of this description.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "owner",
+    "run",
+    "circuitBreaker",
+    "exitCriteria",
+    "exitCriteriaSeq",
+    "progress",
+    "units",
+    "escalation",
+    "meta"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "State schema version. Higher versions are not written by this runguard."
+    },
+    "owner": {
+      "const": "runguard"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "sessionId",
+        "status",
+        "phase",
+        "sdlcSlug"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{12}$",
+          "description": "sha1(session_id + createdAt + pid)[:12]."
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 8601 timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 8601 timestamp."
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "blocked",
+            "partial",
+            "completed",
+            "escalated"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "unknown",
+            "implementation",
+            "test",
+            "review",
+            "deliver"
+          ]
+        },
+        "sdlcSlug": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        }
+      }
+    },
+    "circuitBreaker": {
+      "type": "object",
+      "required": [
+        "mode",
+        "maxRetries",
+        "sameErrorThreshold",
+        "noProgressCycles",
+        "maxConsecutiveBlocks",
+        "requiredSignals",
+        "turnStartSeq",
+        "lastStopSeq",
+        "lastPromptSeq",
+        "retryCount",
+        "errorSignatures",
+        "consecutiveBlocks",
+        "noProgressCount",
+        "lastVector",
+        "agents"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "off",
+            "observe",
+            "block"
+          ]
+        },
+        "maxRetries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "sameErrorThreshold": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 7
+        },
+        "noProgressCycles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "maxConsecutiveBlocks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "requiredSignals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "enum": [
+              "testsPass",
+              "buildOk",
+              "lintOk",
+              "unresolvedHigh",
+              "checkRefs",
+              "checkSkills"
+            ]
+          }
+        },
+        "turnStartSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Seq at which the current turn started. Only signals stamped after it count (ADR-010)."
+        },
+        "lastStopSeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastPromptSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Seq of the last UserPromptSubmit (run scope only)."
+        },
+        "retryCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errorSignatures": {
+          "type": "object",
+          "description": "Map: 12-hex error signature -> seq list of the events that produced it (latest 8, at most 50 signatures)."
+        },
+        "consecutiveBlocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "noProgressCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastVector": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{12}$"
+        },
+        "agents": {
+          "type": "object",
+          "description": "Map: agent_id -> per-agent scope {updatedAt, turnStartSeq, lastStopSeq, retryCount, consecutiveBlocks, noProgressCount, errorSignatures, lastVector, signals, signalsSeq}. At most breaker.maxAgents entries."
+        }
+      }
+    },
+    "exitCriteria": {
+      "type": "object",
+      "required": [
+        "testsPass",
+        "buildOk",
+        "lintOk",
+        "unresolvedHigh",
+        "checkRefs",
+        "checkSkills"
+      ],
+      "properties": {
+        "testsPass": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "buildOk": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lintOk": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "unresolvedHigh": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Count of unresolved high-severity review findings; 0 passes."
+        },
+        "checkRefs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "checkSkills": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "description": "Latest exit-criteria signals for the run; null = never observed."
+    },
+    "exitCriteriaSeq": {
+      "type": "object",
+      "description": "Map: signal id -> seq of the event that last updated it (ADR-010). Missing key = seq 0 (stale)."
+    },
+    "progress": {
+      "type": "object",
+      "required": [
+        "editDigest",
+        "editCount",
+        "recentFingerprints"
+      ],
+      "properties": {
+        "editDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{12}$"
+        },
+        "editCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recentFingerprints": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$"
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "description": "Most recent record.maxUnits agent/workflow units (record.maxUnits is clamped to 500).",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": [
+          "unitId",
+          "depth",
+          "parentId",
+          "kind",
+          "name",
+          "model",
+          "tokensLastRequest",
+          "loopState",
+          "startedAt",
+          "endedAt",
+          "exitReason"
+        ],
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "depth": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "workflow"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tokensLastRequest": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Tokens of the last API request only, not a total."
+          },
+          "loopState": {
+            "enum": [
+              "running",
+              "done",
+              "failed",
+              "blocked",
+              "launched"
+            ],
+            "description": "\"launched\" marks a Workflow unit started asynchronously (response status async_launched); it carries runId/taskId and endedAt stays null until the run is resolved."
+          },
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Workflow run id, set for Workflow units (optional, additive in v1)."
+          },
+          "taskId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Workflow task id, set for Workflow units (optional, additive in v1)."
+          },
+          "startedAt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ISO 8601 timestamp."
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exitReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "escalation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "reason",
+        "at",
+        "scope",
+        "agentId"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "sameError",
+            "noProgress",
+            "maxRetries"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 8601 timestamp."
+        },
+        "scope": {
+          "enum": [
+            "run",
+            "agent"
+          ]
+        },
+        "agentId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "lastSeq",
+        "eventsFile",
+        "gitignoreHintShown",
+        "errorsLogOffset"
+      ],
+      "properties": {
+        "lastSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Last seq assigned in this session; seq is session-monotonic across runs."
+        },
+        "eventsFile": {
+          "type": "string",
+          "pattern": "^runs/[0-9a-f]{12}/events\\.jsonl$",
+          "description": "Relative to the session directory."
+        },
+        "gitignoreHintShown": {
+          "type": "boolean"
+        },
+        "errorsLogOffset": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

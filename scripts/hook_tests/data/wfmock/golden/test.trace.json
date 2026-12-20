@@ -1,0 +1,153 @@
+{
+  "args": {
+    "dir": ".sdlc/mock",
+    "maxFixRounds": 2,
+    "mode": "full"
+  },
+  "calls": [
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "test plan",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Plan",
+      "reply": "rule#0",
+      "schema": true,
+      "seq": 0,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": "dev-toolkit:test-automator",
+      "effort": null,
+      "label": "write:ATest.java",
+      "model": null,
+      "parent": null,
+      "phase": "Write",
+      "reply": "rule#2",
+      "schema": false,
+      "seq": 1,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": "dev-toolkit:test-automator",
+      "effort": null,
+      "label": "write:QTest.java",
+      "model": null,
+      "parent": null,
+      "phase": "Write",
+      "reply": "rule#1:throw",
+      "schema": false,
+      "seq": 2,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "write:QTest.java(generic)",
+      "model": null,
+      "parent": null,
+      "phase": "Write",
+      "reply": "rule#2",
+      "schema": false,
+      "seq": 3,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "run r0",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Run",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 4,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "fix r1:1",
+      "model": null,
+      "parent": null,
+      "phase": "Fix",
+      "reply": "rule#5",
+      "schema": false,
+      "seq": 5,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "run r1",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Run",
+      "reply": "rule#4",
+      "schema": true,
+      "seq": 6,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": "low",
+      "label": "test record",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Record",
+      "reply": "rule#6",
+      "schema": true,
+      "seq": 7,
+      "type": "agent",
+      "workflow": null
+    }
+  ],
+  "error": null,
+  "logs": [
+    "2 test unit(s)",
+    "write:QTest.java test-automator unavailable (agent type 'dev-toolkit:test-automator' not found) — falling back to generic",
+    "r1: passed"
+  ],
+  "missing": [],
+  "phases": [
+    "Plan",
+    "Write",
+    "Fix",
+    "Record"
+  ],
+  "result": {
+    "failedCount": 0,
+    "fixRounds": 1,
+    "mode": "full",
+    "partialWrite": false,
+    "passed": true,
+    "path": ".sdlc/mock/04-test.md",
+    "phase": "test",
+    "planFailed": false,
+    "recordError": null,
+    "remaining": [],
+    "stopReason": "passed",
+    "testFiles": [
+      "test/ATest.java",
+      "test/QTest.java"
+    ],
+    "total": 3,
+    "writeErrors": [],
+    "writeFailed": false
+  },
+  "schema": "wfmock.trace.v1",
+  "source": {
+    "commit": "b5af3c8064161a2d5e64d086d926481ed196c4bc",
+    "sha256": "d48b4587be1f29e0a0338cdfe800c619226a9fec142d4ab6e483ba2bc63a5be0"
+  },
+  "status": "ok",
+  "workflow": "plugins/sdlc/workflows/test.js"
+}

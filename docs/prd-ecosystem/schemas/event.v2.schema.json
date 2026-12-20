@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event.v2.schema.json",
+  "title": "runguard event v2",
+  "description": "One line of runs/<runId>/events.jsonl or a spill file written by runguard 0.3.0 or later. v1 fields plus promptId (the turn boundary). Raw tool_input, tool_response, error, last_assistant_message and prompt text are never stored. A file may mix v1 and v2 lines; validate each line by its v (event-line.schema.json). Consumers follow ADR-032 (Event consumer contract, docs/prd-ecosystem/DECISIONS.md): ignore unknown event and action values; new enum values and optional fields may arrive within v2.",
+  "type": "object",
+  "required": [
+    "v",
+    "seq",
+    "ts",
+    "event",
+    "tool_name",
+    "sessionId",
+    "agentId",
+    "unitId",
+    "ok",
+    "summary",
+    "sig",
+    "kind",
+    "action",
+    "promptId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 2
+    },
+    "seq": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "Session-monotonic sequence; null only in spill lines written without the lock or after a failed state replace."
+    },
+    "spill": {
+      "type": "boolean"
+    },
+    "ts": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 8601 timestamp."
+    },
+    "event": {
+      "enum": [
+        "PostToolUse",
+        "PostToolUseFailure",
+        "SessionStart",
+        "Stop",
+        "SubagentStop",
+        "UserPromptSubmit",
+        "Breaker",
+        "PreToolUse",
+        "SubagentStart",
+        "PreCompact",
+        "StopFailure"
+      ]
+    },
+    "tool_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "agentId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unitId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ok": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Masked summary, at most 200 characters."
+    },
+    "sig": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "kind": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "action": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "none",
+        "background",
+        "cap",
+        "met",
+        "unknown",
+        "stale",
+        "escalate",
+        "block",
+        "would_block",
+        "demoted",
+        "reset",
+        "mark",
+        "notify",
+        null,
+        "cycle",
+        "depth_warn",
+        "budget_warn",
+        "cache_hit",
+        "claim_conflict"
+      ],
+      "description": "Breaker decision, or a derived event action (cycle, depth_warn, budget_warn, cache_hit, claim_conflict) whose summary holds identifiers only; null for other events. claim_conflict (runguard 0.4.0, a v2 enum addition) is a PreToolUse edit line whose summary is \"claim_conflict <owner>\" (the earlier claim owner, never the path)."
+    },
+    "promptId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "description": "Hook input prompt_id when it matches the pattern; null when missing or invalid."
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wf-result.v1.schema.json",
+  "title": "workflow result v1",
+  "description": "What a role-plugin or sdlc workflow returns as its top-level value (REQ-018, AC-018-1). The result is always an object, never a Markdown string: Markdown goes in report and the session renders it (AC-018-2). The result reaches the session inside a <task-notification> <result> body that rg_notify.parse() reads only within its first 65,536 bytes (rg_notify.MAX_BYTES), so when the serialized result would pass that size the workflow writes report to a file and returns only artifacts[].path (AC-018-4). Field names shared with handoff.schema.json (status, artifacts, signals) keep the same JSON type, artifacts items use a subset of the handoff item keys, and the status values are disjoint from the handoff status values so the two contracts cannot be mistaken for each other (case tax.res.handoff). Top-level additionalProperties is true: a workflow may add its own fields (for example phase, buildOk, passed or unresolvedHigh, read by rg_signals.workflow_signals); the declared fields keep the meaning below. Nested objects are closed.",
+  "type": "object",
+  "required": ["status", "artifacts", "signals", "degraded", "error"],
+  "additionalProperties": true,
+  "properties": {
+    "status": {
+      "description": "ok: ran to the end with every slot as asked. degraded: ran to the end with at least one slot replaced or missing (see degraded). error: did not produce its result (see error).",
+      "enum": ["ok", "degraded", "error"]
+    },
+    "artifacts": {
+      "description": "Files the workflow produced for the caller to read (paths only, never contents). When report was moved to a file because of the size limit, artifacts[0] is that file with kind report.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"description": "Repository-relative POSIX path, or an absolute path outside the repository.", "type": "string", "minLength": 1},
+          "kind": {"description": "report: Markdown meant for a person. data: machine-readable output (json, jsonl, csv).", "enum": ["report", "data"]}
+        }
+      }
+    },
+    "signals": {
+      "description": "Run signals the workflow observed, by name (for example testsPass, buildOk, unresolvedHigh). Empty object when none. Values are scalars so the hooks can record them without storing strings.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "degraded": {
+      "description": "One entry per roster slot that did not run with the element it asked for (AC-014-1). Empty when status is ok.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slot", "wanted", "used", "via"],
+        "additionalProperties": false,
+        "properties": {
+          "slot": {"description": "Roster slot id, for example review.lang/agent.", "type": "string", "minLength": 1},
+          "wanted": {"description": "Qualified element name the slot asked for.", "type": ["string", "null"]},
+          "used": {"description": "Qualified element name that ran instead, or null when the slot was skipped.", "type": ["string", "null"]},
+          "via": {"description": "How the replacement was chosen: registry (route plan from the registry) or regex (fallback match).", "enum": ["registry", "regex"]}
+        }
+      }
+    },
+    "error": {
+      "description": "null unless status is error: a message, or an object such as {code, message}.",
+      "type": ["string", "object", "null"]
+    },
+    "report": {
+      "description": "Markdown body for the session to render. Left out when it was written to a file listed in artifacts (size limit).",
+      "type": "string"
+    },
+    "written": {
+      "description": "true when the workflow itself saved its record file at path; false when the write was refused or failed and the session must save it (AC-016-2).",
+      "type": "boolean"
+    },
+    "path": {
+      "description": "Path of the record file the workflow saved, or null when written is false.",
+      "type": ["string", "null"]
+    },
+    "reason": {
+      "description": "Original text of the write failure (for example permission denied: ...) when written is false, kept byte for byte; otherwise null.",
+      "type": ["string", "null"]
+    },
+    "rosterSource": {
+      "description": "Where the slot roster came from: builtin (defaults in the workflow) or args (args.roster from route plan).",
+      "enum": ["builtin", "args"]
+    }
+  }
+}

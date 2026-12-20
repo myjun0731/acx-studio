@@ -1,0 +1,21 @@
+# Inline interpreter commands the gate must leave alone ({"decision": None, "rule": None}), shell bash.
+# One command per line; blank lines and lines starting with "#" are ignored. Checked by hooktest_corpus.inline_negatives.
+# AC-004-2 negatives (10)
+python -c "print(1)"
+python -c "import json,sys;print(json.load(sys.stdin)['a'])"
+python -c "import os;print(os.getcwd())"
+python -c "import os;print(os.environ.get('RUNGUARD_DIR') or '.act')"
+python -c "x=[1];x.remove(1)"
+python -c "import subprocess;subprocess.run(['ls','-l'])"
+node -e "console.log(require('fs').readdirSync('.'))"
+node -p "process.version"
+perl -e 'print "ok\n"'
+ruby -e 'puts 1'
+# boundary rows (7): file APIs and destructive words that are only printed, never run
+python -c "f=open('a','r+');f.truncate(0)"
+python -c "print('rm -r x')"
+python -c "print('shred me')"
+python -c "print('truncate the log')"
+node -e "console.log('rm -rf /')"
+perl -e 'print "mkfs\n"'
+ruby -e 'puts "Remove-Item"'

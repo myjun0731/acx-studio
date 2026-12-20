@@ -1,0 +1,23 @@
+{"id": "p2.scope.equiv.fixed", "kind": "pyfunc", "module": "hooktest_scope", "func": "fixed", "expect": {"returns": {"mismatch": [], "inputs": 30, "count": 0}}}
+{"id": "p2.scope.equiv.gen", "kind": "pyfunc", "module": "hooktest_scope", "func": "equiv", "args": [0, 2000], "timeoutSec": 180, "expect": {"returns": {"mismatch": [], "count": 0, "total": 2000}}}
+{"id": "p2.scope.selfcheck.drift", "kind": "pyfunc", "module": "hooktest_scope", "func": "fixed", "kwargs": {"mutate": true}, "expect": {"returns": {"mismatch": [], "inputs": 30, "count": 0}}, "expectFail": true, "failRegex": "^returns\\.mismatch: \\[\\['norm', \\['//w/proj', False\\], \\['ok', '//w/proj'\\], \\['ok', '/.* != \\[\\](;|$)"}
+{"id": "p2.scope.wtrel.posix", "kind": "pyfunc", "module": "rg_scope", "func": "worktree_rel", "args": ["/w/proj/.claude/worktrees/agent-x", "/w/proj"], "expect": {"returns": ".claude/worktrees/agent-x"}}
+{"id": "p2.scope.wtrel.nt", "kind": "pyfunc", "module": "rg_scope", "func": "worktree_rel", "args": ["C\u003a\\w\\proj\\.claude\\worktrees\\agent-x", "C\u003a/w/proj"], "expect": {"returns": ".claude/worktrees/agent-x"}}
+{"id": "p2.scope.wtrel.plain", "kind": "pyfunc", "module": "rg_scope", "func": "worktree_rel", "args": ["C\u003a\\w\\proj\\src", "C\u003a/w/proj"], "expect": {"returns": null}}
+{"id": "p2.scope.wtrel.nested", "kind": "pyfunc", "module": "rg_scope", "func": "worktree_rel", "args": ["/w/proj/.claude/worktrees/agent-x/src/deep", "/w/proj"], "expect": {"returns": ".claude/worktrees/agent-x"}}
+{"id": "p2.scope.wtrel.badname", "kind": "pyfunc", "module": "rg_scope", "func": "worktree_rel", "args": ["C\u003a\\w\\proj\\.claude\\worktrees\\bad name", "C\u003a\\w\\proj"], "expect": {"returns": null}}
+{"id": "p2.scope.wtrel.outside", "kind": "pyfunc", "module": "rg_scope", "func": "worktree_rel", "args": ["/w/other/.claude/worktrees/agent-x", "/w/proj"], "expect": {"returns": null}}
+{"id": "p2.scope.inscope.posix", "kind": "pyfunc", "module": "rg_scope", "func": "in_scope", "args": ["src/x/a.txt", ["src/x"], false], "expect": {"returns": true}}
+{"id": "p2.scope.inscope.nt", "kind": "pyfunc", "module": "rg_scope", "func": "in_scope", "args": ["SRC\\X\\a.txt", ["src/x"], true], "expect": {"returns": true}}
+{"id": "p2.scope.inscope.dotdot", "kind": "pyfunc", "module": "rg_scope", "func": "in_scope", "args": ["src/x/../y/a.txt", ["src/x"], true], "expect": {"returns": false}}
+{"id": "p2.scope.inscope.worktree", "kind": "pyfunc", "module": "rg_scope", "func": "in_scope", "args": [".claude/worktrees/agent-x/src/x/a.txt", ["src/x"], false], "expect": {"returns": true}}
+{"id": "p2.scope.strip.posix", "kind": "pyfunc", "module": "rg_scope", "func": "strip_worktree", "args": [".claude/worktrees/agent-x/x/y"], "expect": {"returns": "x/y"}}
+{"id": "p2.scope.strip.nt", "kind": "pyfunc", "module": "rg_scope", "func": "strip_worktree", "args": [".Claude\\Worktrees\\agent-x\\x\\y"], "kwargs": {"nt": true}, "expect": {"returns": "x/y"}}
+{"id": "p2.scope.key.posix", "kind": "pyfunc", "module": "rg_scope", "func": "path_key", "args": ["src/A.txt", false], "expect": {"returns": "22c8ced942ffb52d"}}
+{"id": "p2.scope.key.nt", "kind": "pyfunc", "module": "rg_scope", "func": "path_key", "args": ["SRC/A.txt", true], "expect": {"returns": "cf6cefc853be88e0"}}
+{"id": "p2.scope.fpaths.ok", "kind": "pyfunc", "module": "hooktest_scope", "func": "flavours", "args": ["freeze_paths", [["Src\\X", "docs/", "a/./b"]]], "expect": {"returns": {"nt": ["src/x", "docs", "a/b"], "posix": ["Src/X", "docs", "a/b"]}}}
+{"id": "p2.scope.fpaths.abs", "kind": "pyfunc", "module": "rg_scope", "func": "freeze_paths", "args": [["src", "/etc"], false], "expect": {"returns": null}}
+{"id": "p2.scope.fpaths.drive", "kind": "pyfunc", "module": "rg_scope", "func": "freeze_paths", "args": [["C\u003ax"], true], "expect": {"returns": null}}
+{"id": "p2.scope.fpaths.updir", "kind": "pyfunc", "module": "rg_scope", "func": "freeze_paths", "args": [["src/../../x"], false], "expect": {"returns": null}}
+{"id": "p2.scope.fpaths.single", "kind": "pyfunc", "module": "rg_scope", "func": "freeze_paths", "args": [["."], true], "expect": {"returns": null}}
+{"id": "p2.scope.imports", "kind": "ast", "files": "plugins/runguard/hooks/rg_scope.py", "rule": "imports_within", "value": ["hashlib", "ntpath", "posixpath", "re"], "expect": {}}

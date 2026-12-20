@@ -1,0 +1,1 @@
+{"id": "fx.xfail.pinned", "kind": "cmd", "argv": ["python", "-c", "import sys; sys.exit(2)"], "expect": {"exit": 1}, "xfail": "limit pinned to exit 2", "failRegex": "^exit 2 != 1$"}

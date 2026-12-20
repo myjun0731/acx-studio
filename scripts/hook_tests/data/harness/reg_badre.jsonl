@@ -1,0 +1,5 @@
+# R14 (fix.reg-harness.failregex.*): a failRegex that does not compile fails its own case, the run goes on
+{"id": "rh.ok.one", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 0}}
+{"id": "rh.bad.sentinel", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 1}, "expectFail": true, "failRegex": "exit ("}
+{"id": "rh.ok.after", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 1}, "expectFail": true, "failRegex": "^exit 0 != 1$"}
+{"id": "rh.bad.xfail", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 1}, "xfail": "known", "failRegex": "[unclosed"}

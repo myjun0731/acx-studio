@@ -1,0 +1,3 @@
+{"id": "fx.xfail.xpass", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 0}, "xfail": "limit that is gone", "failRegex": "^exit 0 != 1$"}
+{"id": "fx.xfail.other", "kind": "cmd", "argv": ["python", "-c", "import sys; sys.exit(3)"], "expect": {"exit": 1}, "xfail": "limit pinned to exit 2", "failRegex": "^exit 2 != 1$"}
+{"id": "fx.xfail.noregex", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 1}, "xfail": "limit without a pinned failure"}

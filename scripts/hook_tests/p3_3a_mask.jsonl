@@ -1,0 +1,21 @@
+{"id": "p3.3a.mask.cookie.01", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl -b 'a=b c' http://x"], "expect": {"returns": "curl -b 'a=***' http://x"}}
+{"id": "p3.3a.mask.cookie.02", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl --cookie \"sid=abc def; t=2\" u"], "expect": {"returns": "curl --cookie \"sid=***; t=***\" u"}}
+{"id": "p3.3a.mask.cookie.03", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl --cookie=sid=abc u"], "expect": {"returns": "curl --cookie=sid=*** u"}}
+{"id": "p3.3a.mask.cookie.04", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl -bsid=S3cretPw x"], "expect": {"returns": "curl -bsid=*** x"}, "note": "low #8: -b attached"}
+{"id": "p3.3a.mask.cookie.05", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl -b a=S3cretPw -L -b b=S3cretPw x"], "expect": {"returns": "curl -b a=*** -L -b b=*** x"}, "note": "low #8: every -b on the line"}
+{"id": "p3.3a.mask.cookie.06", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["Cookie: sid=abc,def"], "expect": {"returns": "Cookie: sid=***"}, "note": "low #8: comma inside a header value"}
+{"id": "p3.3a.mask.cookie.07", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["Cookie: a=it's; b=S3cretPw"], "expect": {"returns": "Cookie: a=***; b=***"}, "note": "low #8: apostrophe inside a header value"}
+{"id": "p3.3a.mask.cookie.08", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl -H 'Cookie: a=it s; b=S3cretPw' x"], "expect": {"returns": "curl -H 'Cookie: a=***; b=***' x"}, "note": "low #8: space inside a quoted header value"}
+{"id": "p3.3a.mask.cookie.09", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["curl -b \"a=1 2; b=S3cretPw\" x", 200], "expect": {"returns": "curl -b \"a=***; b=***\" x"}, "note": "low #8: summarize path"}
+{"id": "p3.3a.mask.cookie.neg.01", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl -b cookies.txt x"], "expect": {"returns": "curl -b cookies.txt x"}, "note": "a -b file name holds no pair: kept"}
+{"id": "p3.3a.mask.cookie.neg.02", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["git checkout -b feat"], "expect": {"returns": "git checkout -b feat"}, "note": "-b outside curl: kept"}
+{"id": "p3.3a.mask.cookie.neg.03", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl --cookie-jar jar.txt -c out.txt x"], "expect": {"returns": "curl --cookie-jar jar.txt -c out.txt x"}, "note": "cookie jar flags: kept"}
+{"id": "p3.3a.mask.cookie.neg.04", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl -H 'Cookie: sid=x' -d 'q' y"], "expect": {"returns": "curl -H 'Cookie: sid=***' -d 'q' y"}, "note": "closing quote still ends the header"}
+{"id": "p3.3a.mask.cookie.det.01", "kind": "pyfunc", "module": "rg_mask", "func": "detect", "args": ["curl --cookie sid=S3cretPw x"], "expect": {"returns": true}}
+{"id": "p3.3a.mask.pem.01", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["-----BEGIN RSA PRIVATE KEY-----\nMIIabc\n-----END RSA PRIVATE KEY-----"], "expect": {"returns": "***"}}
+{"id": "p3.3a.mask.pem.02", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["x -----BEGIN PRIVATE KEY-----\nMIIabc\n-----END PRIVATE KEY----- y"], "expect": {"returns": "x *** y"}}
+{"id": "p3.3a.mask.detect.01", "kind": "grep", "files": "plugins/runguard/hooks/rg_mask.py", "pattern": "test-only \\(no hook calls it\\)", "expect": {"min": 1}, "note": "low #21: detect() docstring says test-only (module header and function docstring)"}
+{"id": "p3.3a.mask.detect.02", "kind": "pyfunc", "module": "rg_mask", "func": "detect", "args": ["curl -b 'a=b c' u"], "expect": {"returns": true}}
+{"id": "p3.3a.mask.cookie.file", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["curl -b cookies.txt u"], "expect": {"returns": "curl -b cookies.txt u"}}
+{"id": "p3.3a.mask.pem.unterminated", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["-----BEGIN OPENSSH PRIVATE KEY-----\nAAA\nBBB"], "expect": {"returns": "***"}}
+{"id": "p3.3a.mask.pem.public", "kind": "pyfunc", "module": "rg_mask", "func": "mask", "args": ["-----BEGIN PUBLIC KEY-----\nMIIabc\n-----END PUBLIC KEY-----"], "expect": {"returns": "-----BEGIN PUBLIC KEY-----\nMIIabc\n-----END PUBLIC KEY-----"}}

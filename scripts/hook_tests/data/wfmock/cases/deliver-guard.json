@@ -1,0 +1,16 @@
+{
+  "workflow": "plugins/sdlc/workflows/deliver.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "maxCycles": 2,
+    "augment": true,
+    "roster": {
+      "analyze.impact/workflow": "x-impact:impact",
+      "review.db/workflow": null
+    }
+  },
+  "replies": "replies/deliver-guard",
+  "prompts": "^(sdlc:review|sdlc:report)$",
+  "note": "AC-015-4 / AC-025-2 fixture: the impact augmentation is rebound to a workflow outside act, the DB audit slot to null"
+}

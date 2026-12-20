@@ -1,0 +1,93 @@
+/* ACX Studio · 도구 영역 전용 스타일. 모든 규칙은 .acx-tools 아래로 스코프된다. */
+.acx-tools{
+ --t-bg:#f5f5f7;--t-surface:#fff;--t-fill:#ececf0;--t-line:#e3e3e8;--t-line-strong:#c9c9d1;
+ --t-text:#1d1d1f;--t-sub:#6e6e73;--t-blue:#0066cc;--t-blue-soft:#e8f1fc;--t-ring:#0071e3;
+ --t-radius:12px;--t-ease:cubic-bezier(.2,.8,.2,1);
+ color:var(--t-text);color-scheme:light;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+ line-height:1.55;letter-spacing:-.005em;
+}
+.acx-tools [hidden]{display:none!important}
+.acx-tools .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.acx-tools .muted{color:var(--t-sub);font-size:12.5px}
+
+/* 도구 탭: 항상 보이는 세그먼트 컨트롤 */
+.acx-tools .toolnav{display:flex;flex-wrap:wrap;gap:2px;padding:3px;margin:0 0 16px;background:var(--t-fill);border-radius:11px;width:fit-content;max-width:100%}
+.acx-tools .toolnav button{border:0;border-radius:8px;background:transparent;color:var(--t-sub);padding:7px 14px;min-height:34px;font-weight:500;white-space:nowrap;transition:background-color .16s var(--t-ease),color .16s var(--t-ease),box-shadow .16s var(--t-ease)}
+.acx-tools .toolnav button:hover{background:rgba(255,255,255,.55);color:var(--t-text)}
+.acx-tools .toolnav button.active{background:var(--t-surface);color:var(--t-text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06)}
+
+/* 카드 */
+.acx-tools .toolcard{background:var(--t-surface);border:1px solid var(--t-line);border-radius:var(--t-radius);padding:20px 22px;margin:0 0 14px}
+.acx-tools .toolcard h2{font-size:19px;font-weight:650;letter-spacing:-.015em;margin:0}
+.acx-tools .toolcard pre{background:var(--t-bg);border-radius:8px;padding:12px;font-size:12.5px}
+.acx-tools .warn{color:#8a5a00}
+.acx-tools .tools-empty{color:var(--t-sub);text-align:center;padding:28px 12px;margin:0}
+.acx-tools .tools-error{color:#b3261e;background:#fdecea;border:1px solid #f5c6c2;border-radius:10px;padding:10px 14px}
+
+/* 버튼·입력 (도구 영역 한정) */
+.acx-tools .toolcard button,.acx-tools .toolcard select,.acx-tools .toolcard input{margin:0;border:1px solid var(--t-line-strong);border-radius:8px;background:var(--t-surface);padding:7px 12px;min-height:34px;transition:background-color .16s var(--t-ease),border-color .16s var(--t-ease),box-shadow .16s var(--t-ease)}
+.acx-tools .toolcard button:hover{background:var(--t-blue-soft);border-color:#9cc3ee}
+.acx-tools .toolcard button:active{background:#d6e7fa}
+.acx-tools .toolcard button.ghost{border-color:transparent;background:transparent;color:var(--t-blue)}
+.acx-tools .toolcard input:focus{border-color:var(--t-ring)}
+.acx-tools button:focus-visible,.acx-tools input:focus-visible,.acx-tools select:focus-visible,.acx-tools summary:focus-visible{outline:2px solid var(--t-ring);outline-offset:2px;box-shadow:none}
+
+/* 스킬 영역 */
+.acx-tools .skill-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.acx-tools .skill-search{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.acx-tools .skill-search input{flex:1;min-width:0;border-radius:10px;background:var(--t-bg);border-color:transparent;padding:9px 14px;min-height:40px}
+.acx-tools .skill-search input:focus{background:var(--t-surface)}
+.acx-tools .skill-scope{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.acx-tools .toolcard .skill-scope button{border-radius:999px;border-color:var(--t-line);color:var(--t-sub);padding:4px 12px;min-height:30px;font-size:13px}
+.acx-tools .skill-scope button span{margin-left:6px;font-variant-numeric:tabular-nums;opacity:.8}
+.acx-tools .toolcard .skill-scope button[aria-pressed=true]{background:var(--t-blue-soft);border-color:#9cc3ee;color:var(--t-blue);font-weight:600}
+.acx-tools .handoff{margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+.acx-tools .skill-list{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--t-line)}
+.acx-tools .toolcard .skill-row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px;align-items:start;margin:0;padding:2px 0;border-bottom:1px solid var(--t-line)}
+.acx-tools .toolcard .star{border:0;background:transparent;color:#a1a1a8;font-size:18px;line-height:1;padding:0;width:36px;min-height:40px}
+.acx-tools .toolcard .star.on{color:#d98a00}
+.acx-tools .toolcard .star:hover{background:transparent;color:#d98a00}
+.acx-tools .toolcard details{min-width:0}
+.acx-tools .toolcard summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:8px 8px 8px 22px;border-radius:8px;position:relative;transition:background-color .16s var(--t-ease)}
+.acx-tools .toolcard summary::-webkit-details-marker{display:none}
+.acx-tools .toolcard summary::before{content:"";position:absolute;left:6px;top:16px;width:6px;height:6px;border-right:1.5px solid var(--t-sub);border-bottom:1.5px solid var(--t-sub);transform:rotate(-45deg);transition:transform .16s var(--t-ease)}
+.acx-tools .toolcard details[open]>summary::before{transform:rotate(45deg)}
+.acx-tools .toolcard summary:hover{background:var(--t-bg)}
+.acx-tools .skill-name{font-weight:600;overflow-wrap:anywhere}
+.acx-tools .skill-meta{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.acx-tools .skill-desc{grid-column:1/-1;color:var(--t-sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acx-tools details[open]>summary .skill-desc{display:none}
+.acx-tools .pill{font-size:11.5px;font-variant-numeric:tabular-nums;padding:1px 8px;border-radius:999px;background:var(--t-fill);color:var(--t-sub)}
+.acx-tools .pill.on{background:var(--t-blue-soft);color:var(--t-blue);font-weight:600}
+.acx-tools .skill-full{margin:2px 8px 10px 22px;max-width:70ch;line-height:1.65}
+.acx-tools .toolcard details>button{margin:0 8px 12px 22px}
+.acx-tools .toolcard .more{display:block;margin:16px auto 0;border-radius:999px;padding:7px 20px;color:var(--t-blue)}
+
+/* 작업 이력 등 기타 카드 안의 details */
+.acx-tools .toolcard>details{border-bottom:1px solid var(--t-line)}
+
+/* 좁은 화면 */
+@media (max-width:720px){
+ .acx-tools .toolnav{flex-wrap:nowrap;overflow-x:auto;width:100%;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .acx-tools .toolnav::-webkit-scrollbar{display:none}
+ .acx-tools .toolnav button{scroll-snap-align:center;flex:0 0 auto}
+ .acx-tools .toolcard{padding:16px 14px;border-radius:10px}
+ .acx-tools .skill-meta{grid-column:1/-1;justify-content:flex-start;order:2}
+ .acx-tools .skill-desc{order:3}
+}
+/* 터치 포인터: 최소 44px 타깃 */
+@media (pointer:coarse){
+ .acx-tools .toolnav button,.acx-tools .toolcard button,.acx-tools .toolcard select,.acx-tools .toolcard input{min-height:44px}
+ .acx-tools .toolcard .star{width:44px}
+ .acx-tools .toolcard .skill-row{grid-template-columns:44px minmax(0,1fr)}
+}
+/* 동작 줄이기 */
+@media (prefers-reduced-motion:reduce){
+ .acx-tools *,.acx-tools *::before,.acx-tools *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+/* 고대비 */
+@media (forced-colors:active){
+ .acx-tools .toolnav button.active{outline:2px solid Highlight}
+ .acx-tools .toolcard,.acx-tools .toolcard button,.acx-tools .toolcard input{border-color:CanvasText}
+}

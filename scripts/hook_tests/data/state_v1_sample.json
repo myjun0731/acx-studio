@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "owner": "runguard",
+  "run": {
+    "id": "183105943c7e",
+    "createdAt": "2026-12-01T06:22:39.763Z",
+    "updatedAt": "2026-12-01T06:22:40.034Z",
+    "sessionId": "s1",
+    "status": "running",
+    "phase": "unknown",
+    "sdlcSlug": null
+  },
+  "circuitBreaker": {
+    "mode": "observe",
+    "maxRetries": 3,
+    "sameErrorThreshold": 3,
+    "noProgressCycles": 2,
+    "maxConsecutiveBlocks": 5,
+    "requiredSignals": [
+      "testsPass"
+    ],
+    "turnStartSeq": 0,
+    "lastStopSeq": 0,
+    "lastPromptSeq": 0,
+    "retryCount": 0,
+    "errorSignatures": {},
+    "consecutiveBlocks": 0,
+    "noProgressCount": 0,
+    "lastVector": "000000000000",
+    "agents": {
+      "agent-a1": {
+        "updatedAt": "2026-12-01T06:22:40.034Z",
+        "turnStartSeq": 0,
+        "lastStopSeq": 0,
+        "retryCount": 0,
+        "consecutiveBlocks": 0,
+        "noProgressCount": 0,
+        "errorSignatures": {},
+        "lastVector": "000000000000",
+        "signals": {
+          "testsPass": null,
+          "buildOk": null,
+          "lintOk": null,
+          "unresolvedHigh": null,
+          "checkRefs": true,
+          "checkSkills": null
+        },
+        "signalsSeq": {
+          "checkRefs": 4
+        }
+      }
+    }
+  },
+  "exitCriteria": {
+    "testsPass": null,
+    "buildOk": null,
+    "lintOk": null,
+    "unresolvedHigh": null,
+    "checkRefs": true,
+    "checkSkills": null
+  },
+  "exitCriteriaSeq": {
+    "checkRefs": 4
+  },
+  "progress": {
+    "editDigest": "000000000000",
+    "editCount": 0,
+    "recentFingerprints": []
+  },
+  "units": [
+    {
+      "unitId": "toolu_01sample",
+      "depth": null,
+      "parentId": null,
+      "kind": "agent",
+      "name": "general-purpose",
+      "model": null,
+      "tokensLastRequest": 100,
+      "loopState": "done",
+      "startedAt": "2026-12-01T06:22:39.851Z",
+      "endedAt": "2026-12-01T06:22:39.851Z",
+      "exitReason": null
+    },
+    {
+      "unitId": "toolu_02sample",
+      "depth": null,
+      "parentId": null,
+      "kind": "agent",
+      "name": "Explore",
+      "model": null,
+      "tokensLastRequest": 200,
+      "loopState": "done",
+      "startedAt": "2026-12-01T06:22:39.942Z",
+      "endedAt": "2026-12-01T06:22:39.942Z",
+      "exitReason": null
+    }
+  ],
+  "escalation": null,
+  "meta": {
+    "lastSeq": 4,
+    "eventsFile": "runs/183105943c7e/events.jsonl",
+    "gitignoreHintShown": true,
+    "errorsLogOffset": 0
+  }
+}

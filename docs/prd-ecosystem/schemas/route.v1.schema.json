@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "route.v1.schema.json",
+  "title": "act route plan v1",
+  "description": "What core:route `route.py plan` prints and writes to <project>/.act/route/route.json (REQ-013, design 2.2 and 2.5). Only roster is handed to a workflow, as args.roster (AC-013-2). The plan never carries the request text, a time stamp, an absolute path or a user name, and an element of a marketplace the trust settings do not admit never appears in it (AC-025-3). Same registry and same request give the same bytes (AC-013-3).",
+  "type": "object",
+  "required": ["schema", "installSetHash", "classifiedBy", "stage", "stacks", "role", "trust", "trustSource", "trustWarnings", "slots", "degraded", "roster"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "route.v1"},
+    "installSetHash": {
+      "description": "installSetHash of the registry the plan was made from.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "classifiedBy": {
+      "description": "keyword: a roster keyword item matched the request. session: the session chose the stage and passed --stage (AC-013-4).",
+      "enum": ["keyword", "session"]
+    },
+    "stage": {
+      "description": "Entry stage: the classified stage, or --stage.",
+      "enum": ["analyze", "design", "implement", "test", "review", "report"]
+    },
+    "stages": {
+      "description": "Optional; present only when plan was given --to. The covered stages from the entry stage through --to, in roster stages order (the first item equals stage). slots, degraded and roster then cover every one of these stages. Absent: only stage was planned.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {"enum": ["analyze", "design", "implement", "test", "review", "report"]}
+    },
+    "stacks": {
+      "description": "Stack contexts (--stack united with --files-from + roster stackByPath), sorted.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$"}
+    },
+    "role": {
+      "description": "--role filter, or null for every installed element.",
+      "anyOf": [{"type": "null"}, {"enum": ["research", "arch", "build", "qa", "review", "docs"]}]
+    },
+    "trust": {"enum": ["act-only", "allowlist", "installed"]},
+    "trustSource": {
+      "description": "flag: --trust or --allow was given. user-file: a valid <config>/act/route-trust.json. default: neither (also when the file was invalid).",
+      "enum": ["default", "user-file", "flag"]
+    },
+    "trustWarnings": {
+      "type": "array",
+      "items": {"enum": ["trust-file-invalid"]}
+    },
+    "slots": {
+      "description": "Slot instances of the stage (of every stage in stages when present), sorted by id. A stack lane or replacement without its own roster child gets the id <base>.<stack>/<kind>.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "stack", "kind", "gate", "write", "chosen", "binding", "candidates", "degraded", "coverageGap"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)+/[a-z]+$"},
+          "stack": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$"}]},
+          "kind": {"enum": ["agent", "workflow", "skill", "command"]},
+          "gate": {"enum": ["none", "advisory", "blocks"]},
+          "write": {"type": "boolean"},
+          "chosen": {
+            "description": "plugin:name of the first candidate; general-purpose for an intended generic slot; null when degraded.",
+            "anyOf": [{"type": "null"}, {"type": "string", "minLength": 1}]
+          },
+          "binding": {
+            "description": "0 when chosen is the roster default, 1 otherwise; null when degraded.",
+            "anyOf": [{"type": "null"}, {"enum": [0, 1]}]
+          },
+          "candidates": {
+            "description": "Admitted elements in ascending score order, at most roster limits.maxCandidates (8, AC-013-5).",
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": ["ref", "score"],
+              "additionalProperties": false,
+              "properties": {
+                "ref": {"type": "string", "minLength": 1},
+                "score": {
+                  "description": "[binding, trust tier (act 0, official 1, external 2), match quality (plugin role 0, tags 1, name or exempt 2), stack specificity (same stack 0, neutral 1), plugin:name].",
+                  "type": "array",
+                  "minItems": 5,
+                  "maxItems": 5,
+                  "items": {"anyOf": [{"type": "integer", "minimum": 0, "maximum": 2}, {"type": "string", "minLength": 1}]}
+                }
+              }
+            }
+          },
+          "degraded": {
+            "anyOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "required": ["wanted", "used", "via"],
+                "additionalProperties": false,
+                "properties": {
+                  "wanted": {"anyOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+                  "used": {"const": "general-purpose"},
+                  "via": {"const": "registry"}
+                }
+              }
+            ]
+          },
+          "coverageGap": {
+            "description": "true when a blocking security slot has no candidate: the gate must not count it as passed.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "degraded": {
+      "description": "Every degraded slot, sorted by slot. Same shape as wf-result.v1 degraded[] (via registry here; workflows add via regex at run time).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["slot", "wanted", "used", "via"],
+        "additionalProperties": false,
+        "properties": {
+          "slot": {"type": "string", "minLength": 1},
+          "wanted": {"anyOf": [{"type": "null"}, {"type": "string", "minLength": 1}]},
+          "used": {"const": "general-purpose"},
+          "via": {"const": "registry"}
+        }
+      }
+    },
+    "untrusted": {
+      "description": "Optional; present only when not empty. Names of enabled plugins from a marketplace other than act and the official one whose name is one the workflows trust by name (their TRUSTED_PLUGINS set). Sorted, no duplicates. Hand it to the workflows as args.untrusted: they then treat every element of these plugins as external (DATA_GUARD). The router admits such an element to a slot only through an explicit allow entry, never through trust mode installed alone.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "roster": {
+      "description": "args.roster for the sdlc workflows: slot id -> chosen plugin:name, or null when the slot has no candidate (the workflow then runs a generic agent and records degraded via registry). Intended generic slots are left out, so they keep the workflow's built-in default.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

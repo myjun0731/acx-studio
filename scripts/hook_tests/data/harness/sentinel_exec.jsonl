@@ -1,0 +1,7 @@
+{"id": "fx.sentx.noregex", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 1}, "expectFail": true}
+{"id": "fx.sentx.crash", "kind": "cmd", "argv": ["python", "-c", "import sys\nsys.stdout.reconfigure(encoding='ascii')\nprint('\\u00e9')"], "expect": {"exit": 0, "stdoutRegex": "^ok$"}, "expectFail": true, "failRegex": "^exit 1 != 0"}
+{"id": "fx.sentx.notfound", "kind": "cmd", "argv": ["python", "-c", "import sys; print('sh: 1: node: not found', file=sys.stderr); sys.exit(127)"], "expect": {"exit": 0}, "expectFail": true, "failRegex": "^exit 127 != 0"}
+{"id": "fx.sentx.selfskip", "kind": "cmd", "argv": ["python", "-c", "print('SKIP node-missing')"], "expect": {"exit": 0, "stdoutRegex": "^PROBE ok=1 bad=0$"}, "expectFail": true, "failRegex": "^stdout !~"}
+{"id": "fx.sentx.skipwhen", "kind": "cmd", "argv": ["python", "-c", "print('SKIP node-missing')"], "skipWhen": "\\ASKIP node-missing\\s*\\Z", "expect": {"exit": 0, "stdoutRegex": "^PROBE ok=1 bad=0$"}, "expectFail": true, "failRegex": "^stdout !~"}
+{"id": "fx.sentx.text", "kind": "grep", "files": "<ROOT>/x.md", "setup": {"files": {"x.md": "a\n"}}, "pattern": "^a$", "expect": {"count": 0}, "expectFail": true}
+{"id": "fx.sentx.ok", "kind": "cmd", "argv": ["python", "-c", "print('PROBE ok=0 bad=1')"], "expect": {"exit": 0, "stdoutRegex": "^PROBE ok=1 bad=0$"}, "expectFail": true, "failRegex": "^stdout !~ .*'PROBE ok=0 bad=1\\\\n'$"}

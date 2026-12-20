@@ -1,0 +1,1 @@
+{"id": "fx.nosent.cmd", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 0}}

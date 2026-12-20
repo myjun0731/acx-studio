@@ -1,0 +1,18 @@
+{
+  "workflow": "plugins/sdlc/workflows/review.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "fix": true,
+    "testCmd": "make test",
+    "roster": {
+      "review.lang.java/agent": "lang-toolkit:java-reviewer",
+      "review.lang.python/agent": null
+    }
+  },
+  "replies": "replies/review",
+  "missing": [
+    "lang-toolkit:java-reviewer"
+  ],
+  "note": "AC-014-3 fixture: the roster binds java to lang-toolkit:java-reviewer but the runtime does not have it (via regex); python is bound to null by the router (via registry)"
+}

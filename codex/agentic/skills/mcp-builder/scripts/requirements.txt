@@ -1,0 +1,2 @@
+anthropic>=0.39.0
+mcp>=1.22,<2  # 2.x renamed FastMCP and changed client APIs; below 1.22 fails to import with current pydantic (1.7 lacks streamable HTTP)

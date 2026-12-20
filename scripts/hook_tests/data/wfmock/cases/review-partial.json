@@ -1,0 +1,16 @@
+{
+  "workflow": "plugins/sdlc/workflows/review.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "fix": true,
+    "testCmd": "make test",
+    "roster": {
+      "review.security/agent": "security:security-reviewer"
+    }
+  },
+  "replies": "replies/review",
+  "golden": "golden/review.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md",
+  "note": "a partial args.roster naming one slot with its built-in value: every other slot keeps its default, so the calls equal the review golden"
+}

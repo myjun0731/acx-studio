@@ -1,0 +1,143 @@
+{
+  "args": {
+    "dir": ".sdlc/mock",
+    "maxBuildFixes": 2
+  },
+  "calls": [
+    {
+      "agentType": null,
+      "effort": "low",
+      "label": "load tasks",
+      "model": "haiku",
+      "parent": null,
+      "phase": "Prepare",
+      "reply": "rule#0",
+      "schema": true,
+      "seq": 0,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "implement:TASK-01",
+      "model": null,
+      "parent": null,
+      "phase": "Implement",
+      "reply": "rule#2",
+      "schema": true,
+      "seq": 1,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "implement:TASK-03",
+      "model": null,
+      "parent": null,
+      "phase": "Implement",
+      "reply": "rule#1",
+      "schema": true,
+      "seq": 2,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "implement:TASK-02",
+      "model": null,
+      "parent": null,
+      "phase": "Implement",
+      "reply": "rule#2",
+      "schema": true,
+      "seq": 3,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": "dev-toolkit:build-error-resolver",
+      "effort": null,
+      "label": "build verification",
+      "model": null,
+      "parent": null,
+      "phase": "Build",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 4,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": "low",
+      "label": "implementation record",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Record",
+      "reply": "rule#4",
+      "schema": true,
+      "seq": 5,
+      "type": "agent",
+      "workflow": null
+    }
+  ],
+  "error": null,
+  "logs": [
+    "3 task(s) → 2 batch(es)",
+    "Batch 1/2: 1/2 done",
+    "Batch 2/2: 1/1 done"
+  ],
+  "missing": [],
+  "phases": [
+    "Prepare",
+    "Implement",
+    "Build",
+    "Record"
+  ],
+  "result": {
+    "buildErrors": "",
+    "buildOk": true,
+    "done": 2,
+    "failed": [
+      "TASK-03"
+    ],
+    "path": ".sdlc/mock/03-implementation.md",
+    "phase": "implementation",
+    "recordError": null,
+    "tasks": [
+      {
+        "changedFiles": [
+          "src/A.java"
+        ],
+        "deviations": "",
+        "id": "TASK-01",
+        "status": "done"
+      },
+      {
+        "changedFiles": [
+          "src/A.java"
+        ],
+        "deviations": "",
+        "id": "TASK-02",
+        "status": "done"
+      },
+      {
+        "changedFiles": [],
+        "deviations": "",
+        "id": "TASK-03",
+        "status": "failed"
+      }
+    ],
+    "testCmd": "make test",
+    "total": 3
+  },
+  "schema": "wfmock.trace.v1",
+  "source": {
+    "commit": "b5af3c8064161a2d5e64d086d926481ed196c4bc",
+    "sha256": "be754ae0df43946c83e717bfcdde3aa9e52c0eb300796a68078a9547456ebabb"
+  },
+  "status": "ok",
+  "workflow": "plugins/sdlc/workflows/implement.js"
+}

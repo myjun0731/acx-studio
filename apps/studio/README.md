@@ -1,0 +1,132 @@
+# ACX Studio · 1.0.0
+
+Windows와 Node.js 24, Git을 기준으로 한다. 기본 실행은 프로젝트 읽기 전용이다. 로컬에서 신뢰하는 저장소만 연다. 브라우저를 닫은 뒤 콘솔에서 Ctrl+C로 종료한다.
+
+## 빠른 실행
+
+배포 ZIP을 일반 폴더에 풀고 최상위에서 다음 명령을 실행한다. 빌드된 화면이 포함되어 있어 npm 설치가 필요 없다. 터미널에 출력된 일회용 로컬 주소를 같은 PC 브라우저에서 연다. 주소를 다른 사람에게 보내지 않는다.
+
+~~~powershell
+node apps/studio/src/server.ts --demo
+~~~
+
+실제 프로젝트는 --demo 대신 절대 경로를 전달한다. 기존 .sdlc 폴더가 없는 프로젝트는 빈 목록이 정상이다. --demo의 세 작업은 임시 시연용 데이터로, 실제 진행 기록이 아니다.
+
+~~~powershell
+node apps/studio/src/server.ts "C:\projects\my-app"
+~~~
+
+옵션 --diagnostics를 경로 뒤에 추가하면 도구 탭에서 호스트 일괄 검사를 사용할 수 있다. 버튼을 눌러야 호스트 CLI를 실행한다. Claude Code 검사는 사용자 홈에서 승인된 서버를 시작할 수 있다. Codex는 등록 정보만 확인한다. 프로젝트별 MCP 설정의 서버명은 별도 표시된다.
+
+## 대시보드 사용법
+
+프로젝트 현황의 실패 테스트와 누락 문서에서 먼저 확인할 항목을 고른다. TC 번호는 실패 필터와 해당 번호로 추적성을 열고, 누락 문서는 해당 작업의 설계 단계 안내로 이동한다. 실패 수는 읽을 수 있는 추적성 문서의 테스트를 기준으로 센다. 누락 문서는 설계 단계의 02-design.md와 02-tasks.json을 확인한다. 판독 오류와 누적 실패 단계는 별도 지표다.
+
+- Ctrl+K 또는 전체 도구에서 승인, 위키, 실패 테스트, 비용 등을 검색한다. 선택한 기능으로 이동할 때 실행 명령은 자동으로 전송되지 않는다.
+- 맞춤 설정에서 간편 구성 또는 개발자 구성을 적용한 뒤 바로가기와 지표의 표시·순서, 강조색, 정보 밀도, 실행 목록, 시작 도구와 개요 항목을 바꿀 수 있다.
+- 화면 설정은 브라우저의 현재 주소와 포트에 저장한다. 포트가 바뀌면 설정 내보내기와 가져오기로 복원한다. 이 파일에는 스킬 즐겨찾기, 위키 내용, 승인 정보, 워크플로 초안이 포함되지 않는다.
+- 스킬 추천에서 호스트를 고르고 별표로 즐겨찾기에 저장한다. 설명을 열어 인계 목록에 추가하면 자료 검토에서 선택한 순서를 확인할 수 있다. 작업이나 호스트가 바뀌면 인계 선택을 비운다.
+- 실행 제어의 승인, 일시정지, 재개, 한 단계 실행은 서버에서 제어가 허용된 경우에만 작동한다. 화면 구성 변경으로 권한을 올릴 수 없다. Git 통합과 잠금 복구는 로컬 터미널에서만 실행한다.
+
+## 화면
+
+- 개요는 현재 단계와 누적 실패 수를 표시한다. 단계 표시만으로 승인 여부를 결정하지 않는다. 분석·설계·작업·추적성 탭은 해당 문서가 있을 때 열린다.
+- 도구에서 소스 카탈로그 기반의 스킬 추천, 역할 초안, 실행 이력과 원장 집계를 확인한다. profile이 null이면 원장 정보가 없다.
+- 자료 탭은 사용자가 선택한 Markdown 노트와 JSON 실험 결과를 브라우저 메모리에서만 처리한다. 작업 변경이나 탭 이동 전 필요한 결과를 내보낸다. 실험 입력은 model, inputHash, rubricHash, score, cost, status가 포함된 객체 배열이다.
+- 워크플로 편집은 초안·버전과 가상 비용을 사용한 정책 시뮬레이션까지 지원한다. 로컬 저장은 브라우저 출처 단위이므로 포트가 바뀌면 이전 초안이 보이지 않을 수 있다. 비밀 데이터를 입력하지 않는다.
+
+## 운영자 CLI
+
+배포본 루트에서 실행한다. 프로젝트 변경은 자신의 검토를 마친 신뢰 저장소에서만 진행한다. 아래 TASK는 기존 작업의 slug다.
+
+~~~powershell
+node apps/studio/src/ops.ts "C:\projects\my-app" next TASK
+node apps/studio/src/ops.ts "C:\projects\my-app" verify TASK
+node apps/studio/src/ops.ts "C:\projects\my-app" recovery TASK
+node apps/studio/src/ops.ts "C:\projects\my-app" worktrees
+node apps/studio/src/ops.ts "C:\projects\my-app" isolate TASK
+node apps/studio/src/ops.ts "C:\projects\my-app" compare TASK
+~~~
+
+isolate는 첫 호출에서 미리보기를 반환한다. 마지막 인수로 표시된 HEAD를 추가하면 별도 브랜치와 형제 작업 트리를 생성한다. compare는 커밋된 경로의 교집합을 보여 주며 실제 병합은 하지 않는다. 변경사항을 사용자가 직접 검토한다.
+
+handoff와 resume은 처음에는 지문을 계산한다. 인계 문서를 검토하고 대화형 콘솔에서 토큰을 마지막 인수로 추가하면 기존 실행기의 run 또는 resume을 호출한다. 기존 acx 정책과 비용 설정에 따라 외부 호출이 일어날 수 있다. 요청 기록은 사용자 홈의 .config/act/studio/receipts에 남는다. 결과 불명 시 recovery와 상태를 먼저 확인한다. 다른 세션이 같은 파일을 고치는 동안 실행하지 않는다. 승인과 복구는 기존 acx CLI에서 수행한다.
+
+## 개발과 검증
+
+전체 acx 소스에서 apps/studio로 이동해 실행한다.
+
+~~~powershell
+npm ci --ignore-scripts
+npm run build
+npm test
+node tests/load.mjs
+node tests/browser.mjs
+~~~
+
+마지막 테스트는 로컬 Chrome을 사용한다. 별도의 DB나 네트워크 API는 필요하지 않다. 마켓플레이스 캐시에서 직접 개발하지 않는다.
+
+## 실행 제어
+
+아래 예시는 압축을 해제한 최상위에서 실행한다. 실행 권한은 신뢰하는 Git 프로젝트에서만 켠다. 주소를 고정해야 브라우저에 저장한 초안과 선택적으로 저장한 위키를 다음 실행에서 다시 열 수 있다. 포트를 생략하면 임의 포트로 시작한다.
+
+~~~powershell
+node apps/studio/src/server.ts "C:\projects\my-app" --control --port=43210
+~~~
+
+1. 상단에서 새 작업 ID와 개발 요청을 등록하거나 기존 작업을 고른다.
+2. 도구 → 워크플로에서 역할별 호스트, 반복 상한, 실행 수준과 예산 단위를 조정한다. 편집기 안의 시뮬레이션은 명령을 실행하지 않는다. 도구 → 실행 제어 → 흐름 연결을 선택하면 현재 초안의 지문과 역할을 고정한다. 다른 단계로 옮겨도 임의 변경이 적용되지 않는다.
+3. 한 단계 실행은 기존 runner의 run 또는 resume 한 번을 수행한다. L0에서는 실행을 거부한다. L1과 L2에서는 단일 실행만 가능하다. L3부터 계속 진행을 요청할 수 있다. L4는 별도 Git 작업 트리에서만 허용한다. 시간 한도는 24시간이다. 가상 예산은 실제 달러 사용량이 아니다. 외부 모델 호출에는 기존 acx의 반출 동의와 달러 한도가 별도로 적용된다.
+4. session 단계에서는 지정 호스트의 세션에 작업을 넘긴다. .sdlc/<slug>/run/handoff/<step>.md의 지시서를 수행하고 결과 파일을 작성한다. 이미 호스트에서 resume을 수행했다면 새로고침한다. 결과 파일만 작성한 경우 Studio에서 한 단계 실행으로 수신한다. 역할 배정은 세션을 대신 인증하지 않는다. 기존 runner가 허용한 외부 구현 작업만 자동 어댑터를 사용할 수 있다.
+5. 분석·설계 승인 문서는 전부 검토하고 체크박스와 확인 대화상자를 거친다. 변경된 문서, 마스킹 문서, 승인 누락 계획은 중단한다. 체크포인트 버튼은 문서 버전을 저장하며 근거 비교 탭에서 이전 문서와 비교할 수 있다.
+6. 일시정지는 새 배정을 차단하며 이미 시작한 외부 작업을 취소하지 않는다. 이전 작업 결과를 알 수 없으면 반드시 중지한 뒤 실제 프로세스와 파일, 복구 조회를 확인한다. 실행 중인 작업이 없고 결과가 확인된 경우에만 미확정 결과 확인을 사용한다. 재호출이나 강제 복구를 하지 않는다. 기한 만료·한도 소진·개정 시 중지한 상태에서 계획을 다시 연결한다.
+
+제어 모드의 SQLite 파일은 사용자 홈 .config/act/studio 아래 저장소 경로 지문별로 분리된다. 접근 권한을 제한하고 비밀값을 기록하지 않는다. 이벤트와 마스킹된 문서 이력은 시작 시 30일 경과분을 정리한다. 브라우저의 위키 색인은 본문도 저장한다. 선택한 프로젝트·작업·출처 단위로 복원하며, 권한 철회 및 색인 삭제로 제거한다. 사용하지 않는 포트의 저장본은 브라우저 사이트 데이터에서도 제거한다.
+
+## Git 작업과 운영자 도구
+
+아래 명령은 apps/studio에서 실행한다. ROOT, TASK 등은 실제 경로와 작업 ID로 바꾼다. 작업 트리 변경 전 커밋되지 않은 자료를 확인한다.
+
+~~~text
+node src/writer-recovery.ts ROOT TASK
+node src/checkpoints.ts ROOT save ID
+node src/checkpoints.ts ROOT fork ID
+node src/checkpoints.ts ROOT recover ID
+node src/integration.ts ROOT prepare a,b
+node src/integration.ts ROOT status a,b
+node src/integration.ts ROOT test a,b HEAD
+node src/integration.ts ROOT merge a,b APPROVAL
+node src/integration.ts ROOT cleanup a,b HEAD
+~~~
+
+- writer-recovery는 기존 작성자 PID가 종료된 경우에만 마지막 인수 release와 대화형 지문 확인으로 잠금을 회수한다.
+- checkpoints는 미리보기 출력의 token을 마지막 인수로 추가해야 적용한다. 커밋된 Git 트리만 기록한다. 복구는 새 작업 트리에 변경을 준비하며 원래 작업을 덮어쓰지 않는다.
+- integration은 ops.ts isolate에서 만든 studio/task-a와 studio/task-b의 커밋을 대상으로 한다. 후보를 검토한 뒤 HEAD로 테스트한다. 신뢰한 Node 저장소에서 node --test를 실제로 실행하므로 테스트 코드도 사전 검토한다. 승인 지문을 확인한 후에만 fast-forward로 통합한다. 후보 정리는 별도 요청이다.
+- 도구 → 실행 기록에서 단계별 외부 원장 비용과 토큰, 스킬 통계를 비교한다. 비용 미상은 측정 비용에서 제외된다.
+
+## 선택적 라이브 검사
+
+아래 명령은 CLI 인증과 네트워크를 사용하며 요금이 생길 수 있다. 기본 테스트는 호출하지 않는다. sample과 live-handoff는 고정된 합성 데이터만 사용한다. project는 분석서의 외부 전송이 허용된 저장소에서만 실행한다.
+
+~~~powershell
+node src/probes.ts --verify-public
+node src/experiments.ts sample 1 1 > trials.json
+node src/experiments.ts project 1 1 ROOT TASK
+node tests/live-handoff.mjs --live
+~~~
+
+실험 인수는 반복 횟수와 달러 예산이다. 응답에 비용이 없으면 예약 한도를 차감하며 실제 청구액과 다르다. trials.json은 자료·실험 화면에서 불러온다. 공개 MCP 검사는 고정된 Windows Codex node_repl과 별도 Claude Code Microsoft Learn 서버만 대상으로 한다. 전체 서버의 인증 및 업무 동작을 보증하지 않는다.
+
+## 검증 범위
+
+대시보드 검사는 node tests/dashboard.mjs, 추가 브라우저 제어 검사는 node tests/browser-control.mjs로 실행한다. 기본 npm test와 브라우저 검사는 임시 저장소를 사용한다. 운영 저장소의 승인·병합·삭제를 실행하지 않는다. 실제 조직별 호스트 권한과 운영 배포는 각 프로젝트 정책에 따른다.
+
+## 워크플로가 포함된 저장소의 통합 검사
+
+기본 검사는 Node의 자동 탐색을 사용한다. 호스트 전용 워크플로가 test.js 등으로 저장되어 있고 실제 Node 테스트가 모두 *.test.js, *.test.cjs, *.test.mjs 형식인 프로젝트에서만 검토자가 대신 아래 명령을 선택할 수 있다.
+
+~~~powershell
+node src/integration.ts ROOT test-files a,b HEAD
+~~~
+
+선택한 패턴은 승인 지문과 결과에 포함된다. 다른 이름의 테스트, Python 검사 등은 별도 실행해 통과를 확인한 뒤 병합한다. 실행 실패 또는 통과한 테스트가 없는 경우 병합할 수 없다.

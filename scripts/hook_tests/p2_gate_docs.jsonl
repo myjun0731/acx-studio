@@ -1,0 +1,7 @@
+{"id": "p2.gate.docs.threatrows", "kind": "grep", "files": "plugins/runguard/README.md", "pattern": "^\\| T[1-4] \\|", "expect": {"count": 4}}
+{"id": "p2.gate.docs.nosandbox", "kind": "grep", "files": "plugins/runguard/README.md", "pattern": "샌드박스가 아니다", "expect": {"min": 1}}
+{"id": "p2.gate.docs.threatadr", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "section": "^### ADR-012 Gate threat model$", "pattern": ["\\bT1\\b", "\\bT2\\b", "\\bT3\\b", "\\bT4\\b", "out of scope"], "expect": {"min": 1}}
+{"id": "p2.gate.docs.g8readme", "kind": "grep", "files": "plugins/runguard/README.md", "section": "^## 스위치와 설정$", "pattern": "G8.*(deny|ask).*(off 불가|not off|no off)", "expect": {"count": 1}}
+{"id": "p2.gate.docs.g8decisions", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "section": "^## Configuration keys$", "pattern": "G8.*(deny|ask).*(off 불가|not off|no off)", "expect": {"count": 1}}
+{"id": "p2.gate.docs.undecidableadr", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "pattern": "^### ADR-013 Undecidable commands$", "expect": {"count": 1}}
+{"id": "p2.gate.docs.sentinel", "kind": "grep", "files": "plugins/runguard/README.md", "pattern": "^\\| T[1-4] \\|", "expect": {"count": 5}, "failRegex": "^count: /\\^\\\\\\| T\\[1-4\\] \\\\\\|/ \\d+ lines, expected 5$"}

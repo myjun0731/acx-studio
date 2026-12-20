@@ -1,0 +1,55 @@
+{
+  "_comment": "core:setup이 ~/.claude/settings.json에 병합하는 값. 플러그인으로 배포할 수 없는 설정만 둔다.",
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(cat:*)",
+      "Bash(cd:*)",
+      "Bash(df:*)",
+      "Bash(du:*)",
+      "Bash(echo:*)",
+      "Bash(file:*)",
+      "Bash(find:*)",
+      "Bash(git diff:*)",
+      "Bash(git fetch:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git stash list:*)",
+      "Bash(git status:*)",
+      "Bash(grep:*)",
+      "Bash(head:*)",
+      "Bash(java -version)",
+      "Bash(javac -version)",
+      "Bash(ls:*)",
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(npm ls:*)",
+      "Bash(npm view:*)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(pip list:*)",
+      "Bash(pip show:*)",
+      "Bash(pwd)",
+      "Bash(python --version)",
+      "Bash(python3 --version)",
+      "Bash(rg:*)",
+      "Bash(stat:*)",
+      "Bash(tail:*)",
+      "Bash(tree:*)",
+      "Bash(wc:*)",
+      "Bash(which:*)"
+    ]
+  },
+  "_retired_comment": "retiredAllow: 예전 core:setup이 permissions.allow에 넣었지만 이제 배포하지 않는 규칙. --apply가 settings.json에 이 문자열과 똑같은 항목이 있고, managed/core/applied.json의 allowAdded에 setup이 넣었다는 기록이 있을 때만 지운다(백업 후, 다시 실행해도 안전). 기록이 없으면 사용자가 넣은 규칙일 수 있어 알리기만 한다. 규칙마다 한 번만 지우고 managed/core/applied.json의 retired에 기록하므로, 다시 넣은 규칙은 이후 실행에서 남는다. 직접 넣은 다른 규칙은 건드리지 않는다.",
+  "retiredAllow": [
+    "Bash(git branch:*)",
+    "Bash(git remote:*)"
+  ],
+  "statusLine": {
+    "managed": true,
+    "padding": 0
+  },
+  "_payload_comment": "payloadMarketplaces: core 와 같은 마켓플레이스 외에 settings-payload·rules-payload 를 받아들일 마켓플레이스. 권한까지 바뀔 수 있으니 직접 관리하는 것만 적는다. 기본은 비어 있고, PC별로는 환경변수 CORE_PAYLOAD_MARKETPLACES(쉼표 구분)로 추가한다.",
+  "payloadMarketplaces": []
+}

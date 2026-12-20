@@ -1,0 +1,208 @@
+{
+  "args": {
+    "augment": true,
+    "baseRef": "HEAD~1",
+    "dir": ".sdlc/mock",
+    "maxCycles": 2
+  },
+  "calls": [
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Implement",
+      "reply": "rule#0",
+      "schema": false,
+      "seq": 0,
+      "type": "workflow",
+      "workflow": "sdlc:implement"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Implement",
+      "reply": "rule#1",
+      "schema": false,
+      "seq": 1,
+      "type": "workflow",
+      "workflow": "sdlc:implement"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Verify",
+      "reply": "rule#2",
+      "schema": false,
+      "seq": 2,
+      "type": "workflow",
+      "workflow": "sdlc:test"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Verify",
+      "reply": "rule#4",
+      "schema": false,
+      "seq": 3,
+      "type": "workflow",
+      "workflow": "sdlc:review"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Verify",
+      "reply": "rule#3",
+      "schema": false,
+      "seq": 4,
+      "type": "workflow",
+      "workflow": "sdlc:test"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Verify",
+      "reply": "rule#5",
+      "schema": false,
+      "seq": 5,
+      "type": "workflow",
+      "workflow": "sdlc:review"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Augment",
+      "reply": "rule#7",
+      "schema": false,
+      "seq": 6,
+      "type": "workflow",
+      "workflow": "dev-toolkit:impact-analysis"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Augment",
+      "reply": "rule#6:throw",
+      "schema": false,
+      "seq": 7,
+      "type": "workflow",
+      "workflow": "dev-toolkit:sql-db-audit"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Augment",
+      "reply": "rule#7",
+      "schema": false,
+      "seq": 8,
+      "type": "workflow",
+      "workflow": "dev-toolkit:migration-verify"
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": null,
+      "model": null,
+      "parent": null,
+      "phase": "Complete",
+      "reply": "rule#8",
+      "schema": false,
+      "seq": 9,
+      "type": "workflow",
+      "workflow": "sdlc:report"
+    }
+  ],
+  "error": null,
+  "logs": [
+    "▶ sdlc:implement",
+    "Retrying failed tasks TASK-02",
+    "▶ sdlc:implement",
+    "▶ sdlc:test",
+    "▶ sdlc:review",
+    "Cycle 1: tests failed, unresolved high+ 1",
+    "▶ sdlc:test",
+    "▶ sdlc:review",
+    "Cycle 2: tests passed, unresolved high+ 0",
+    "▶ augment dev-toolkit:impact-analysis",
+    "▶ augment dev-toolkit:sql-db-audit",
+    "▶ augment dev-toolkit:migration-verify",
+    "▶ sdlc:report"
+  ],
+  "missing": [],
+  "phases": [
+    "Implement",
+    "Verify",
+    "Augment",
+    "Complete"
+  ],
+  "result": {
+    "augment": [
+      {
+        "ok": true,
+        "step": "impact-analysis"
+      },
+      {
+        "ok": false,
+        "step": "sql-db-audit"
+      },
+      {
+        "ok": true,
+        "step": "migration-verify"
+      }
+    ],
+    "blocker": "",
+    "implementation": {
+      "buildOk": true,
+      "done": 2,
+      "failed": [],
+      "total": 2
+    },
+    "reportError": null,
+    "reportPath": ".sdlc/mock/REPORT.md",
+    "review": {
+      "confirmed": 1,
+      "fixed": 1,
+      "unresolvedHigh": 0
+    },
+    "status": "completed",
+    "test": {
+      "partialWrite": false,
+      "passed": true,
+      "planFailed": false,
+      "writeErrors": [],
+      "writeFailed": false
+    }
+  },
+  "schema": "wfmock.trace.v1",
+  "source": {
+    "commit": "b5af3c8064161a2d5e64d086d926481ed196c4bc",
+    "sha256": "1a25ee01cdb83090b9496767d4810bbfe080a66c2311d9f362a1026b66707c38"
+  },
+  "status": "ok",
+  "workflow": "plugins/sdlc/workflows/deliver.js"
+}

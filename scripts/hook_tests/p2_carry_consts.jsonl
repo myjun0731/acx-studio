@@ -1,0 +1,5 @@
+{"id": "p2.carry.consts.main", "kind": "pyfunc", "module": "hooktest_consts", "func": "check", "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.carry.consts.signalmismatch", "kind": "pyfunc", "module": "hooktest_consts", "func": "check", "patch": {"rg_breaker.SIGNAL_IDS": "value:[\"testsPass\", \"buildOk\", \"lintOk\", \"unresolvedHigh\", \"checkRefs\", \"checkSkills\", \"extraSignal\"]"}, "expect": {"returns": {"mismatch": ["SIGNAL_IDS"]}}}
+{"id": "p2.carry.consts.reasonsmismatch", "kind": "pyfunc", "module": "hooktest_consts", "func": "check", "patch": {"breaker.REASONS": "value:[\"sameError\", \"noProgress\", \"maxRetries\", \"extraReason\"]"}, "expect": {"returns": {"mismatch": ["REASONS"]}}}
+{"id": "p2.carry.consts.schemamismatch", "kind": "pyfunc", "module": "hooktest_consts", "func": "check", "patch": {"rg_runs.SCHEMA_VERSION": "value:3"}, "expect": {"returns": {"mismatch": ["STATE_SCHEMA_VERSION"]}}}
+{"id": "p2.carry.consts.sentinel", "kind": "pyfunc", "module": "hooktest_consts", "func": "check", "expect": {"returns": {"mismatch": ["SIGNAL_IDS"]}}, "expectFail": true, "failRegex": "^returns\\.mismatch: \\[\\] != \\['SIGNAL_IDS'\\]$"}

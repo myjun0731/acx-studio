@@ -1,0 +1,74 @@
+{
+  "rules": [
+    {
+      "label": "^Classify changes$",
+      "reply": {
+        "files": [
+          {
+            "path": "src/A.java",
+            "type": "java"
+          },
+          {
+            "path": "db/AMapper.xml",
+            "type": "sql_mapper"
+          },
+          {
+            "path": "web/app.go",
+            "type": "go"
+          },
+          {
+            "path": "yarn.lock",
+            "type": "other"
+          }
+        ]
+      }
+    },
+    {
+      "label": "^Review:src/A\\.java$",
+      "reply": {
+        "findings": [
+          {
+            "file": "src/A.java",
+            "line": 10,
+            "severity": "high",
+            "summary": "null deref"
+          },
+          {
+            "file": "src/A.java",
+            "line": 20,
+            "severity": "low",
+            "summary": "naming"
+          }
+        ]
+      }
+    },
+    {
+      "label": "^Review:web/app\\.go$",
+      "throw": "agent type 'lang-toolkit:go-reviewer' not found"
+    },
+    {
+      "label": "^Review",
+      "reply": {
+        "findings": []
+      }
+    },
+    {
+      "label": "^Verify:",
+      "times": 1,
+      "reply": {
+        "real": true,
+        "reason": "reproduced"
+      }
+    },
+    {
+      "label": "^Verify:",
+      "reply": {
+        "real": false
+      }
+    },
+    {
+      "label": "^Write report$",
+      "reply": "# Review report (mock)\n\n- src/A.java:10 high null deref\n"
+    }
+  ]
+}

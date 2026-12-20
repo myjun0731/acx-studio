@@ -1,0 +1,102 @@
+'use strict'
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const fs = require('node:fs')
+const os = require('node:os')
+const lib = '../../plugins/sdlc/runner/lib/'
+const job = require(lib + 'job.cjs')
+const config = require(lib + 'config.cjs')
+const external = require(lib + 'external.cjs')
+const ledger = require(lib + 'ledger.cjs')
+const doctor = require(lib + 'doctor.cjs')
+const { detect } = require(lib + 'project.cjs')
+const { route } = require(lib + 'routing.cjs')
+const temp = t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-phase15-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  return dir
+}
+const tasks = ['a','b','c','d'].map((id,i) => ({ id, files:[id], dependsOn: i === 1 ? ['a'] : i === 2 ? ['b'] : [] }))
+const previous = { type:'step', step:'implement', failed:['a'] }
+test('rollback resumes after partial restoration and preserves edited files and corrupt backups', t => {
+  const root = temp(t)
+  require('node:child_process').execFileSync('git',['init','-q'],{cwd:root})
+  const dir = path.join(root,'.git/acx/jobs/demo')
+  fs.mkdirSync(path.join(dir,'before'),{recursive:true})
+  const hash = text => require('node:crypto').createHash('sha256').update(text).digest('hex')
+  const files = ['a','b'].map(name => ({path:name,before:hash('old'),after:hash('new')}))
+  fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify({jobId:'demo',slug:'example',files}))
+  fs.writeFileSync(path.join(root,'a'),'old')
+  fs.writeFileSync(path.join(root,'b'),'edited')
+  fs.writeFileSync(path.join(dir,'before/b'),'broken')
+  const undo = () => job.rollback(root,'example','demo')
+  assert.equal(undo().conflicts.length,1)
+  assert.equal(fs.readFileSync(path.join(root,'b'),'utf8'),'edited')
+  fs.writeFileSync(path.join(root,'b'),'new')
+  assert.equal(undo().conflicts.length,1)
+  fs.writeFileSync(path.join(dir,'before/b'),'old')
+  assert.deepEqual(undo().restored,['b'])
+  assert.equal(fs.readFileSync(path.join(root,'b'),'utf8'),'old')
+  assert.deepEqual(undo().restored,[])
+})
+test('partial retries keep unrelated work and block indirect descendants of previous failures', () => {
+  const r = job.retryPlan(tasks,['c','d'],{ history:[previous] })
+  assert.deepEqual(r.batches,[['d']])
+  assert.deepEqual(r.blocked,['c'])
+  assert.deepEqual(r.pending,['a','c'])
+  assert.deepEqual(job.retryPlan(tasks,['a','b','c'],{ history:[previous] }).batches,[['a'],['b'],['c']])
+})
+test('rewind, design approval and a successful retry clear stale blockers', () => {
+  for (const event of [{type:'rewind'},{type:'approve',stage:'design'},{...previous, failed:[]}]) {
+    assert.deepEqual(job.retryPlan(tasks,['b'],{history:[previous,event]}).pending,[])
+  }
+})
+test('nested package detection prioritizes task scope and never evaluates scripts', t => {
+  const root = temp(t)
+  const app = path.join(root,'app')
+  fs.mkdirSync(app)
+  fs.writeFileSync(path.join(root,'pom.xml'),'')
+  fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({scripts:{test:'private-script'},dependencies:{'@nestjs/core':'1'}}))
+  fs.writeFileSync(path.join(app,'pnpm-lock.yaml'),'')
+  const project = detect(root,['app/a.js'])
+  assert.deepEqual(project.stacks.map(s => s.stack),['NestJS','Node.js','Maven'])
+  assert.equal(project.stacks[1].test,'pnpm test')
+  assert.doesNotMatch(JSON.stringify(project), /private-script/)
+  assert.equal(route(root,'edit','implement',[{files:['app/a.js']}])[0].skill,'lang-toolkit:nestjs-patterns')
+})
+test('MCP and invalid manifest diagnostics omit values', t => {
+  const root = temp(t)
+  fs.writeFileSync(path.join(root,'package.json'),'bad-private')
+  fs.writeFileSync(path.join(root,'.mcp.json'),JSON.stringify({mcpServers:{one:{env:{key:'private'}}}}))
+  assert.equal(doctor.projectMcp(root).ok,false)
+  assert.equal(detect(root).warnings.length,1)
+  assert.doesNotMatch(JSON.stringify([doctor.projectMcp(root),detect(root)]),/private/)
+})
+test('duplicate content is referenced once, masked and excluded sections remain unchanged', () => {
+  const text = '가'.repeat(250)
+  const items = [ {}, {}, {masked:1}, {excluded:true} ].map((extra,i)=>({name:String(i),text,...extra}))
+  const result = external.compact(items)
+  assert.match(result[1].text,/section 1/)
+  for (const i of [0,2,3]) assert.equal(result[i].text,text)
+  assert.equal(items[1].text,text)
+})
+test('prompt limit rejects UTF-8 bytes before reserving money or calling the adapter', t => {
+  assert.ok(config.check({policy:{maxPromptBytes:-1}}).problems.length)
+  t.mock.method(config,'externalCheck',()=>({allowed:true}))
+  t.mock.method(require(lib+'exporter.cjs'),'prepare',()=>({items:[{name:'one',text:'가'.repeat(300)}]}))
+  const reserve = t.mock.method(ledger,'reserve',()=>{ throw Error('unexpected reservation') })
+  const result = external.send('.', {config:{policy:{maxPromptBytes:800}}}, {instructions:'test'})
+  assert.match(result.reason,/maxPromptBytes/)
+  assert.equal(reserve.mock.callCount(),0)
+})
+test('usage separates adapters, runs and unknown costs', () => {
+  const a = {slug:'x',step:'review',adapter:'claude-cli',callId:'a'}
+  const rows = [{...a,phase:'reserve',inputBytes:80},{...a,phase:'done',metrics:{input:10,output:20},usd:0.12},
+    {...a,callId:'b',phase:'reserve',adapter:'codex-cli'},{...a,slug:'y',phase:'done',callId:'c',usd:1}]
+  const u = ledger.usage(rows,'x')
+  assert.equal(u.length,2)
+  assert.deepEqual([u[0].inputBytes,u[0].inputTokens,u[0].outputTokens,u[0].knownUSD],[80,10,20,0.12])
+  assert.equal(u[1].unknownCost,1)
+  assert.equal(u[1].unknownTokens,1)
+})

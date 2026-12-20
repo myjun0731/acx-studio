@@ -1,0 +1,32 @@
+{
+  "rules": [
+    {"label": "^changed files$", "reply": {"files": ["src/f00.java", "src/f01.sql", "src/f02.tsx", "src/f03.vue", "src/f04.ts", "src/f05.ddl", "src/f06.schema.sql", "src/f07.py", "src/f08.dj.py", "src/f09.api.py", "src/f10.go", "src/f11.rs", "src/f12.kt", "src/f13.cpp", "src/f14.cs", "src/f15.fs", "src/f16.php", "src/f17.rb", "src/f18.gd", "src/f19.dart"]}},
+    {"label": "^review:", "reply": {"findings": [
+      {"file": "src/f00.java", "line": 1, "severity": "medium", "title": "defect 00"}, {"file": "src/f01.sql", "line": 2, "severity": "medium", "title": "defect 01"},
+      {"file": "src/f02.tsx", "line": 3, "severity": "medium", "title": "defect 02"}, {"file": "src/f03.vue", "line": 4, "severity": "medium", "title": "defect 03"},
+      {"file": "src/f04.ts", "line": 5, "severity": "medium", "title": "defect 04"}, {"file": "src/f05.ddl", "line": 6, "severity": "medium", "title": "defect 05"},
+      {"file": "src/f06.schema.sql", "line": 7, "severity": "medium", "title": "defect 06"}, {"file": "src/f07.py", "line": 8, "severity": "medium", "title": "defect 07"},
+      {"file": "src/f08.dj.py", "line": 9, "severity": "medium", "title": "defect 08"}, {"file": "src/f09.api.py", "line": 10, "severity": "medium", "title": "defect 09"},
+      {"file": "src/f10.go", "line": 11, "severity": "medium", "title": "defect 10"}, {"file": "src/f11.rs", "line": 12, "severity": "medium", "title": "defect 11"},
+      {"file": "src/f12.kt", "line": 13, "severity": "medium", "title": "defect 12"}, {"file": "src/f13.cpp", "line": 14, "severity": "medium", "title": "defect 13"},
+      {"file": "src/f14.cs", "line": 15, "severity": "medium", "title": "defect 14"}, {"file": "src/f15.fs", "line": 16, "severity": "medium", "title": "defect 15"},
+      {"file": "src/f16.php", "line": 17, "severity": "medium", "title": "defect 16"}, {"file": "src/f17.rb", "line": 18, "severity": "medium", "title": "defect 17"},
+      {"file": "src/f18.gd", "line": 19, "severity": "medium", "title": "defect 18"}, {"file": "src/f19.dart", "line": 20, "severity": "medium", "title": "defect 19"}
+    ]}},
+    {"label": "^type classification$", "reply": {"files": [
+      {"path": "src/f00.java", "type": "java"}, {"path": "src/f01.sql", "type": "sql_mapper"}, {"path": "src/f02.tsx", "type": "frontend_react"},
+      {"path": "src/f03.vue", "type": "frontend_vue"}, {"path": "src/f04.ts", "type": "frontend_ts"}, {"path": "src/f05.ddl", "type": "migration"},
+      {"path": "src/f06.schema.sql", "type": "schema"}, {"path": "src/f07.py", "type": "python"}, {"path": "src/f08.dj.py", "type": "python_django"},
+      {"path": "src/f09.api.py", "type": "python_fastapi"}, {"path": "src/f10.go", "type": "go"}, {"path": "src/f11.rs", "type": "rust"},
+      {"path": "src/f12.kt", "type": "kotlin"}, {"path": "src/f13.cpp", "type": "cpp"}, {"path": "src/f14.cs", "type": "csharp"},
+      {"path": "src/f15.fs", "type": "fsharp"}, {"path": "src/f16.php", "type": "php"}, {"path": "src/f17.rb", "type": "ruby"},
+      {"path": "src/f18.gd", "type": "gdscript"}, {"path": "src/f19.dart", "type": "dart"}
+    ]}},
+    {"label": "^specialist:", "reply": {"findings": [{"file": "src/f00.java", "line": 1, "severity": "medium", "title": "specialist defect"}]}},
+    {"label": "^security \\(always-on\\)$", "reply": {"findings": [{"file": "src/f07.py", "line": 3, "severity": "medium", "title": "unvalidated input"}]}},
+    {"label": "^verify:", "reply": {"refuted": false, "reason": "reproduced"}},
+    {"label": "^fix:", "reply": {"items": [{"n": 1, "fixed": true, "note": "fixed"}]}},
+    {"label": "^retest$", "reply": {"passed": true, "summary": "all green"}},
+    {"label": "^review record$", "reply": {"written": true, "bytes": 120, "path": ".sdlc/mock/05-review.md"}}
+  ]
+}

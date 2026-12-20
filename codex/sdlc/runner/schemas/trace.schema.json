@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trace.schema.json",
+  "title": "acx sdlc traceability (.sdlc/<slug>/trace.json)",
+  "description": "REQ -> AC -> TC links, the KEEP list, and the test gate result (design 4.2, 4.3).",
+  "type": "object",
+  "required": [
+    "requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "acceptance"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^REQ-[0-9]{3,}$"
+          },
+          "acceptance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^AC-[0-9]{3,}-[0-9]+$"
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^TASK-"
+                  }
+                },
+                "tests": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "status": {
+                  "enum": [
+                    "met",
+                    "unmet",
+                    "unknown",
+                    "manual"
+                  ],
+                  "description": "manual: the test plan puts this AC under checks (no automated test can check it); the review step confirms it"
+                },
+                "results": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "tc",
+                      "kind",
+                      "base",
+                      "head"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "tc": {
+                        "type": "string"
+                      },
+                      "test": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "file": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "kind": {
+                        "enum": [
+                          "new",
+                          "preserve",
+                          null
+                        ],
+                        "description": "new: must fail at baseRef and pass now; preserve: existed at baseRef, must pass on both sides"
+                      },
+                      "base": {
+                        "enum": [
+                          "pass",
+                          "fail",
+                          "missing"
+                        ]
+                      },
+                      "baseFailure": {
+                        "enum": [
+                          "assert",
+                          "error",
+                          "load",
+                          null
+                        ]
+                      },
+                      "head": {
+                        "enum": [
+                          "pass",
+                          "fail",
+                          "missing"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "keep": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^KEEP-[0-9]+$"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "required": [
+        "status",
+        "problems"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "at": {
+          "type": "string"
+        },
+        "baseRef": {
+          "type": "string"
+        },
+        "collector": {
+          "type": "string"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "base": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "files": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cases": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "head": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "files": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cases": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "vanished": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "separateRun": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "loadOnly": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

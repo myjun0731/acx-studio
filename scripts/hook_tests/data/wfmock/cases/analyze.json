@@ -1,0 +1,13 @@
+{
+  "workflow": "plugins/sdlc/workflows/analyze.js",
+  "args": {
+    "request": "Add an export endpoint for orders",
+    "dir": ".sdlc/mock",
+    "quality": {
+      "level": "high"
+    }
+  },
+  "replies": "replies/analyze",
+  "golden": "golden/analyze.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

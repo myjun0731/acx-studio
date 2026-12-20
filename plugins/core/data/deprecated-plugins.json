@@ -1,0 +1,556 @@
+{
+  "moved": [
+    {
+      "from": "agentic:agent-security-hardening",
+      "kind": "S",
+      "to": "security:agent-security-hardening"
+    },
+    {
+      "from": "dev-toolkit:mcp-builder",
+      "kind": "S",
+      "to": "agentic:mcp-builder"
+    },
+    {
+      "from": "dev-toolkit:architect",
+      "kind": "A",
+      "to": "arch:architect"
+    },
+    {
+      "from": "dev-toolkit:api-design",
+      "kind": "S",
+      "to": "arch:api-design"
+    },
+    {
+      "from": "dev-toolkit:architecture-decision-records",
+      "kind": "S",
+      "to": "arch:architecture-decision-records"
+    },
+    {
+      "from": "dev-toolkit:contract-first",
+      "kind": "S",
+      "to": "arch:contract-first"
+    },
+    {
+      "from": "dev-toolkit:hexagonal-architecture",
+      "kind": "S",
+      "to": "arch:hexagonal-architecture"
+    },
+    {
+      "from": "dev-toolkit:design-approaches",
+      "kind": "W",
+      "to": "arch:design-approaches"
+    },
+    {
+      "from": "dev-toolkit:build-error-resolver",
+      "kind": "A",
+      "to": "build:build-error-resolver"
+    },
+    {
+      "from": "dev-toolkit:legacy-modernizer",
+      "kind": "A",
+      "to": "build:legacy-modernizer"
+    },
+    {
+      "from": "dev-toolkit:api-connector-builder",
+      "kind": "S",
+      "to": "build:api-connector-builder"
+    },
+    {
+      "from": "dev-toolkit:backend-patterns",
+      "kind": "S",
+      "to": "build:backend-patterns"
+    },
+    {
+      "from": "dev-toolkit:coding-standards",
+      "kind": "S",
+      "to": "build:coding-standards"
+    },
+    {
+      "from": "dev-toolkit:content-hash-cache-pattern",
+      "kind": "S",
+      "to": "build:content-hash-cache-pattern"
+    },
+    {
+      "from": "dev-toolkit:error-handling",
+      "kind": "S",
+      "to": "build:error-handling"
+    },
+    {
+      "from": "dev-toolkit:finishing-a-development-branch",
+      "kind": "S",
+      "to": "build:finishing-a-development-branch"
+    },
+    {
+      "from": "dev-toolkit:git-workflow",
+      "kind": "S",
+      "to": "build:git-workflow"
+    },
+    {
+      "from": "dev-toolkit:inherit-legacy-style",
+      "kind": "S",
+      "to": "build:inherit-legacy-style"
+    },
+    {
+      "from": "dev-toolkit:latency-critical-systems",
+      "kind": "S",
+      "to": "build:latency-critical-systems"
+    },
+    {
+      "from": "dev-toolkit:mailtrap-email-integration",
+      "kind": "S",
+      "to": "build:mailtrap-email-integration"
+    },
+    {
+      "from": "dev-toolkit:systematic-debugging",
+      "kind": "S",
+      "to": "build:systematic-debugging"
+    },
+    {
+      "from": "dev-toolkit:using-git-worktrees",
+      "kind": "S",
+      "to": "build:using-git-worktrees"
+    },
+    {
+      "from": "dev-toolkit:config-health",
+      "kind": "S",
+      "to": "core:config-health"
+    },
+    {
+      "from": "dev-toolkit:terminal-opener",
+      "kind": "S",
+      "to": "core:terminal-opener"
+    },
+    {
+      "from": "dev-toolkit:database-architect",
+      "kind": "A",
+      "to": "data-db:database-architect"
+    },
+    {
+      "from": "dev-toolkit:database-optimizer",
+      "kind": "A",
+      "to": "data-db:database-optimizer"
+    },
+    {
+      "from": "dev-toolkit:database-reviewer",
+      "kind": "A",
+      "to": "data-db:database-reviewer"
+    },
+    {
+      "from": "dev-toolkit:sql-pro",
+      "kind": "A",
+      "to": "data-db:sql-pro"
+    },
+    {
+      "from": "dev-toolkit:data-throughput-accelerator",
+      "kind": "S",
+      "to": "data-db:data-throughput-accelerator"
+    },
+    {
+      "from": "dev-toolkit:database-migration",
+      "kind": "S",
+      "to": "data-db:database-migration"
+    },
+    {
+      "from": "dev-toolkit:database-migrations",
+      "kind": "S",
+      "to": "data-db:database-migrations"
+    },
+    {
+      "from": "dev-toolkit:mysql-patterns",
+      "kind": "S",
+      "to": "data-db:mysql-patterns"
+    },
+    {
+      "from": "dev-toolkit:postgres-patterns",
+      "kind": "S",
+      "to": "data-db:postgres-patterns"
+    },
+    {
+      "from": "dev-toolkit:postgresql-table-design",
+      "kind": "S",
+      "to": "data-db:postgresql-table-design"
+    },
+    {
+      "from": "dev-toolkit:sql-optimization-patterns",
+      "kind": "S",
+      "to": "data-db:sql-optimization-patterns"
+    },
+    {
+      "from": "dev-toolkit:db-diff",
+      "kind": "W",
+      "to": "data-db:db-diff"
+    },
+    {
+      "from": "dev-toolkit:migration-readiness",
+      "kind": "W",
+      "to": "data-db:migration-readiness"
+    },
+    {
+      "from": "dev-toolkit:migration-verify",
+      "kind": "W",
+      "to": "data-db:migration-verify"
+    },
+    {
+      "from": "dev-toolkit:sql-db-audit",
+      "kind": "W",
+      "to": "data-db:sql-db-audit"
+    },
+    {
+      "from": "dev-toolkit:doc-updater",
+      "kind": "A",
+      "to": "docs:doc-updater"
+    },
+    {
+      "from": "dev-toolkit:code-tour",
+      "kind": "S",
+      "to": "docs:code-tour"
+    },
+    {
+      "from": "dev-toolkit:knowledge-ops",
+      "kind": "S",
+      "to": "docs:knowledge-ops"
+    },
+    {
+      "from": "dev-toolkit:living-docs-governance",
+      "kind": "S",
+      "to": "docs:living-docs-governance"
+    },
+    {
+      "from": "dev-toolkit:canary-watch",
+      "kind": "S",
+      "to": "infra-devops:canary-watch"
+    },
+    {
+      "from": "dev-toolkit:dashboard-builder",
+      "kind": "S",
+      "to": "infra-devops:dashboard-builder"
+    },
+    {
+      "from": "dev-toolkit:deployment-patterns",
+      "kind": "S",
+      "to": "infra-devops:deployment-patterns"
+    },
+    {
+      "from": "dev-toolkit:docker-patterns",
+      "kind": "S",
+      "to": "infra-devops:docker-patterns"
+    },
+    {
+      "from": "dev-toolkit:java-build-resolver",
+      "kind": "A",
+      "to": "lang-toolkit:java-build-resolver"
+    },
+    {
+      "from": "dev-toolkit:java-pro",
+      "kind": "A",
+      "to": "lang-toolkit:java-pro"
+    },
+    {
+      "from": "dev-toolkit:java-reviewer",
+      "kind": "A",
+      "to": "lang-toolkit:java-reviewer"
+    },
+    {
+      "from": "dev-toolkit:typescript-reviewer",
+      "kind": "A",
+      "to": "lang-toolkit:typescript-reviewer"
+    },
+    {
+      "from": "dev-toolkit:java-coding-standards",
+      "kind": "S",
+      "to": "lang-toolkit:java-coding-standards"
+    },
+    {
+      "from": "dev-toolkit:jpa-patterns",
+      "kind": "S",
+      "to": "lang-toolkit:jpa-patterns"
+    },
+    {
+      "from": "dev-toolkit:mybatis-patterns",
+      "kind": "S",
+      "to": "lang-toolkit:mybatis-patterns"
+    },
+    {
+      "from": "dev-toolkit:springboot-patterns",
+      "kind": "S",
+      "to": "lang-toolkit:springboot-patterns"
+    },
+    {
+      "from": "dev-toolkit:springboot-security",
+      "kind": "S",
+      "to": "lang-toolkit:springboot-security"
+    },
+    {
+      "from": "dev-toolkit:springboot-tdd",
+      "kind": "S",
+      "to": "lang-toolkit:springboot-tdd"
+    },
+    {
+      "from": "dev-toolkit:springboot-verification",
+      "kind": "S",
+      "to": "lang-toolkit:springboot-verification"
+    },
+    {
+      "from": "dev-toolkit:test-automator",
+      "kind": "A",
+      "to": "qa:test-automator"
+    },
+    {
+      "from": "dev-toolkit:test-coverage",
+      "kind": "C",
+      "to": "qa:test-coverage"
+    },
+    {
+      "from": "dev-toolkit:ai-regression-testing",
+      "kind": "S",
+      "to": "qa:ai-regression-testing"
+    },
+    {
+      "from": "dev-toolkit:benchmark",
+      "kind": "S",
+      "to": "qa:benchmark"
+    },
+    {
+      "from": "dev-toolkit:browser-qa",
+      "kind": "S",
+      "to": "qa:browser-qa"
+    },
+    {
+      "from": "dev-toolkit:click-path-audit",
+      "kind": "S",
+      "to": "qa:click-path-audit"
+    },
+    {
+      "from": "dev-toolkit:e2e-testing",
+      "kind": "S",
+      "to": "qa:e2e-testing"
+    },
+    {
+      "from": "dev-toolkit:module-regression",
+      "kind": "S",
+      "to": "qa:module-regression"
+    },
+    {
+      "from": "dev-toolkit:pypict",
+      "kind": "S",
+      "to": "qa:pypict"
+    },
+    {
+      "from": "dev-toolkit:test-collaboration",
+      "kind": "S",
+      "to": "qa:test-collaboration"
+    },
+    {
+      "from": "dev-toolkit:test-driven-development",
+      "kind": "S",
+      "to": "qa:test-driven-development"
+    },
+    {
+      "from": "dev-toolkit:verification-before-completion",
+      "kind": "S",
+      "to": "qa:verification-before-completion"
+    },
+    {
+      "from": "dev-toolkit:windows-desktop-e2e",
+      "kind": "S",
+      "to": "qa:windows-desktop-e2e"
+    },
+    {
+      "from": "dev-toolkit:test-coverage-boost",
+      "kind": "W",
+      "to": "qa:test-coverage-boost"
+    },
+    {
+      "from": "dev-toolkit:change-impact",
+      "kind": "S",
+      "to": "research:change-impact"
+    },
+    {
+      "from": "dev-toolkit:codebase-onboarding",
+      "kind": "S",
+      "to": "research:codebase-onboarding"
+    },
+    {
+      "from": "dev-toolkit:documentation-lookup",
+      "kind": "S",
+      "to": "research:documentation-lookup"
+    },
+    {
+      "from": "dev-toolkit:exa-search",
+      "kind": "S",
+      "to": "research:exa-search"
+    },
+    {
+      "from": "dev-toolkit:intent-driven-development",
+      "kind": "S",
+      "to": "research:intent-driven-development"
+    },
+    {
+      "from": "dev-toolkit:jira-integration",
+      "kind": "S",
+      "to": "research:jira-integration"
+    },
+    {
+      "from": "dev-toolkit:web-research-mcp",
+      "kind": "S",
+      "to": "research:web-research-mcp"
+    },
+    {
+      "from": "dev-toolkit:codebase-map",
+      "kind": "W",
+      "to": "research:codebase-map"
+    },
+    {
+      "from": "dev-toolkit:impact-analysis",
+      "kind": "W",
+      "to": "research:impact-analysis"
+    },
+    {
+      "from": "dev-toolkit:onboard-pack",
+      "kind": "W",
+      "to": "research:onboard-pack"
+    },
+    {
+      "from": "dev-toolkit:codehealth-mcp",
+      "kind": "S",
+      "to": "review:codehealth-mcp"
+    },
+    {
+      "from": "dev-toolkit:conventional-commit-review",
+      "kind": "S",
+      "to": "review:conventional-commit-review"
+    },
+    {
+      "from": "dev-toolkit:plankton-code-quality",
+      "kind": "S",
+      "to": "review:plankton-code-quality"
+    },
+    {
+      "from": "dev-toolkit:pre-merge-gate",
+      "kind": "W",
+      "to": "review:pre-merge-gate"
+    },
+    {
+      "from": "dev-toolkit:review-changes",
+      "kind": "W",
+      "to": "review:review-changes"
+    },
+    {
+      "from": "dev-toolkit:security-reviewer",
+      "kind": "A",
+      "to": "security:security-reviewer"
+    },
+    {
+      "from": "dev-toolkit:react-reviewer",
+      "kind": "A",
+      "to": "web-frontend:react-reviewer"
+    },
+    {
+      "from": "dev-toolkit:vue-reviewer",
+      "kind": "A",
+      "to": "web-frontend:vue-reviewer"
+    },
+    {
+      "from": "dev-toolkit:web-artifacts-builder",
+      "kind": "S",
+      "to": "web-frontend:web-artifacts-builder"
+    },
+    {
+      "from": "sdlc:context-and-decisions",
+      "kind": "S",
+      "to": "docs:context-and-decisions"
+    },
+    {
+      "from": "sdlc:docs-governance",
+      "kind": "S",
+      "to": "docs:docs-governance"
+    },
+    {
+      "from": "sdlc:growth-log",
+      "kind": "S",
+      "to": "docs:growth-log"
+    },
+    {
+      "from": "sdlc:module-governance",
+      "kind": "S",
+      "to": "docs:module-governance"
+    },
+    {
+      "from": "sdlc:issue-review",
+      "kind": "S",
+      "to": "research:issue-review"
+    },
+    {
+      "from": "sdlc:product-capability",
+      "kind": "S",
+      "to": "research:product-capability"
+    },
+    {
+      "from": "sdlc:search-first",
+      "kind": "S",
+      "to": "research:search-first"
+    },
+    {
+      "from": "sdlc:production-audit",
+      "kind": "S",
+      "to": "review:production-audit"
+    }
+  ],
+  "partial": [
+    {
+      "from": "sdlc",
+      "notice": "required",
+      "to": {
+        "context-and-decisions": "docs",
+        "docs-governance": "docs",
+        "growth-log": "docs",
+        "issue-review": "research",
+        "module-governance": "docs",
+        "product-capability": "research",
+        "production-audit": "review",
+        "search-first": "research"
+      }
+    },
+    {
+      "from": "agentic",
+      "notice": "advisory",
+      "to": {
+        "agent-security-hardening": "security"
+      }
+    }
+  ],
+  "plugins": [
+    {
+      "cascade": false,
+      "marketplace": "act",
+      "name": "dev-toolkit",
+      "removeIn": "3.2.0",
+      "replacedBy": [
+        "agentic",
+        "arch",
+        "build",
+        "core",
+        "data-db",
+        "docs",
+        "infra-devops",
+        "lang-toolkit",
+        "qa",
+        "research",
+        "review",
+        "security",
+        "web-frontend"
+      ],
+      "trimHint": [
+        {
+          "approxTokens": 4498,
+          "plugin": "lang-toolkit"
+        },
+        {
+          "approxTokens": 3249,
+          "plugin": "agentic"
+        }
+      ]
+    }
+  ],
+  "version": 1
+}

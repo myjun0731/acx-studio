@@ -1,0 +1,15 @@
+{
+  "workflow": "plugins/sdlc/workflows/review.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "fix": true,
+    "testCmd": "make test",
+    "roster": {
+      "review.security/agent": null
+    }
+  },
+  "replies": "replies/review",
+  "prompts": "^security",
+  "note": "AC-014-2 fixture: a route plan with no security reviewer binds review.security/agent to null"
+}

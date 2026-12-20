@@ -1,0 +1,12 @@
+{
+  "workflow": "plugins/sdlc/workflows/deliver.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "maxCycles": 2,
+    "augment": true
+  },
+  "replies": "replies/deliver",
+  "golden": "golden/deliver.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

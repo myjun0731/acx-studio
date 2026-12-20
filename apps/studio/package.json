@@ -1,0 +1,26 @@
+{
+  "name": "acx-studio",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc && vite build",
+    "test": "node --test tests/*.test.mjs",
+    "start": "node src/server.ts"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "playwright": "^1.55"
+  }
+}

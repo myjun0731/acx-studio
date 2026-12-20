@@ -1,0 +1,12 @@
+{
+  "workflow": "plugins/sdlc/workflows/design.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "quality": {
+      "level": "high"
+    }
+  },
+  "replies": "replies/design",
+  "golden": "golden/design.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

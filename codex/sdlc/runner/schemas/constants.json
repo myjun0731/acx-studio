@@ -1,0 +1,267 @@
+{
+  "$comment": "acx sdlc constants (design 4.4). The runner reads this file; scripts/sync_constants.cjs writes the inline copies in plugins/sdlc/workflows/*.js and --check compares them.",
+  "version": 1,
+  "stages": [
+    "analysis",
+    "design",
+    "implement",
+    "test",
+    "review",
+    "report",
+    "done"
+  ],
+  "stepForStage": {
+    "analysis": "analyze",
+    "design": "design",
+    "implement": "implement",
+    "test": "test",
+    "review": "review",
+    "report": "report"
+  },
+  "gatedStages": [
+    "analysis",
+    "design"
+  ],
+  "quality": {
+    "levels": {
+      "standard": [
+        75,
+        60
+      ],
+      "high": [
+        85,
+        70
+      ],
+      "strict": [
+        92,
+        80
+      ]
+    },
+    "default": "high"
+  },
+  "review": {
+    "VERIFY_CAP": 48,
+    "verifyCapAppliesTo": [
+      "medium",
+      "low"
+    ],
+    "alwaysVerify": [
+      "critical",
+      "high"
+    ],
+    "GENERATED": "(^|\\/)(node_modules|bower_components|\\.yarn|\\.pnpm-store)\\/|^vendor\\/|(^|\\/)(package-lock\\.json|npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml|composer\\.lock|Cargo\\.lock|Gemfile\\.lock|poetry\\.lock|go\\.sum)$|\\.min\\.(js|css)$|\\.map$",
+    "GENERATED_FLAGS": "i",
+    "EXCLUDED_LIST": 50,
+    "DEP_PROMPT_FILES": 50
+  },
+  "deliver": {
+    "maxCycles": 2,
+    "outcomes": [
+      "completed",
+      "partial",
+      "blocked",
+      "session",
+      "dry-run"
+    ]
+  },
+  "exitCodes": {
+    "ok": 0,
+    "error": 1,
+    "refused": 2,
+    "waitingSession": 3
+  },
+  "excludeLines": [
+    ".sdlc/",
+    ".acx/",
+    ".act/"
+  ],
+  "transitions": [
+    {
+      "id": "implement.session-only",
+      "step": "implement",
+      "when": "stopReason == session-only",
+      "next": {
+        "call": "session",
+        "outcome": "session",
+        "stage": "implement"
+      }
+    },
+    {
+      "id": "implement.dry-run",
+      "step": "implement",
+      "when": "stopReason == dry-run",
+      "next": {
+        "call": "end",
+        "outcome": "dry-run",
+        "stage": "implement"
+      }
+    },
+    {
+      "id": "implement.no-tasks",
+      "step": "implement",
+      "when": "stopReason == no-tasks",
+      "next": {
+        "call": "report",
+        "outcome": "blocked",
+        "stage": "report"
+      }
+    },
+    {
+      "id": "implement.retry",
+      "step": "implement",
+      "when": "failed present and not retried yet",
+      "next": {
+        "call": "implement",
+        "args": {
+          "only": "$failed"
+        },
+        "stage": "implement"
+      }
+    },
+    {
+      "id": "implement.blocked",
+      "step": "implement",
+      "when": "!buildOk (after the retry, or nothing failed to retry)",
+      "next": {
+        "call": "report",
+        "outcome": "blocked",
+        "stage": "report"
+      }
+    },
+    {
+      "id": "implement.ok",
+      "step": "implement",
+      "when": "buildOk; failed tasks left after the retry or a failed checkpoint carry partial",
+      "next": {
+        "call": "test",
+        "args": {
+          "mode": "full"
+        },
+        "stage": "test"
+      }
+    },
+    {
+      "id": "test.env",
+      "step": "test",
+      "when": "stopReason == env",
+      "next": {
+        "call": "report",
+        "outcome": "blocked",
+        "stage": "report"
+      }
+    },
+    {
+      "id": "test.review",
+      "step": "test",
+      "when": "any other test result (cycle counted)",
+      "next": {
+        "call": "review",
+        "stage": "review"
+      }
+    },
+    {
+      "id": "review.clean",
+      "step": "review",
+      "when": "tests passed, the full run wrote new tests, review status ok, unresolvedHigh == 0, testsPass == true, no external rejection; partial when carry.partial or unwrittenUnits",
+      "next": {
+        "call": "report",
+        "outcome": "$completedOrPartial",
+        "stage": "report"
+      }
+    },
+    {
+      "id": "review.recycle",
+      "step": "review",
+      "when": "not clean and cycle < maxCycles",
+      "next": {
+        "call": "test",
+        "args": {
+          "mode": "$fullOrVerify"
+        },
+        "stage": "test"
+      }
+    },
+    {
+      "id": "review.exhausted",
+      "step": "review",
+      "when": "not clean and cycle >= maxCycles",
+      "next": {
+        "call": "report",
+        "outcome": "partial",
+        "stage": "report"
+      }
+    },
+    {
+      "id": "report.done",
+      "step": "report",
+      "when": "report finished",
+      "next": {
+        "call": "end",
+        "stage": "done"
+      }
+    }
+  ],
+  "authoring": {
+    "description": "Document format and scoring criteria of the analysis and design steps, taken from plugins/sdlc/workflows/{analyze,design}.js (TEMPLATE, DEFAULT_CRITERIA) for the Codex runner (M3b); tests/runner/contract.test.cjs keeps them equal.",
+    "analysis": {
+      "template": "Analysis document format (Markdown; write the body text in the language of the request — the user's language; keep this order and write each # / ## heading as its number and title exactly as below, in English and never translated (the title is the text before any \" — \" or parenthesis; the rest is guidance for the section body) — later steps find sections by these exact headings):\n# Analysis\n## 1. Request summary and goals\n## 2. Current state (related code and structure, file:line evidence)\n## 3. Requirements — REQ-001 format, type (functional/non-functional), description, acceptance criteria AC-001-1 … (decidable)\n## 4. Scope (in/out), assumptions, constraints\n## 5. Impact and risks (evidence, severity)\n## 6. How to build and test (verified commands)\n## 7. Open questions (state a provisional assumption for each)\n## 8. Preservation conditions — one line each, \"- KEEP-1: …\"; KEEP-1 is always \"Existing test cases are not deleted; an unavoidable removal is named here with the test name and the reason\", then what else must not change (public API fields, file formats, behaviour other callers rely on)",
+      "criteria": [
+        {
+          "key": "completeness",
+          "weight": 3,
+          "desc": "Requirement completeness — every functional and non-functional requirement implied by the request is derived as REQ-xxx with nothing missing"
+        },
+        {
+          "key": "evidence",
+          "weight": 2,
+          "desc": "Accuracy of the current state — the relevant code, structure, and data flow are described correctly with real file:line evidence"
+        },
+        {
+          "key": "clarity",
+          "weight": 2,
+          "desc": "Verifiability — every REQ has decidable acceptance criteria (AC), and ambiguities are handled as questions or explicit assumptions"
+        },
+        {
+          "key": "scope",
+          "weight": 1,
+          "desc": "Scope and constraints — in/out of scope, assumptions, technical and operational constraints, and how to build and test are stated"
+        },
+        {
+          "key": "risk",
+          "weight": 1,
+          "desc": "Impact and risk — change impact (compatibility, data, security, performance) and risks are identified with evidence"
+        }
+      ]
+    },
+    "design": {
+      "template": "Design document format (Markdown; write the body text in the same language as the analysis document — the user's language; keep this order and write each # / ## heading as its number and title exactly as below, in English and never translated (the title is the text before any \" — \" or parenthesis; the rest is guidance for the section body) — later steps find sections by these exact headings):\n# Design\n## 1. Overview and decision record (chosen approach, alternatives compared, rationale)\n## 2. Structure (components, data model, interface/API signatures, flow)\n## 3. Requirement traceability table (REQ/AC → design element → TASK → TC, as a table)\n## 4. File change plan (new/modified files and why)\n## 5. Task breakdown — TASK-01 format: title, target files, prerequisite tasks, covered AC, completion condition, kind (edit = code change an agent can make; spike = time-boxed investigation or PoC; gate = a check or approval step; manual = done by a person, e.g. running a production DB migration), executor (workflow = the implement workflow may do it; session = the session or a person does it). Where possible, different tasks should not touch the same files; put an edit of a shared registration file (build file, route table, index) in one integration task instead of every task.\n## 6. Test strategy — TC-01 format: covered AC, kind (unit/integration/E2E), test file location, run command\n## 7. Risks, mitigation, rollback",
+      "criteria": [
+        {
+          "key": "traceability",
+          "weight": 3,
+          "desc": "Traceability — every REQ/AC in the analysis document is linked to design elements, tasks (TASK), and tests (TC) with nothing missing"
+        },
+        {
+          "key": "soundness",
+          "weight": 2,
+          "desc": "Structural soundness — components, data model, and interfaces fit existing code conventions, with a rationale for the choice over alternatives"
+        },
+        {
+          "key": "implementability",
+          "weight": 2,
+          "desc": "Implementability — tasks are concrete at the file level with clear dependencies and order, and each task can be carried out and checked independently"
+        },
+        {
+          "key": "testability",
+          "weight": 2,
+          "desc": "Testability — every AC has defined test cases, kind, location, and run command; an AC no automated test can check (the commit's contents, running the test command, a review checklist) is marked as a review/commit/manual check with the reason instead of a test case"
+        },
+        {
+          "key": "risk",
+          "weight": 1,
+          "desc": "Risk management — risks, mitigation, rollback, and compatibility/migration considerations are covered"
+        }
+      ]
+    }
+  }
+}

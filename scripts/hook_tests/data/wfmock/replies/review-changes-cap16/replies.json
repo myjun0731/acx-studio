@@ -1,0 +1,18 @@
+{
+  "rules": [
+    {"label": "^Classify changes$", "reply": {"files": [
+      {"path": "src/f00.java", "type": "java"}, {"path": "src/f01.sql", "type": "sql_mapper"}, {"path": "src/f02.tsx", "type": "frontend_react"},
+      {"path": "src/f03.vue", "type": "frontend_vue"}, {"path": "src/f04.ts", "type": "frontend_ts"}, {"path": "src/f05.ddl", "type": "migration"},
+      {"path": "src/f06.schema.sql", "type": "schema"}, {"path": "src/f07.py", "type": "python"}, {"path": "src/f08.dj.py", "type": "python_django"},
+      {"path": "src/f09.api.py", "type": "python_fastapi"}, {"path": "src/f10.go", "type": "go"}, {"path": "src/f11.rs", "type": "rust"},
+      {"path": "src/f12.kt", "type": "kotlin"}, {"path": "src/f13.cpp", "type": "cpp"}, {"path": "src/f14.cs", "type": "csharp"},
+      {"path": "src/f15.fs", "type": "fsharp"}, {"path": "src/f16.php", "type": "php"}, {"path": "src/f17.rb", "type": "ruby"},
+      {"path": "src/f18.gd", "type": "gdscript"}, {"path": "src/f19.dart", "type": "dart"}
+    ]}},
+    {"label": "^Review", "reply": {"findings": [
+      {"file": "x", "line": 1, "severity": "medium", "summary": "a"}, {"file": "x", "line": 2, "severity": "medium", "summary": "b"}
+    ]}},
+    {"label": "^Verify:", "reply": {"real": true, "reason": "reproduced"}},
+    {"label": "^Write report$", "reply": "# Review report (mock)\n"}
+  ]
+}

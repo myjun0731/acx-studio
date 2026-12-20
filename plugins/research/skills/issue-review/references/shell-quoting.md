@@ -1,0 +1,3 @@
+# Shell Argument Quoting
+
+Prefer execution tools that accept an executable plus an argv array: pass each search string, path, label, and file value as one argument, never as shell source. When Bash is necessary, the examples below use single-quoted data literals. Replace each embedded apostrophe (`'`) with `'\''`: `a'b` becomes `'a'\''b'`. Preserve spaces, dollar signs, command substitutions, and backticks as literal data. Never paste issue-derived values into double-quoted or unquoted shell source. Apply this encoding to search terms, repository/API arguments, paths, labels, and draft filenames; keep the separately resolved trusted `"$TARGET_SHA"` variable quoted as shown.

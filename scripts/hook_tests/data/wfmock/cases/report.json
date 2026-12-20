@@ -1,0 +1,20 @@
+{
+  "workflow": "plugins/sdlc/workflows/report.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "outcome": {
+      "status": "completed",
+      "augment": [
+        {
+          "step": "impact-analysis",
+          "ok": true,
+          "report": "# impact"
+        }
+      ]
+    }
+  },
+  "replies": "replies/report",
+  "golden": "golden/report.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

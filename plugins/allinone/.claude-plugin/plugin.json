@@ -1,0 +1,64 @@
+{
+  "name": "allinone",
+  "version": "1.0.0",
+  "description": "개인용 올인원: 이 플러그인 하나를 설치하면 acx 마켓의 기본 플러그인 전부(따로 고르는 옵트인 플러그인 2개와 폐기된 dev-toolkit 제외)와 공식 플러그인 8종이 함께 설치된다",
+  "author": {
+    "name": "Kim Myoung-jun"
+  },
+  "license": "UNLICENSED",
+  "dependencies": [
+    "core",
+    "design-eng",
+    "overkill",
+    "recursive-research",
+    "agentic",
+    "sdlc",
+    "lang-toolkit",
+    "security",
+    "data-db",
+    "web-frontend",
+    "mobile",
+    "infra-devops",
+    "web3",
+    "ml",
+    "media-docs",
+    "qa",
+    "research",
+    "arch",
+    "build",
+    "review",
+    "docs",
+    {
+      "name": "pr-review-toolkit",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "feature-dev",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "code-modernization",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "security-guidance",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "jdtls-lsp",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "context7",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "playwright",
+      "marketplace": "claude-plugins-official"
+    },
+    {
+      "name": "skill-creator",
+      "marketplace": "claude-plugins-official"
+    }
+  ]
+}

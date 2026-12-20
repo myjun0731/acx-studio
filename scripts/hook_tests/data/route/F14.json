@@ -1,0 +1,220 @@
+{
+  "entries": [
+    {
+      "enabled": true,
+      "kind": "agent",
+      "marketplace": "x-review",
+      "name": "java-auditor",
+      "plugin": "x-review",
+      "synced": false,
+      "tags": [
+        "java",
+        "review"
+      ],
+      "tools": [
+        "Glob",
+        "Grep",
+        "Read"
+      ],
+      "toolsOmitted": false,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "plugin",
+      "marketplace": "acx",
+      "name": "core",
+      "plugin": "core",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": false,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "plugin",
+      "marketplace": "acx",
+      "name": "review",
+      "plugin": "review",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": false,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "plugin",
+      "marketplace": "acx",
+      "name": "sdlc",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": false,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "plugin",
+      "marketplace": "x-review",
+      "name": "x-review",
+      "plugin": "x-review",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": false,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "skill",
+      "marketplace": "acx",
+      "name": "route",
+      "plugin": "core",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "skill",
+      "marketplace": "acx",
+      "name": "pipeline",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "skill",
+      "marketplace": "acx",
+      "name": "retro",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [
+        "docs"
+      ],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "pre-merge-gate",
+      "plugin": "review",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "review-changes",
+      "plugin": "review",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "analyze",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "deliver",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "design",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "implement",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "report",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "review",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    },
+    {
+      "enabled": true,
+      "kind": "workflow",
+      "marketplace": "acx",
+      "name": "test",
+      "plugin": "sdlc",
+      "synced": false,
+      "tags": [],
+      "tools": [],
+      "toolsOmitted": true,
+      "version": "1.0.0"
+    }
+  ],
+  "exhaustive": true,
+  "installSetHash": "3706eccdeb875ab6087fa3fa36e3e208208750c9ae6712dc801bd3e4692934a7",
+  "version": 1
+}

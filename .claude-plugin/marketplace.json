@@ -1,0 +1,135 @@
+{
+  "name": "acx",
+  "owner": {
+    "name": "Kim Myoung-jun"
+  },
+  "metadata": {
+    "description": "ACX Studio · Claude Code와 Codex를 위한 개발 도구와 스킬",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "allinone",
+      "source": "./plugins/allinone",
+      "description": "개인용 올인원 (acx 플러그인 전부, runguard·obsidian·dev-toolkit 제외 + 공식 플러그인 8종)"
+    },
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "description": "공통 기반: 비밀파일 가드·prettier 훅, 상태줄, 메모리 커맨드, /core:setup, 설정 정리·스킬 점검"
+    },
+    {
+      "name": "design-eng",
+      "source": "./plugins/design-eng",
+      "description": "디자인 엔지니어링·애니메이션 스킬 7종"
+    },
+    {
+      "name": "obsidian",
+      "source": "./plugins/obsidian",
+      "description": "Obsidian MCP 서버 (API 키는 설치 시 입력)"
+    },
+    {
+      "name": "overkill",
+      "source": "./plugins/overkill",
+      "description": "더 고급·극대화된 대안을 복잡도 점수와 함께 제시"
+    },
+    {
+      "name": "recursive-research",
+      "source": "./plugins/recursive-research",
+      "description": "출처 등급·체크포인트를 갖춘 재귀 심층 조사"
+    },
+    {
+      "name": "agentic",
+      "source": "./plugins/agentic",
+      "description": "에이전트 엔지니어링 + 멀티에이전트/병렬 오케스트레이션·자율 루프"
+    },
+    {
+      "name": "sdlc",
+      "source": "./plugins/sdlc",
+      "description": "SDLC 파이프라인: 분석→설계(사용자 지정 품질까지 반복)→구현→테스트→리뷰→보고서 동적 워크플로 연계"
+    },
+    {
+      "name": "lang-toolkit",
+      "source": "./plugins/lang-toolkit",
+      "description": "언어·백엔드 프레임워크 스킬 50개 + 언어별 리뷰어·빌드 해결 에이전트 21개 (allinone 포함)"
+    },
+    {
+      "name": "security",
+      "source": "./plugins/security",
+      "description": "보안 리뷰·진단 스킬 (allinone 포함)"
+    },
+    {
+      "name": "data-db",
+      "source": "./plugins/data-db",
+      "description": "데이터·DB 스킬·에이전트: PostgreSQL·MySQL·ClickHouse·Redis 스킬 9개 + DB 설계·최적화·리뷰 에이전트 4개 + 이관 점검 워크플로 4개 (allinone 포함)"
+    },
+    {
+      "name": "web-frontend",
+      "source": "./plugins/web-frontend",
+      "description": "웹 프론트엔드 스킬 23개 + react-build-resolver 에이전트 (allinone 포함)"
+    },
+    {
+      "name": "mobile",
+      "source": "./plugins/mobile",
+      "description": "모바일 스킬 5개 + Flutter 리뷰어·Dart 빌드 해결 에이전트 2개 (allinone 포함)"
+    },
+    {
+      "name": "infra-devops",
+      "source": "./plugins/infra-devops",
+      "description": "인프라·네트워크 스킬 (allinone 포함)"
+    },
+    {
+      "name": "web3",
+      "source": "./plugins/web3",
+      "description": "웹3 스킬 (allinone 포함)"
+    },
+    {
+      "name": "ml",
+      "source": "./plugins/ml",
+      "description": "머신러닝 스킬 5개 + pytorch-build-resolver 에이전트 (allinone 포함)"
+    },
+    {
+      "name": "media-docs",
+      "source": "./plugins/media-docs",
+      "description": "미디어·문서 스킬 (allinone 포함)"
+    },
+    {
+      "name": "runguard",
+      "source": "./plugins/runguard",
+      "description": "실행 기록·위험 셸 명령 게이트·반복 실패 서킷브레이커·서브에이전트 호출 체인 관측·편집 범위 freeze·동시 편집 claims 훅 (opt-in, 마커가 있는 레포에서만 기록)"
+    },
+    {
+      "name": "qa",
+      "source": "./plugins/qa",
+      "description": "시험 역할: TDD·E2E·회귀·PICT·커버리지 스킬 12개, 시험 작성 에이전트 1개, 커버리지 워크플로 1개·커맨드 1개, 시각 회귀 안내 문서 (allinone 포함)"
+    },
+    {
+      "name": "research",
+      "source": "./plugins/research",
+      "description": "분석 역할: 요구·수용 기준 정리, 선행 조사, 코드 이해, 영향 분석. 설계 결정은 arch가 맡는다"
+    },
+    {
+      "name": "arch",
+      "source": "./plugins/arch",
+      "description": "설계 역할 플러그인: 아키텍처, API·계약, ADR, 설계안 비교를 맡는다. 구현 패턴은 build가 맡는다."
+    },
+    {
+      "name": "build",
+      "source": "./plugins/build",
+      "description": "구현 역할 플러그인: 언어 중립 코딩 표준·구현 패턴, 빌드 오류 복구, 체계적 디버깅, git 통합(브랜치·워크트리) 요소를 담는다. 단일 스택 요소는 lang-toolkit 등 스택 플러그인에 둔다."
+    },
+    {
+      "name": "review",
+      "source": "./plugins/review",
+      "description": "리뷰 단계 역할 플러그인: 변경·커밋·릴리스 준비 리뷰와 머지 게이트. 언어별 리뷰어는 lang-toolkit, 보안·DB 리뷰어는 security·data-db에 있다."
+    },
+    {
+      "name": "docs",
+      "source": "./plugins/docs",
+      "description": "문서 역할 플러그인: 문서 거버넌스, 결정 맥락(ADR 작성은 arch), 지식 관리, 모듈 거버넌스, 성장 기록, 코드 투어를 맡는다"
+    }
+  ],
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
+  ]
+}

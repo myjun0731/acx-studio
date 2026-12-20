@@ -1,0 +1,31 @@
+# sdlc
+
+ACX Studio 1.0.0
+
+SDLC 파이프라인: 분석→설계→구현→테스트→리뷰→완료 보고서를 동적 워크플로로 연계. 분석·설계는 사용자 지정 품질에 도달할 때까지 심사·보강 반복, 이후 단계는 Claude 자동 호출
+
+## 스킬
+
+- [acx-doctor](skills/acx-doctor/SKILL.md)
+- [acx-run](skills/acx-run/SKILL.md)
+- [brownfield-retrospective](skills/brownfield-retrospective/SKILL.md)
+- [opensource-pipeline](skills/opensource-pipeline/SKILL.md)
+- [orch-add-feature](skills/orch-add-feature/SKILL.md)
+- [orch-build-mvp](skills/orch-build-mvp/SKILL.md)
+- [orch-change-feature](skills/orch-change-feature/SKILL.md)
+- [orch-fix-defect](skills/orch-fix-defect/SKILL.md)
+- [orch-pipeline](skills/orch-pipeline/SKILL.md)
+- [orch-refine-code](skills/orch-refine-code/SKILL.md)
+- [pipeline](skills/pipeline/SKILL.md)
+- [retro](skills/retro/SKILL.md)
+- [story-lifecycle](skills/story-lifecycle/SKILL.md)
+
+## 워크플로
+
+- [analyze](workflows/analyze.js)
+- [deliver](workflows/deliver.js)
+- [design](workflows/design.js)
+- [implement](workflows/implement.js)
+- [report](workflows/report.js)
+- [review](workflows/review.js)
+- [test](workflows/test.js)

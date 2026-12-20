@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage-result.schema.json",
+  "title": "acx sdlc stage result",
+  "description": "What one sdlc step returns, from the Claude Workflow or the Codex runner (design 4.4). Envelope: act wf-result.v1 (4bbb6a1). Step fields are per phase; enumerations are closed. deliver's outcome is a string here; report's outcome argument is the object in outcomeArg.",
+  "type": "object",
+  "required": [
+    "status",
+    "artifacts",
+    "signals",
+    "degraded",
+    "error",
+    "phase"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "outcomeArg": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "status": {
+          "enum": [
+            "completed",
+            "partial",
+            "blocked"
+          ]
+        },
+        "blocker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "degraded",
+        "error"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "report",
+              "data"
+            ]
+          }
+        }
+      }
+    },
+    "signals": {
+      "type": "object"
+    },
+    "degraded": {
+      "type": "array"
+    },
+    "error": {
+      "type": [
+        "string",
+        "object",
+        "null"
+      ]
+    },
+    "report": {
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rosterSource": {
+      "enum": [
+        "builtin",
+        "args"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "analysis",
+        "design",
+        "implementation",
+        "test",
+        "review",
+        "report",
+        "deliver"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recordError": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "buildOk": {
+      "type": "boolean"
+    },
+    "failed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sessionTasks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mode": {
+      "enum": [
+        "full",
+        "verify"
+      ]
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "planFailed": {
+      "type": "boolean"
+    },
+    "planEmpty": {
+      "type": "boolean"
+    },
+    "writeFailed": {
+      "type": "boolean"
+    },
+    "partialWrite": {
+      "type": "boolean"
+    },
+    "writeErrors": {
+      "type": "array"
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unresolvedHigh": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "testsPass": {
+      "type": "boolean"
+    },
+    "dependencyFiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dependencyOnly": {
+      "type": "boolean"
+    },
+    "blocker": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome": {}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "implementation"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "buildOk"
+        ],
+        "properties": {
+          "stopReason": {
+            "enum": [
+              "session-only",
+              "no-tasks",
+              "checkpoint-failed",
+              "dry-run",
+              "bad-args"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "test"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "passed",
+          "planFailed",
+          "writeFailed"
+        ],
+        "properties": {
+          "stopReason": {
+            "enum": [
+              "env",
+              "run-error",
+              "write-failed",
+              "plan-failed",
+              "passed",
+              "maxFixRounds",
+              "unknown-failure",
+              "bad-args"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "review"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unresolvedHigh"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "deliver"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "completed",
+              "partial",
+              "blocked",
+              "session",
+              "dry-run"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "report"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/$defs/outcomeArg"
+          }
+        }
+      }
+    }
+  ]
+}

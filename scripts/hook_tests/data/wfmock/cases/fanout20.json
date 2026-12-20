@@ -1,0 +1,6 @@
+{
+  "workflowFile": "fixtures/fanout20.js",
+  "args": null,
+  "replies": "replies/review-cap16",
+  "note": "sentinel fixture for tax.wf.cap16: an unbounded fan-out of 20 agents must show up as maxInFlightPerPhase.Verify 20"
+}

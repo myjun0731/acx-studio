@@ -1,0 +1,12 @@
+{
+  "workflow": "plugins/review/workflows/review-changes.js",
+  "args": {
+    "target": "feature/x",
+    "roster": {
+      "review.lang.java/agent": "lang-toolkit:java-reviewer"
+    }
+  },
+  "replies": "replies/review-changes-guard",
+  "prompts": "^(Verify:|Write report$)",
+  "note": "TC-28 .act fixture: the same reply from an act element (lang-toolkit) is not wrapped"
+}

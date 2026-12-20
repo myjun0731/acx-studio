@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event.schema.json",
+  "title": "runguard event v1",
+  "description": "One line of runs/<runId>/events.jsonl or a spill file. Raw tool_input, tool_response, error and last_assistant_message are never stored.",
+  "type": "object",
+  "required": [
+    "v",
+    "seq",
+    "ts",
+    "event",
+    "tool_name",
+    "sessionId",
+    "agentId",
+    "unitId",
+    "ok",
+    "summary",
+    "sig",
+    "kind",
+    "action"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "seq": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "Session-monotonic sequence; null only in spill lines written without the lock or after a failed state replace."
+    },
+    "spill": {
+      "type": "boolean"
+    },
+    "ts": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO 8601 timestamp."
+    },
+    "event": {
+      "enum": [
+        "PostToolUse",
+        "PostToolUseFailure",
+        "SessionStart",
+        "Stop",
+        "SubagentStop",
+        "UserPromptSubmit",
+        "Breaker"
+      ]
+    },
+    "tool_name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "agentId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unitId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ok": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Masked summary, at most 200 characters."
+    },
+    "sig": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{12}$"
+    },
+    "kind": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "action": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "none",
+        "background",
+        "cap",
+        "met",
+        "unknown",
+        "stale",
+        "escalate",
+        "block",
+        "would_block",
+        "demoted",
+        "reset",
+        "mark",
+        "notify",
+        null
+      ],
+      "description": "Breaker decision; null for other events."
+    }
+  }
+}

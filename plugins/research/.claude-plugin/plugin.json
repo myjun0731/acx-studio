@@ -1,0 +1,22 @@
+{
+  "name": "research",
+  "version": "1.0.0",
+  "description": "분석 역할: 요구·수용 기준 정리, 선행 조사, 코드 이해, 영향 분석. 설계 결정은 arch가 맡는다",
+  "author": {
+    "name": "Kim Myoung-jun"
+  },
+  "license": "MIT",
+  "optionalDependencies": [
+    "arch",
+    "data-db",
+    "lang-toolkit",
+    "qa"
+  ],
+  "keywords": [
+    "research",
+    "analysis",
+    "requirements",
+    "impact-analysis",
+    "codebase"
+  ]
+}

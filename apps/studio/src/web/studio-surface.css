@@ -1,0 +1,123 @@
+/* ACX Studio · 정보 위계 개편 레이어. main.tsx 맨 마지막 import (scroll.css 다음).
+   기존 변수(--base --hi --lo --ink --ink2 --accent --raise* --inset* --r* --gap --pad)만 재사용한다.
+   스크롤 구조(main · sidebar · modal-body 독립 스크롤)는 건드리지 않는다. 특이성은 `.app …`로 기존과 동일, 로드 순서로 이긴다.
+   원칙: 양각 = 주조작·콘솔 / 음각 = 선택·값 / 평면 = 나머지. */
+
+/* ---------- 1. 프로젝트 현황 콘솔 ---------- */
+.app .main .totals{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:calc(var(--pad) + 4px);align-items:center;padding:calc(var(--pad) + 2px);margin:0 4px calc(var(--pad) + 6px);background:var(--base);border-radius:calc(var(--r) + 6px);box-shadow:var(--raise)}
+.app .total-list{display:flex;flex-wrap:wrap;gap:var(--gap);min-width:0}
+/* flex-grow로 마지막 줄이 남지 않고 균등하게 채워진다 (8+3 쏠림 해소) */
+.app .total-list .total{flex:1 1 128px;max-width:100%;padding:12px 14px;border-radius:var(--r-s);box-shadow:var(--inset-s);background:var(--base)}
+.app .total-list .total:is([data-metric=runs],[data-metric=active],[data-metric=done],[data-metric=broken]){flex-basis:150px}
+.app .total-list .total .stat-value{display:block;font-size:22px;line-height:1.3}
+.app .total-list .total[data-metric$=USD] .stat-value{font-size:18px;line-height:1.5}
+.app .total[data-metric=done] .stat-value{color:var(--ok)}
+.app .total[data-metric=active] .stat-value{color:var(--accent)}
+
+.app .ring{margin:0;display:grid;justify-items:center;gap:12px;min-width:0}
+.app .ring-art{position:relative;width:min(100%,184px);aspect-ratio:1}
+.app .ring-art svg{display:block;width:100%;height:100%;overflow:visible}
+.app .ring-track,.app .ring-arc{fill:none;stroke-width:12}
+.app .ring-track{stroke:var(--lo);opacity:.55}
+.app .ring-arc{stroke-linecap:round;transition:stroke-dasharray .4s,stroke-dashoffset .4s}
+.app .ring-arc.ring-done{stroke:var(--ok)}
+.app .ring-arc.ring-active{stroke:var(--accent)}
+.app .ring-arc.ring-broken{stroke:var(--bad)}
+.app .ring-core{position:absolute;inset:21%;border-radius:50%;background:var(--base);box-shadow:var(--raise-s);display:grid;place-content:center;text-align:center}
+.app .ring-core b{font-size:clamp(24px,5vw,34px);line-height:1;font-weight:800;color:var(--ink)}
+.app .ring-core::after{content:"전체";font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--ink2);margin-top:3px}
+.app .ring-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:0;padding:0;list-style:none;font-size:12px;font-weight:700;color:var(--ink)}
+.app .ring-legend li::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;box-shadow:-1px -1px 2px var(--hi),1px 1px 2px var(--lo)}
+.app .ring-legend li::after{content:" " attr(data-label);font-weight:500;color:var(--ink2)}
+.app .ring-legend .ring-done::before{background:var(--ok)}
+.app .ring-legend .ring-active::before{background:var(--accent)}
+.app .ring-legend .ring-broken::before{background:var(--bad)}
+.app[data-compact=true] .ring-art{width:min(100%,136px)}
+.app[data-compact=true] .main .totals{padding:var(--pad)}
+
+/* ---------- 2. 최상단 확인 필요 항목: 실패 TC · 누락 문서 ---------- */
+.app .attention{gap:var(--gap);margin:0 4px calc(var(--pad) + 2px);align-items:start}
+.app .attention>div{position:relative;padding:14px 16px 14px 20px;border-radius:var(--r);background:var(--base);box-shadow:var(--raise);display:grid;gap:8px;align-content:start}
+.app .attention>div::before{content:"";position:absolute;left:7px;top:16px;bottom:16px;width:4px;border-radius:4px;background:var(--line)}
+.app .attention h3{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
+.app .attention h3 b{margin-left:auto;font-size:20px;line-height:1;min-width:2.2em;text-align:center;padding:4px 8px;border-radius:999px;box-shadow:var(--inset-s)}
+.app .attention>div>button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;text-align:left;box-shadow:var(--inset-s);padding:6px 12px;font-weight:500}
+.app .attention>div>button strong{color:var(--ink)}
+.app .attention>div>button:hover{box-shadow:var(--raise-s)}
+.app .attention-fail:not([data-count="0"])::before{background:var(--bad)}
+.app .attention-missing:not([data-count="0"])::before{background:var(--warn)}
+/* 문제가 없으면 시각 우선순위를 낮춘다 */
+.app .attention>div[data-count="0"]{box-shadow:var(--inset-s);color:var(--ink2)}
+.app .attention>div[data-count="0"] h3 b{box-shadow:none}
+
+/* ---------- 3. 톱바 · 사이드바 · 탭 ---------- */
+.app .topbar{box-shadow:0 8px 14px -10px var(--lo)}
+.app .topbar :is(.btn,.fold,.nav-toggle,.topbar-right>button:not(.cmd)){background:transparent;box-shadow:none;color:var(--ink2)}
+.app .topbar :is(.btn,.fold,.nav-toggle,.topbar-right>button:not(.cmd)):hover{box-shadow:var(--raise-s);color:var(--accent)}
+.app .topbar :is(.btn,.fold,.nav-toggle,.topbar-right>button):active:not(:disabled){box-shadow:var(--inset-s)}
+.app .topbar .cmd{box-shadow:var(--raise-s);color:var(--accent)}
+.app .brand .logo{color:var(--accent);filter:drop-shadow(-2px -2px 3px var(--hi)) drop-shadow(3px 3px 4px var(--lo))}
+.app .root{box-shadow:var(--inset-s);border-radius:999px;padding:3px 12px;max-width:min(32vw,360px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .conn{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;box-shadow:var(--inset-s);font-size:12px;font-weight:700}
+
+.app .pins{gap:2px;padding:6px;border-radius:var(--r);box-shadow:var(--inset-s)}
+.app .pins button{background:transparent;box-shadow:none;color:var(--ink2);border-radius:var(--r-s)}
+.app .pins button svg{color:var(--accent)}
+.app .pins button:hover{box-shadow:var(--raise-s)}
+.app .pins button[aria-current=page]{box-shadow:var(--inset-s);color:var(--accent);background:var(--base)}
+.app .run-item{background:transparent;box-shadow:none;border-radius:var(--r-s)}
+.app .run-item:hover{box-shadow:var(--raise-s)}
+.app .run-item.active{box-shadow:var(--inset-s);background:var(--base)}
+
+.app .tabs{display:flex;gap:4px;padding:6px;margin:14px 4px 20px;border-radius:999px;box-shadow:var(--raise-s);background:var(--base);width:fit-content;max-width:100%}
+.app .tab{display:inline-flex;align-items:center;gap:7px;background:transparent;box-shadow:none;border-radius:999px;padding:7px 16px;color:var(--ink2)}
+.app .tab svg{width:16px;height:16px;flex:none}
+.app .tab:hover{box-shadow:none;color:var(--accent)}
+.app .tab.active{box-shadow:var(--inset-s);color:var(--accent)}
+.app .run-header .primary{background:linear-gradient(145deg,var(--accent),var(--accent));box-shadow:var(--raise-s);border-radius:999px;padding:6px 18px}
+.app .primary:active:not(:disabled){box-shadow:var(--inset-s)}
+.app .dash-title{align-items:center}
+
+/* ---------- 4. 전체 도구 dialog: 의미별 그룹 · 2열 런처 ---------- */
+.app .jump-group{display:grid;gap:8px;min-width:0}
+.app .jump-group>h3{margin:6px 2px 0;display:flex;align-items:center;gap:8px}
+.app .jump-group>h3::after{content:"";flex:1;height:2px;border-radius:2px;box-shadow:var(--inset-s)}
+.app .jump-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px}
+.app .dash-modal .jump{height:auto;min-height:62px;max-height:none;overflow:visible;white-space:normal;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;row-gap:2px;padding:10px 14px;line-height:1.35}
+.app .dash-modal .jump svg{grid-row:1/3;align-self:center}
+.app .dash-modal .jump b{grid-column:2;display:block}
+.app .dash-modal .jump span{grid-column:2;display:block;line-height:1.35}
+.app .dash-modal .jump:focus-visible{position:relative;z-index:1}
+
+/* ---------- 5. 반응형: 320px · 높은 배율 ---------- */
+@media (max-width:760px){
+ .app .main .totals{grid-template-columns:minmax(0,1fr);justify-items:stretch;margin-inline:0}
+ .app .ring{justify-items:center}
+ .app .attention{grid-template-columns:minmax(0,1fr);margin-inline:0}
+ .app .tabs{width:auto;margin-inline:0;border-radius:var(--r)}
+}
+@media (max-width:520px){
+ .app .jump-grid{grid-template-columns:minmax(0,1fr)}
+ .app .total-list .total{flex-basis:calc(50% - var(--gap))}
+ .app .total-list .total[data-metric$=USD]{flex-basis:100%}
+ .app .attention>div>button{grid-template-columns:minmax(0,1fr) auto}
+ .app .attention>div>button>span:last-child{display:none}
+}
+@media (max-width:360px){
+ .app .main .totals{padding:var(--gap)}
+ .app .ring-art{width:min(100%,148px)}
+ .app .total-list .total{flex-basis:100%}
+}
+
+/* ---------- 6. 고대비 · 모션 ---------- */
+@media (prefers-reduced-motion:reduce){.app .ring-arc{transition:none}}
+@media (forced-colors:active){
+ .app :is(.main .totals,.ring-core,.attention>div,.tabs,.pins,.jump,.ev){border:1px solid CanvasText}
+ .app .ring-arc,.app .ring-track{stroke:CanvasText}
+ .app .ring-arc.ring-broken{stroke:Highlight}
+}
+
+.doc-empty{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:24px;border-radius:var(--r);box-shadow:var(--raise);overflow-wrap:anywhere}
+.doc-empty svg,.doc-empty a{color:var(--accent)}
+.doc-empty a{display:inline-block;margin-right:18px;font-weight:600}
+.doc-empty p{margin:6px 0 12px}

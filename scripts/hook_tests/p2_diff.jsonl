@@ -1,0 +1,14 @@
+{"id": "p2.diff.parse.corpus", "kind": "pyfunc", "module": "hooktest_diff", "func": "parse_equiv", "args": ["corpus"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.parse.benign", "kind": "pyfunc", "module": "hooktest_diff", "func": "parse_equiv", "args": ["benign"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.parse.fuzz", "kind": "pyfunc", "module": "hooktest_diff", "func": "parse_equiv", "args": ["fuzz"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.parse.strip", "kind": "pyfunc", "module": "hooktest_diff", "func": "parse_strip", "args": ["all"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.gate.corpus", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["corpus", "all"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.gate.benign", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["benign", "all"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.gate.fuzz", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["fuzz", "all"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.gate.cwdroot", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["cwd", "root"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.gate.cwdsub", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["cwd", "sub"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.gate.cwdwt", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["cwd", "wt"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.gate.cwdout", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["cwd", "out"], "timeoutSec": 180, "expect": {"returns": {"mismatch": []}}}
+{"id": "p2.diff.selfcheck.mutant", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["corpus", "root"], "timeoutSec": 180, "patch": {"rg_gate._SYSTEM_POSIX": "value:[]"}, "expect": {"returns": {"mismatch": []}}, "expectFail": true, "failRegex": "^returns\\.mismatch: \\[\\['root', 'bash', 'rm -rf /tmp/\\.\\./etc', 'deny/G1', 'ask/G1o'.* != \\[\\]$"}
+{"id": "p2.diff.selfcheck.allowed", "kind": "pyfunc", "module": "hooktest_diff", "func": "gate_equiv", "args": ["corpus", "root"], "timeoutSec": 180, "patch": {"hooktest_diff.INJECT_RULE": "value:{\"G1o\": \"G1p\"}"}, "expect": {"returns": {"mismatch": []}}, "expectFail": true, "failRegex": "^returns\\.mismatch: \\[\\['root', 'bash', 'rm -rf \\.\\./outside', 'ask/G1o', 'ask/G1p'\\]\\] != \\[\\]$"}
+{"id": "p2.diff.snapshot.sha", "kind": "pyfunc", "module": "hooktest_diff", "func": "snapshot_sha", "expect": {"returns": {"bad": [], "files": 22}}}

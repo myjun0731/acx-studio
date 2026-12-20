@@ -1,0 +1,7 @@
+{
+ "note": "기존 ERROR(규칙 도입 시점). 줄이기만 할 것 — --update-baseline 은 늘어나는 항목을 거부한다(--allow-grow).",
+ "errors": [
+  "skill-size|django-celery|plugins/lang-toolkit/skills/django-celery/SKILL.md",
+  "skill-size|opensource-pipeline|plugins/sdlc/skills/opensource-pipeline/SKILL.md"
+ ]
+}

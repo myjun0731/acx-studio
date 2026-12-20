@@ -1,0 +1,81 @@
+name: checks
+
+# Contract and generated-file checks (AGENTS.md "pre-commit checks"). The full hook harness and the private-term check run
+# locally only: the harness needs the Windows Git shell setup of AGENTS.md, and the term file is not in this repository.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: git identity for the throwaway test repositories
+        run: |
+          git config --global user.name "acx ci"
+          git config --global user.email "ci@example.invalid"
+      - run: python -B scripts/test_acx_auto.py
+      - run: python scripts/check_refs.py
+      - run: python scripts/check_skills.py
+      - run: python scripts/hosts.py --check
+      - run: node scripts/gen_codex.cjs --check
+      - run: node scripts/sync_runner.cjs --check
+      - name: offline release drill (both hosts, partial upgrade and rollback)
+        run: python scripts/release_drill.py --plugin sdlc
+      - name: runner tests (state tool, test gate, contract conformance, artifact formats)
+        run: node --test "tests/runner/*.test.cjs"
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Windows cache recovery, junctions and execution lock
+        run: python -B scripts/test_acx_auto.py -v
+      - name: Windows link checks and both runner entrypoints
+        shell: pwsh
+        run: |
+          git config --global user.name "acx ci"
+          git config --global user.email "ci@example.invalid"
+          $env:PATH = "C:\Program Files\Git\usr\bin;C:\Program Files\Git\bin;$env:PATH"
+          $env:PYTHONIOENCODING = "utf-8"
+          $env:CLAUDE_CONFIG_DIR = Join-Path $env:RUNNER_TEMP "acx-test-config"
+          New-Item -ItemType Directory -Force $env:CLAUDE_CONFIG_DIR | Out-Null
+          python -B scripts/check_windows_links.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --test tests/runner/cross.test.cjs tests/runner/lifecycle-integration.test.cjs
+      - name: Studio local contracts and release paths
+        working-directory: apps/studio
+        shell: pwsh
+        run: |
+          $env:PYTHONDONTWRITEBYTECODE = '1'
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/browser.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/dashboard.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/browser-control.mjs

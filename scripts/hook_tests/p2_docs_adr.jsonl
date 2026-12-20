@@ -1,0 +1,6 @@
+{"id": "p2.docs.adr.t012", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "pattern": "^### ADR-012 ", "expect": {"count": 1}}
+{"id": "p2.docs.adr.t013", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "pattern": "^### ADR-013 ", "expect": {"count": 1}}
+{"id": "p2.docs.adr.t014", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "pattern": "^### ADR-014 G8 ", "expect": {"count": 1}}
+{"id": "p2.docs.adr.t015", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "pattern": "^### ADR-015 ", "expect": {"count": 1}}
+{"id": "p2.docs.adr.body015", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "section": "^### ADR-015 ", "pattern": ["marker", "\\b2b\\b", "commit", "no backup", "^- Status: accepted\\b"], "expect": {"min": 1}}
+{"id": "p2.docs.adr.sentinel", "kind": "grep", "files": "docs/prd-ecosystem/DECISIONS.md", "pattern": "^### ADR-099 ", "expect": {"count": 1}, "failRegex": "^count: /\\^### ADR-099 / \\d+ lines, expected 1$"}

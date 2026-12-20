@@ -1,0 +1,133 @@
+{
+  "rules": [
+    {
+      "label": "^approach:mvp$",
+      "throw": "agent type 'arch:architect' not found"
+    },
+    {
+      "label": "^approach:",
+      "reply": {
+        "name": "mock approach",
+        "summary": "mock summary"
+      }
+    },
+    {
+      "label": "^write r\\d+$",
+      "reply": {
+        "written": true,
+        "bytes": 120,
+        "path": ".sdlc/mock/02-design.rN.md"
+      }
+    },
+    {
+      "label": "^evaluate r1:",
+      "reply": {
+        "scores": [
+          {
+            "key": "traceability",
+            "score": 70,
+            "gaps": [
+              "traceability gap"
+            ]
+          },
+          {
+            "key": "soundness",
+            "score": 70,
+            "gaps": [
+              "soundness gap"
+            ]
+          },
+          {
+            "key": "implementability",
+            "score": 70,
+            "gaps": [
+              "implementability gap"
+            ]
+          },
+          {
+            "key": "testability",
+            "score": 70,
+            "gaps": [
+              "testability gap"
+            ]
+          },
+          {
+            "key": "risk",
+            "score": 70,
+            "gaps": [
+              "risk gap"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "^evaluate r\\d+:",
+      "reply": {
+        "scores": [
+          {
+            "key": "traceability",
+            "score": 92,
+            "gaps": [
+              "traceability gap"
+            ]
+          },
+          {
+            "key": "soundness",
+            "score": 92,
+            "gaps": [
+              "soundness gap"
+            ]
+          },
+          {
+            "key": "implementability",
+            "score": 92,
+            "gaps": [
+              "implementability gap"
+            ]
+          },
+          {
+            "key": "testability",
+            "score": 92,
+            "gaps": [
+              "testability gap"
+            ]
+          },
+          {
+            "key": "risk",
+            "score": 92,
+            "gaps": [
+              "risk gap"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "^extract task list$",
+      "reply": {
+        "buildCmd": "make",
+        "testCmd": "make test",
+        "tasks": [
+          {
+            "id": "TASK-01",
+            "title": "core",
+            "files": [
+              "src/A.java"
+            ]
+          },
+          {
+            "id": "TASK-02",
+            "title": "query",
+            "files": [
+              "db/q.sql"
+            ],
+            "dependsOn": [
+              "TASK-01"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

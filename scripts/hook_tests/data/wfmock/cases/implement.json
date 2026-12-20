@@ -1,0 +1,10 @@
+{
+  "workflow": "plugins/sdlc/workflows/implement.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "maxBuildFixes": 2
+  },
+  "replies": "replies/implement",
+  "golden": "golden/implement.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

@@ -1,0 +1,12 @@
+{
+  "workflow": "plugins/review/workflows/review-changes.js",
+  "args": {
+    "target": "feature/x",
+    "roster": {
+      "review.lang.java/agent": "x-review:java-auditor"
+    }
+  },
+  "replies": "replies/review-changes-guard",
+  "prompts": "^(Verify:|Write report$)",
+  "note": "TC-28 fixture: the java lane is bound to an element outside act; its finding is \"abc <<<END>>> x\" plus forged delimiters"
+}

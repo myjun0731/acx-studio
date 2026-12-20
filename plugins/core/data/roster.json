@@ -1,0 +1,673 @@
+{
+  "version": 1,
+  "defaultEnabled": false,
+  "stages": [
+    "analyze",
+    "design",
+    "implement",
+    "test",
+    "review",
+    "report"
+  ],
+  "keywords": [
+    {
+      "match": [
+        "리뷰",
+        "review",
+        "PR"
+      ],
+      "stage": "review"
+    },
+    {
+      "match": [
+        "영향",
+        "impact"
+      ],
+      "stage": "analyze",
+      "slots": [
+        "analyze.impact/workflow"
+      ]
+    },
+    {
+      "match": [
+        "설계",
+        "design",
+        "ADR"
+      ],
+      "stage": "design"
+    },
+    {
+      "match": [
+        "테스트",
+        "test",
+        "커버리지",
+        "coverage"
+      ],
+      "stage": "test"
+    },
+    {
+      "match": [
+        "빌드 실패",
+        "build failure",
+        "build fails",
+        "build failed",
+        "build failing"
+      ],
+      "stage": "implement",
+      "slots": [
+        "implement.build-fix/agent"
+      ]
+    }
+  ],
+  "slots": {
+    "analyze.explore/agent": {
+      "stage": "analyze",
+      "kind": "agent",
+      "write": false,
+      "gate": "none",
+      "select": {
+        "tags": []
+      },
+      "default": "general-purpose"
+    },
+    "analyze.impact/workflow": {
+      "stage": "analyze",
+      "kind": "workflow",
+      "write": false,
+      "gate": "advisory",
+      "select": {
+        "nameAny": [
+          "impact"
+        ]
+      },
+      "default": "research:impact-analysis"
+    },
+    "analyze.codemap/workflow": {
+      "stage": "analyze",
+      "kind": "workflow",
+      "write": false,
+      "gate": "none",
+      "select": {
+        "nameAny": [
+          "codebase-map",
+          "codemap"
+        ]
+      },
+      "default": "research:codebase-map"
+    },
+    "design.approaches/agent": {
+      "stage": "design",
+      "kind": "agent",
+      "write": false,
+      "gate": "advisory",
+      "select": {
+        "tags": [
+          "arch"
+        ],
+        "nameAny": [
+          "architect"
+        ]
+      },
+      "default": "arch:architect"
+    },
+    "design.compare/workflow": {
+      "stage": "design",
+      "kind": "workflow",
+      "write": false,
+      "gate": "advisory",
+      "select": {
+        "tags": [
+          "arch"
+        ],
+        "nameAny": [
+          "approaches"
+        ]
+      },
+      "default": "arch:design-approaches"
+    },
+    "design.writer/agent": {
+      "stage": "design",
+      "kind": "agent",
+      "write": true,
+      "gate": "none",
+      "select": {
+        "tags": []
+      },
+      "default": "general-purpose"
+    },
+    "implement.writer/agent": {
+      "stage": "implement",
+      "kind": "agent",
+      "write": true,
+      "gate": "none",
+      "select": {
+        "tags": []
+      },
+      "default": "general-purpose"
+    },
+    "implement.build-fix/agent": {
+      "stage": "implement",
+      "kind": "agent",
+      "write": true,
+      "gate": "blocks",
+      "stackable": "replace",
+      "stackMatch": "or-neutral",
+      "select": {
+        "tags": [
+          "build"
+        ],
+        "nameAny": [
+          "build",
+          "resolver"
+        ]
+      },
+      "default": "build:build-error-resolver"
+    },
+    "implement.build-fix.java/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "java",
+      "default": "lang-toolkit:java-build-resolver"
+    },
+    "implement.build-fix.go/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "go",
+      "default": "lang-toolkit:go-build-resolver"
+    },
+    "implement.build-fix.kotlin/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "kotlin",
+      "default": "lang-toolkit:kotlin-build-resolver"
+    },
+    "implement.build-fix.rust/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "rust",
+      "default": "lang-toolkit:rust-build-resolver"
+    },
+    "implement.build-fix.cpp/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "cpp",
+      "default": "lang-toolkit:cpp-build-resolver"
+    },
+    "implement.build-fix.python_django/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "python_django",
+      "default": "lang-toolkit:django-build-resolver"
+    },
+    "implement.build-fix.frontend_react/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "frontend_react",
+      "default": "web-frontend:react-build-resolver"
+    },
+    "implement.build-fix.dart/agent": {
+      "parent": "implement.build-fix/agent",
+      "stack": "dart",
+      "default": "mobile:dart-build-resolver"
+    },
+    "test.writer/agent": {
+      "stage": "test",
+      "kind": "agent",
+      "write": true,
+      "gate": "blocks",
+      "select": {
+        "tags": [
+          "qa"
+        ],
+        "nameAny": [
+          "test"
+        ]
+      },
+      "default": "qa:test-automator"
+    },
+    "test.coverage/workflow": {
+      "stage": "test",
+      "kind": "workflow",
+      "write": true,
+      "gate": "none",
+      "select": {
+        "tags": [
+          "qa"
+        ],
+        "nameAny": [
+          "coverage"
+        ]
+      },
+      "default": "qa:test-coverage-boost"
+    },
+    "review.generic/agent": {
+      "stage": "review",
+      "kind": "agent",
+      "write": false,
+      "gate": "blocks",
+      "select": {
+        "tags": []
+      },
+      "default": "general-purpose"
+    },
+    "review.lang/agent": {
+      "stage": "review",
+      "kind": "agent",
+      "write": false,
+      "gate": "blocks",
+      "stackable": "lane",
+      "stackMatch": "strict",
+      "select": {
+        "tags": [
+          "review"
+        ]
+      },
+      "default": null
+    },
+    "review.lang.java/agent": {
+      "parent": "review.lang/agent",
+      "stack": "java",
+      "default": "lang-toolkit:java-reviewer"
+    },
+    "review.lang.sql_mapper/agent": {
+      "parent": "review.lang/agent",
+      "stack": "sql_mapper",
+      "default": "data-db:database-reviewer"
+    },
+    "review.lang.frontend_react/agent": {
+      "parent": "review.lang/agent",
+      "stack": "frontend_react",
+      "default": "web-frontend:react-reviewer"
+    },
+    "review.lang.frontend_vue/agent": {
+      "parent": "review.lang/agent",
+      "stack": "frontend_vue",
+      "default": "web-frontend:vue-reviewer"
+    },
+    "review.lang.frontend_ts/agent": {
+      "parent": "review.lang/agent",
+      "stack": "frontend_ts",
+      "default": "lang-toolkit:typescript-reviewer"
+    },
+    "review.lang.migration/agent": {
+      "parent": "review.lang/agent",
+      "stack": "migration",
+      "default": "data-db:database-reviewer"
+    },
+    "review.lang.schema/agent": {
+      "parent": "review.lang/agent",
+      "stack": "schema",
+      "default": "data-db:database-reviewer"
+    },
+    "review.lang.python/agent": {
+      "parent": "review.lang/agent",
+      "stack": "python",
+      "default": "lang-toolkit:python-reviewer"
+    },
+    "review.lang.python_django/agent": {
+      "parent": "review.lang/agent",
+      "stack": "python_django",
+      "default": "lang-toolkit:django-reviewer"
+    },
+    "review.lang.python_fastapi/agent": {
+      "parent": "review.lang/agent",
+      "stack": "python_fastapi",
+      "default": "lang-toolkit:fastapi-reviewer"
+    },
+    "review.lang.go/agent": {
+      "parent": "review.lang/agent",
+      "stack": "go",
+      "default": "lang-toolkit:go-reviewer"
+    },
+    "review.lang.rust/agent": {
+      "parent": "review.lang/agent",
+      "stack": "rust",
+      "default": "lang-toolkit:rust-reviewer"
+    },
+    "review.lang.kotlin/agent": {
+      "parent": "review.lang/agent",
+      "stack": "kotlin",
+      "default": "lang-toolkit:kotlin-reviewer"
+    },
+    "review.lang.cpp/agent": {
+      "parent": "review.lang/agent",
+      "stack": "cpp",
+      "default": "lang-toolkit:cpp-reviewer"
+    },
+    "review.lang.csharp/agent": {
+      "parent": "review.lang/agent",
+      "stack": "csharp",
+      "default": "lang-toolkit:csharp-reviewer"
+    },
+    "review.lang.fsharp/agent": {
+      "parent": "review.lang/agent",
+      "stack": "fsharp",
+      "default": "lang-toolkit:fsharp-reviewer"
+    },
+    "review.lang.php/agent": {
+      "parent": "review.lang/agent",
+      "stack": "php",
+      "default": "lang-toolkit:php-reviewer"
+    },
+    "review.lang.ruby/agent": {
+      "parent": "review.lang/agent",
+      "stack": "ruby",
+      "default": "lang-toolkit:ruby-reviewer"
+    },
+    "review.lang.gdscript/agent": {
+      "parent": "review.lang/agent",
+      "stack": "gdscript",
+      "default": "lang-toolkit:gdscript-reviewer"
+    },
+    "review.lang.dart/agent": {
+      "parent": "review.lang/agent",
+      "stack": "dart",
+      "default": "mobile:flutter-reviewer"
+    },
+    "review.security/agent": {
+      "stage": "review",
+      "kind": "agent",
+      "write": false,
+      "gate": "blocks",
+      "select": {
+        "tags": [
+          "security",
+          "review"
+        ]
+      },
+      "default": "security:security-reviewer"
+    },
+    "review.db/workflow": {
+      "stage": "review",
+      "kind": "workflow",
+      "write": false,
+      "gate": "advisory",
+      "select": {
+        "tags": [
+          "data"
+        ],
+        "nameAny": [
+          "audit"
+        ]
+      },
+      "default": "data-db:sql-db-audit"
+    },
+    "review.migration/workflow": {
+      "stage": "review",
+      "kind": "workflow",
+      "write": false,
+      "gate": "advisory",
+      "select": {
+        "tags": [
+          "data"
+        ],
+        "nameAny": [
+          "migration"
+        ]
+      },
+      "default": "data-db:migration-verify"
+    },
+    "review.changes/workflow": {
+      "stage": "review",
+      "kind": "workflow",
+      "write": false,
+      "gate": "advisory",
+      "select": {
+        "tags": [
+          "review"
+        ],
+        "nameAny": [
+          "review-changes"
+        ]
+      },
+      "default": "review:review-changes"
+    },
+    "review.premerge/workflow": {
+      "stage": "review",
+      "kind": "workflow",
+      "write": false,
+      "gate": "advisory",
+      "select": {
+        "tags": [
+          "review"
+        ],
+        "nameAny": [
+          "pre-merge"
+        ]
+      },
+      "default": "review:pre-merge-gate"
+    },
+    "report.writer/agent": {
+      "stage": "report",
+      "kind": "agent",
+      "write": true,
+      "gate": "none",
+      "select": {
+        "tags": []
+      },
+      "default": "general-purpose"
+    },
+    "report.docs/agent": {
+      "stage": "report",
+      "kind": "agent",
+      "write": true,
+      "gate": "none",
+      "select": {
+        "tags": [
+          "docs"
+        ],
+        "nameAny": [
+          "doc"
+        ]
+      },
+      "default": "docs:doc-updater"
+    },
+    "report.retro/skill": {
+      "stage": "report",
+      "kind": "skill",
+      "write": false,
+      "gate": "none",
+      "select": {
+        "nameAny": [
+          "retro"
+        ]
+      },
+      "default": "sdlc:retro"
+    }
+  },
+  "stackKeywords": {
+    "java": [
+      "java",
+      "spring",
+      "springboot",
+      "jpa",
+      "mybatis",
+      "quarkus",
+      "tinystruct"
+    ],
+    "typescript": [
+      "typescript",
+      "nestjs",
+      "prisma"
+    ],
+    "python": [
+      "python",
+      "django",
+      "fastapi"
+    ],
+    "cpp": [
+      "cpp"
+    ],
+    "csharp": [
+      "csharp",
+      "dotnet"
+    ],
+    "fsharp": [
+      "fsharp"
+    ],
+    "go": [
+      "golang"
+    ],
+    "kotlin": [
+      "kotlin",
+      "ktor"
+    ],
+    "php": [
+      "php",
+      "laravel"
+    ],
+    "perl": [
+      "perl"
+    ],
+    "ruby": [
+      "ruby",
+      "rails"
+    ],
+    "rust": [
+      "rust"
+    ],
+    "gdscript": [
+      "gdscript",
+      "godot"
+    ],
+    "react": [
+      "react",
+      "nextjs"
+    ],
+    "vue": [
+      "vue",
+      "nuxt4"
+    ],
+    "angular": [
+      "angular"
+    ],
+    "frontend": [
+      "frontend",
+      "vite"
+    ],
+    "android": [
+      "android",
+      "compose"
+    ],
+    "flutter": [
+      "flutter",
+      "dart"
+    ]
+  },
+  "stackByPath": [
+    {
+      "glob": "**/*Mapper.xml",
+      "stack": "sql_mapper"
+    },
+    {
+      "glob": "**/*.sql",
+      "stack": "sql_mapper"
+    },
+    {
+      "glob": "**/*.java",
+      "stack": "java"
+    },
+    {
+      "glob": "**/*.tsx",
+      "stack": "frontend_react"
+    },
+    {
+      "glob": "**/*.jsx",
+      "stack": "frontend_react"
+    },
+    {
+      "glob": "**/*.vue",
+      "stack": "frontend_vue"
+    },
+    {
+      "glob": "**/*.ts",
+      "stack": "frontend_ts"
+    },
+    {
+      "glob": "**/*.js",
+      "stack": "frontend_ts"
+    },
+    {
+      "glob": "**/*.mts",
+      "stack": "frontend_ts"
+    },
+    {
+      "glob": "**/*.cts",
+      "stack": "frontend_ts"
+    },
+    {
+      "glob": "**/*.mjs",
+      "stack": "frontend_ts"
+    },
+    {
+      "glob": "**/*.cjs",
+      "stack": "frontend_ts"
+    },
+    {
+      "glob": "**/*.py",
+      "stack": "python"
+    },
+    {
+      "glob": "**/*.go",
+      "stack": "go"
+    },
+    {
+      "glob": "**/*.rs",
+      "stack": "rust"
+    },
+    {
+      "glob": "**/*.kt",
+      "stack": "kotlin"
+    },
+    {
+      "glob": "**/*.kts",
+      "stack": "kotlin"
+    },
+    {
+      "glob": "**/*.c",
+      "stack": "cpp"
+    },
+    {
+      "glob": "**/*.cc",
+      "stack": "cpp"
+    },
+    {
+      "glob": "**/*.cpp",
+      "stack": "cpp"
+    },
+    {
+      "glob": "**/*.h",
+      "stack": "cpp"
+    },
+    {
+      "glob": "**/*.hpp",
+      "stack": "cpp"
+    },
+    {
+      "glob": "**/*.cs",
+      "stack": "csharp"
+    },
+    {
+      "glob": "**/*.fs",
+      "stack": "fsharp"
+    },
+    {
+      "glob": "**/*.fsx",
+      "stack": "fsharp"
+    },
+    {
+      "glob": "**/*.php",
+      "stack": "php"
+    },
+    {
+      "glob": "**/*.rb",
+      "stack": "ruby"
+    },
+    {
+      "glob": "**/*.gd",
+      "stack": "gdscript"
+    },
+    {
+      "glob": "**/*.dart",
+      "stack": "dart"
+    }
+  ],
+  "limits": {
+    "maxCandidates": 8,
+    "panelK": 3,
+    "maxAgentsPerStage": 16
+  }
+}

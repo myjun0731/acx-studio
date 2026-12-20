@@ -1,0 +1,51 @@
+{
+  "args": {
+    "baseRef": "HEAD~1",
+    "dir": ".sdlc/mock",
+    "outcome": {
+      "augment": [
+        {
+          "ok": true,
+          "report": "# impact",
+          "step": "impact-analysis"
+        }
+      ],
+      "status": "completed"
+    }
+  },
+  "calls": [
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "REPORT.md",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Report",
+      "reply": "rule#0",
+      "schema": true,
+      "seq": 0,
+      "type": "agent",
+      "workflow": null
+    }
+  ],
+  "error": null,
+  "logs": [],
+  "missing": [],
+  "phases": [
+    "Report"
+  ],
+  "result": {
+    "error": null,
+    "path": ".sdlc/mock/REPORT.md",
+    "phase": "report",
+    "report": "# Completion report",
+    "written": true
+  },
+  "schema": "wfmock.trace.v1",
+  "source": {
+    "commit": "b5af3c8064161a2d5e64d086d926481ed196c4bc",
+    "sha256": "535b18d24e43a5d7432bc9bfc8cbc634327192c9572122286ef49bb1d2f6f824"
+  },
+  "status": "ok",
+  "workflow": "plugins/sdlc/workflows/report.js"
+}

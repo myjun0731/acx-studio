@@ -1,0 +1,1282 @@
+# source-commit: b9cd01c412f4c873a20a3334e72d96d03c35ddf3
+# generator: make_benign_corpus.py
+# lines: 1279
+bash	none	none	! git -c core.fsmonitor=false -C "$review_root" diff --cached --quiet --no-ext-diff --no-textconv --ignore-submodules=none --; then
+bash	none	none	"body": {
+bash	none	none	"content": [{
+bash	none	none	"content": [{"type": "text", "text": "Your comment here"}]
+bash	none	none	"laravel/framework": "^11.0",
+bash	none	none	"params":["<DERIVED_ATA>",{"encoding":"base64"}]}' | jq '.result.value != null'
+bash	none	none	"spatie/laravel-permission": "^6.0"
+bash	none	none	"type": "doc",
+bash	none	none	"type": "paragraph",
+bash	none	none	"version": 1,
+bash	none	none	$ npm test
+bash	ask	G8	' "$RESULTS_JSON")
+bash	none	none	' <<< "$SCAN_JSON")
+bash	none	none	'ALLOWED_HOSTS set': len(settings.ALLOWED_HOSTS) > 0,
+bash	none	none	'DEBUG is False': not settings.DEBUG,
+bash	none	none	'Database configured': settings.DATABASES['default']['ENGINE'] != 'django.db.backends.sqlite3',
+bash	none	none	'HSTS enabled': getattr(settings, 'SECURE_HSTS_SECONDS', 0) > 0,
+bash	none	none	'HTTPS enabled': getattr(settings, 'SECURE_SSL_REDIRECT', False),
+bash	none	none	'SECRET_KEY set': bool(settings.SECRET_KEY and len(settings.SECRET_KEY) > 30),
+bash	none	none	(
+bash	none	none	)
+bash	none	none	*/5 * * * * /usr/local/bin/update-duckdns >/dev/null 2>&1
+bash	none	none	- Add user authentication
+bash	none	none	- Commented-out code
+bash	none	none	- Console.log statements
+bash	none	none	- Implement password reset
+bash	none	none	- None"
+bash	none	none	- Over-defensive error handling for impossible states
+bash	none	none	- Redundant type checks that the type system already enforces
+bash	none	none	- Resolve login redirect issue
+bash	none	none	- Tests that verify language/framework behavior rather than business logic
+bash	ask	G8	--enable-plugin=anti-bloat ^
+bash	ask	G8	--enable-plugin=pyqt5 ^
+bash	ask	G8	--enable-plugin=pyside2 ^
+bash	ask	G8	--enable-plugin=tk-inter ^
+bash	ask	G8	--include-qt-plugins=sensible,styles,platforms ^
+bash	ask	G8	--jobs=8 ^
+bash	ask	G8	--lto=yes ^
+bash	ask	G8	--nofollow-import-to=PyQt5.Qt3D,PyQt5.QtCharts ^
+bash	ask	G8	--nofollow-import-to=PyQt5.QtWebEngine,PyQt5.QtWebEngineWidgets ^
+bash	ask	G8	--nofollow-import-to=PySide2.Qt3DCore,PySide2.QtCharts ^
+bash	ask	G8	--nofollow-import-to=PySide2.QtWebEngine,PySide2.QtWebEngineWidgets ^
+bash	ask	G8	--nofollow-import-to=email.mime,http.server,xmlrpc,pydoc ^
+bash	ask	G8	--nofollow-import-to=setuptools,pip,distutils,pkg_resources ^
+bash	ask	G8	--nofollow-import-to=unittest,test,pytest,_pytest,doctest,pdb ^
+bash	ask	G8	--nofollow-import-to=unittest,test,pytest,_pytest,doctest,pdb,pdbpp ^
+bash	ask	G8	--noinclude-pytest-mode=nofollow ^
+bash	ask	G8	--noinclude-setuptools-mode=nofollow ^
+bash	ask	G8	--output-dir=dist ^
+bash	ask	G8	--python-flag=no_docstrings ^
+bash	ask	G8	--remove-output ^
+bash	ask	G8	--windows-icon-from-ico=icon.ico ^
+bash	none	none	. /etc/ddns.env
+bash	ask	G8	. as $inventory | $saved[0]
+bash	none	none	./build/example_tests --gtest_filter=ClampTest.*
+bash	none	none	./build/example_tests --gtest_filter=UserStoreTest.FindsExistingUser
+bash	none	none	./gradlew checkstyleMain pmdMain spotbugsMain
+bash	none	none	./gradlew clean assemble -x test
+bash	none	none	./gradlew dependencyCheckAnalyze
+bash	none	none	./gradlew detekt
+bash	none	none	./gradlew koverHtmlReport
+bash	none	none	./gradlew koverVerify
+bash	none	none	./gradlew koverXmlReport
+bash	none	none	./gradlew ktlintCheck
+bash	none	none	./gradlew spotlessApply
+bash	none	none	./gradlew test
+bash	none	none	./gradlew test --continuous
+bash	none	none	./gradlew test --info
+bash	none	none	./gradlew test --tests "com.example.UserServiceTest"
+bash	none	none	./gradlew test --tests "com.example.UserServiceTest.getUser returns user when found"
+bash	none	none	./gradlew test jacocoTestReport jacocoTestCoverageVerification
+bash	none	none	./node_modules/.bin/stealthmark audit https://example.com
+bash	none	none	./target/*-runner
+bash	none	none	./vendor/bin/sail artisan --version
+bash	none	none	./vendor/bin/sail php -v
+bash	none	none	.path == $entry.key and .mtime == $entry.value.mtime)))
+bash	none	none	/core:skill-stocktake
+bash	none	none	/infinite specs/component-spec.md src/ 5
+bash	none	none	/infinite specs/component-spec.md src/ infinite
+bash	none	none	;;
+bash	none	none	<test command>
+bash	none	none	ALLOWED_HOSTS=example.com,www.example.com
+bash	none	none	API_KEY=${API_KEY}           # injected by secrets manager
+bash	none	none	APP_ENV=production           # explicit app environment
+bash	none	none	APP_KEY=
+bash	none	none	APP_KEY=base64:abc123...
+bash	none	none	APP_PATH="C:\build\Release\MyApp.exe" APP_TITLE="MyApp" pytest tests/ -v
+bash	none	none	BRANCH=$(git branch --show-current)
+bash	none	none	Breaking Changes:
+bash	none	none	CACHE_HIT=0
+bash	none	none	CACHE_HIT=1
+bash	none	none	CACHE_STATUS=""
+bash	none	none	CACHE_STATUS=$(jq -r '.batch_progress.status // ""' "$RESULTS_JSON")
+bash	none	none	CB_A="$(openssl rand -hex 8)"
+bash	none	none	CB_B="$(openssl rand -hex 8)"
+bash	none	none	CB_PROBE="$(openssl rand -hex 8)"
+bash	none	none	CI=true vitest run --coverage
+bash	ask	G8	COMPLETED_RESULTS=$(jq -e '
+bash	none	none	CONFIG={"settings":[{"provider":"cloudflare","zone_identifier":"your_zone_id","domain":"vpn.example.com","ttl":600,"token":"your_api_token","ip_version":"ipv4"}]}
+bash	none	none	DATABASE_URL="postgresql://user:pass@host/db?connection_limit=1&pool_timeout=20"
+bash	none	none	DATABASE_URL="postgresql://user:pass@host/db?pgbouncer=true&connection_limit=1"
+bash	none	none	DATABASE_URL=postgres://user:pass@host:5432/db
+bash	none	none	DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+bash	none	none	DB_PASSWORD=
+bash	none	none	DB_PASSWORD=secure_password
+bash	none	none	DEBUG=False
+bash	none	none	DJANGO_SECRET_KEY=your-secret-key-here
+bash	none	none	E2E_TRACE=1 E2E_TRACE_INCLUDE_TEXT=1 pytest ...
+bash	none	none	E2E_TRACE=1 pytest tests/test_login.py -v
+bash	ask	G8	END { exit(!$seen || $low ? 1 : 0) }'
+bash	none	none	EOF
+bash	none	none	Endpoint = your-home-ip.ddns.net:51820  # Your public IP or DDNS hostname
+bash	none	none	F="$SKILL_PATH/SKILL.md"
+bash	none	none	F=~/.claude/settings.json   # or <project>/.claude/settings.local.json
+bash	none	none	F=~/.claude/settings.json   # or <project>/.claude/settings.local.json, one per project the user names
+bash	none	none	FAIL: expected 'Email required', got undefined
+bash	none	none	FIXTURES="$PWD/my-fixtures"           # optional sandbox fixtures
+bash	none	none	FOO=bar bun run script.ts
+bash	none	none	Features:
+bash	none	none	Fixes:
+bash	none	none	GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
+bash	none	none	GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
+bash	ask	G8	INITIAL_RESULTS=$(printf '%s\n' "$SCAN_JSON" | jq '{
+bash	none	none	ISSUE_REVIEW_TARGET_GATE
+bash	none	none	Keep all business logic tests. Run the test suite after cleanup to ensure nothing breaks." "${WRITE[@]}"
+bash	none	none	LLVM_PROFILE_FILE="$PWD/build-llvm/%p.profraw" ctest --test-dir build-llvm
+bash	none	none	LOG_LEVEL=info
+bash	none	none	ListenPort = 51820
+bash	none	none	MAIN_ROOT=$(git -C "$GIT_COMMON/.." rev-parse --show-toplevel)
+bash	none	none	NODE_ENV=production          # or staging, development
+bash	none	none	OUT="$PWD/skill-comply-report.md"
+bash	none	none	PASS
+bash	none	none	PORT=3000
+bash	none	none	PROBE_URL="${TARGET_BASE}?__cb=${CB_PROBE}"
+bash	none	none	PersistentKeepalive = 25              # Keep NAT hole open (required for mobile clients)
+bash	none	none	PostDown = iptables -D FORWARD -i eth0 -o wg0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+bash	none	none	PostDown = iptables -D FORWARD -i wg0 -o eth0 -j ACCEPT
+bash	none	none	PostDown = iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+bash	none	none	PostUp   = iptables -A FORWARD -i eth0 -o wg0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+bash	none	none	PostUp   = iptables -A FORWARD -i wg0 -o eth0 -j ACCEPT
+bash	none	none	PostUp   = iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+bash	none	none	PrivateKey = <paste_server_private_key_here>
+bash	none	none	PrivateKey = <phone_private_key>
+bash	none	none	PublicKey = <laptop_public_key>
+bash	none	none	PublicKey = <phone_public_key>
+bash	none	none	PublicKey = <server_public_key>
+bash	none	none	REDIS_URL=redis://host:6379/0
+bash	none	none	RESULTS_JSON=~/.claude/managed/skill-stocktake/results.json
+bash	ask	G8	RESUMED_RESULTS=$(jq --slurpfile saved "$RESULTS_JSON" '
+bash	none	none	SANCTUM_TOKEN_PREFIX=
+bash	none	none	SANCTUM_TOKEN_PREFIX=myapp_
+bash	none	none	SCAN_JSON=$(bash <skill-base-dir>/scripts/scan.sh)
+bash	none	none	SKILL_PATH=path/to/skill-dir
+bash	none	none	SM_DIR="$(mktemp -d)" && trap 'cd / && rm -rf -- "${SM_DIR:?}"' EXIT && cd "$SM_DIR" && npm init -y >/dev/null
+bash	none	none	STORE = {}
+bash	none	none	STORE[key], hit = body, "MISS"
+bash	none	none	STRIPE_KEY=sk_live_...
+bash	none	none	TARGET="$PWD/path/to/SKILL.md"        # your skill, rule or agent file
+bash	none	none	TARGET_BASE="https://example.com/"
+bash	none	none	TF_LOG=DEBUG terraform plan 2> debug.log   # verbose logs; may contain secrets
+bash	none	none	WORKTREE_PATH=$(git rev-parse --show-toplevel)
+bash	none	none	WORK_DIR="$(mktemp -d)"
+bash	none	none	WRITE=(--permission-mode acceptEdits --allowedTools "Bash(npm *),Bash(npx *)")
+bash	none	none	XDEBUG_MODE=coverage php artisan test --coverage
+bash	none	none	[ -f .dev-server.pid ] && kill -- "-$(cat .dev-server.pid)" 2>/dev/null
+bash	none	none	[Gg][Ii][Tt]_*) unset "$git_variable" ;;
+bash	none	none	[Interface]
+bash	none	none	[Peer]
+bash	none	none	[Run each capability eval, record PASS/FAIL]
+bash	ask	G8	[[ "${CB_PROBE}" =~ ^[0-9a-f]{16}$ && "${CB_PROBE}" != "${CB_A}" && "${CB_PROBE}" != "${CB_B}" ]] || exit 1
+bash	none	none	[[:lower:]]*|S*)
+bash	none	none	[alias]
+bash	none	none	agentshield --version   # installed globally?
+bash	none	none	amend = commit --amend --no-edit
+bash	none	none	and any($inventory.skills[];
+bash	none	none	apiVersion: v1
+bash	none	none	assert check_path("/safe") is False, "Expected negative control to stay clean on /safe"
+bash	none	none	assert check_path("/vulnerable") is True, "Expected positive replay detection on /vulnerable"
+bash	none	none	assignee: .fields.assignee.displayName,
+bash	none	none	attachment += size
+bash	none	none	author: .author.displayName,
+bash	none	none	awk 'NR==1 && /^---$/ {f=1; next} f && /^---$/ {exit} f' "$F" | grep -oE '^[A-Za-z_-]+:' | tr -d ':' | grep -vxE 'name|description|when_to_use|argument-hint|arguments|disable-model-invocation|user-invocable|allowed-tools|disallowed-tools|model|effort|context|agent|background|hooks|paths|shell|metadata|license|compatibility'
+bash	none	none	awk 'NR==1 {next} /^---$/ {exit} /^[A-Za-z_-]+:/ {k=/^(description|when_to_use):/} k' "$F" | wc -c
+bash	none	none	bandit -r .
+bash	none	none	bandit -r . -f json -o bandit-report.json
+bash	none	none	bash "${CLAUDE_PLUGIN_ROOT}/skills/rules-distill/scripts/scan-rules.sh"
+bash	none	none	bash "${CLAUDE_PLUGIN_ROOT}/skills/rules-distill/scripts/scan-rules.sh" "$PWD/.claude/rules"
+bash	none	none	bash "${CLAUDE_PLUGIN_ROOT}/skills/rules-distill/scripts/scan-skills.sh"
+bash	none	none	bash "${CLAUDE_PLUGIN_ROOT}/skills/rules-distill/scripts/scan-skills.sh" "$PWD/.claude/skills" "${CLAUDE_PLUGIN_ROOT}/skills"
+bash	none	none	bash "${CLAUDE_SKILL_DIR}/scripts/bundle-artifact.sh"   # run from the project root
+bash	none	none	bash "${CLAUDE_SKILL_DIR}/scripts/init-artifact.sh" <project-name>
+bash	ask	G8	bash -s -- "$REVIEW_ROOT" "$TARGET_SHA" <<'ISSUE_REVIEW_TARGET_GATE'
+bash	ask	G8	bash <skill-base-dir>/scripts/save-results.sh "$RESULTS_JSON" --replace <<< "$INITIAL_RESULTS"
+bash	ask	G8	bash <skill-base-dir>/scripts/save-results.sh "$RESULTS_JSON" --replace <<< "$RESUMED_RESULTS"
+bash	ask	G8	bash <skill-base-dir>/scripts/save-results.sh "$RESULTS_JSON" <<< "$COMPLETED_RESULTS"
+bash	ask	G8	bash <skill-base-dir>/scripts/save-results.sh ~/.claude/managed/skill-stocktake/results.json <<< "$CHUNK_RESULTS"
+bash	none	none	bash pi-hole-install.sh
+bash	none	none	batch_progress: {total: (.skills | length), evaluated: 0, status: "in_progress"}
+bash	none	none	bin/dispatcher --help
+bash	none	none	bin/dispatcher --version
+bash	none	none	bin/dispatcher echo --words "Praise the Lord"
+bash	none	none	bin/dispatcher greet/James --import com.example.MyService
+bash	none	none	bin/dispatcher start --import org.tinystruct.system.HttpServer
+bash	none	none	bin/dispatcher start --import org.tinystruct.system.HttpServer --import com.example.MyMCPServer
+bash	none	none	bin/dispatcher start --import org.tinystruct.system.HttpServer --import com.example.MyService
+bash	none	none	bin/rails credentials:edit --environment production
+bash	none	none	bin/rails generate authentication
+bash	none	none	black .
+bash	none	none	black .  # Auto-fix
+bash	none	none	black . --check
+bash	none	none	body = f"<link href='https://{xfh}/app.js'>".encode()
+bash	none	none	body, hit = STORE[key], "HIT"
+bash	none	none	body2 = resp2.read().decode()
+bash	none	none	body: .body
+bash	none	none	br = branch
+bash	none	none	break
+bash	none	none	brew install jaq ruff uv
+bash	none	none	build_optimized.bat
+bash	none	none	bun install
+bash	none	none	bun run --env-file=.env dev
+bash	none	none	bun run dev
+bash	none	none	bun run src/index.ts
+bash	none	none	bun src/index.ts
+bash	none	none	bun test
+bash	none	none	bun test --watch
+bash	none	none	bundle exec brakeman --no-progress
+bash	none	none	bundle exec bundle-audit check --update
+bash	none	none	bunx prettier --parser babel bundle.js > bundle.pretty.js
+bash	none	none	cargo audit              # Security audit
+bash	none	none	cargo bench              # Run benchmarks
+bash	none	none	cargo build
+bash	none	none	cargo check              # Fast type checking without codegen
+bash	none	none	cargo clippy             # Lints and suggestions
+bash	none	none	cargo fmt                # Format code
+bash	none	none	cargo llvm-cov                    # Summary
+bash	none	none	cargo llvm-cov --fail-under-lines 80  # Fail if below threshold
+bash	none	none	cargo llvm-cov --html             # HTML report
+bash	none	none	cargo llvm-cov --lcov > lcov.info # LCOV format for CI
+bash	none	none	cargo test
+bash	none	none	cargo test                        # Run all tests
+bash	none	none	cargo test -- --ignored           # Run ignored tests
+bash	none	none	cargo test -- --nocapture         # Show println output
+bash	none	none	cargo test -- --nocapture    # Show println output
+bash	none	none	cargo test --doc                  # Doc tests only
+bash	none	none	cargo test --lib                  # Unit tests only
+bash	none	none	cargo test --lib             # Unit tests only
+bash	none	none	cargo test --no-fail-fast         # Don't stop on first failure
+bash	none	none	cargo test --test api_test        # Integration tests only
+bash	none	none	cargo test --test integration # Integration tests only
+bash	none	none	cargo test test_name              # Run tests matching pattern
+bash	none	none	cargo tree               # Dependency tree
+bash	none	none	cargo update             # Update dependencies
+bash	none	none	carton exec -- perl bin/myapp  # Run with local deps
+bash	none	none	carton install                 # Install deps from cpanfile
+bash	none	none	case "$entry" in
+bash	none	none	case "$git_variable" in
+bash	none	none	cast call <token_address> "decimals()(uint8)" --rpc-url <rpc>
+bash	none	none	cat $HOME/opensource-staging/${PROJECT}/FORK_REPORT.md
+bash	none	none	cat $HOME/opensource-staging/${PROJECT}/SANITIZATION_REPORT.md
+bash	none	none	cat /proc/sys/net/ipv4/ip_forward  # Should be 1
+bash	none	none	cd "$path"
+bash	none	none	cd "${CLAUDE_PLUGIN_ROOT}/skills/skill-comply"
+bash	none	none	cd "<MAIN_ROOT>"
+bash	none	none	cd "<MAIN_ROOT>" &&
+bash	none	none	cd "{STAGING_PATH}"
+bash	ask	G8	cd / && rm -rf -- "${SM_DIR:?}" && trap - EXIT   # private per-run directory, removed after the audit
+bash	none	none	cd <project-name>
+bash	none	none	cd ~/path/to/my-project
+bash	none	none	celery -A config beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+bash	none	none	celery -A config flower --port=5555
+bash	none	none	celery -A config inspect active
+bash	none	none	celery -A config inspect reserved
+bash	none	none	celery -A config inspect stats
+bash	none	none	celery -A config worker --beat --loglevel=info
+bash	none	none	celery -A config worker --loglevel=info
+bash	none	none	celery -A config worker --loglevel=warning --concurrency=4 -Q default,high_priority
+bash	none	none	checks = {
+bash	none	none	ci = commit
+bash	none	none	class EdgeFixture(http.server.BaseHTTPRequestHandler):
+bash	none	none	claude
+bash	none	none	claude -p "Audit this codebase for security vulnerabilities..." --allowedTools "Read,Grep,Glob"
+bash	none	none	claude -p "Cleanup pass: review the uncommitted changes in the working tree (git status, git diff), remove test/code slop, run tests." "${WRITE[@]}"
+bash	none	none	claude -p "Commit with message: feat: add $feature" --allowedTools "Bash(git add *),Bash(git commit *)"
+bash	none	none	claude -p "Implement $feature with TDD." "${WRITE[@]}"
+bash	none	none	claude -p "Implement the feature with full TDD. Be thorough with tests." "${WRITE[@]}"
+bash	none	none	claude -p "Implement the fixes from security-audit.md..." --allowedTools "Read,Write,Edit,Bash"
+bash	none	none	claude -p "Read .claude-context.md for priorities. Work through them in order."
+bash	none	none	claude -p "Read the spec in docs/auth-spec.md. Implement OAuth2 login in src/auth/. Write tests first (TDD). Do NOT create any new documentation files." "${WRITE[@]}"
+bash	none	none	claude -p "Review all changes in the working tree. Remove:
+bash	none	none	claude -p "Review all uncommitted changes in the working tree (git status and git diff, including new untracked files). Remove any unnecessary type tests, overly defensive checks, or testing of language features (e.g., testing that TypeScript generics work). Keep real business logic tests. Run the test suite after cleanup." "${WRITE[@]}"
+bash	none	none	claude -p "Run build + lint + tests. Fix any failures." "${WRITE[@]}"
+bash	none	none	claude -p "Run the full build, lint, type check, and test suite. Fix any failures. Do not add new features." "${WRITE[@]}"
+bash	none	none	claude -p "Stage the changes from the previous steps and create a conventional commit. Use 'feat: add OAuth2 login flow' as the message." --allowedTools "Bash(git status *),Bash(git diff *),Bash(git add *),Bash(git commit *)"
+bash	none	none	claude -p --model haiku "Fix the import ordering in src/utils.ts"
+bash	none	none	claude -p --model opus "Refactor the auth module to use the strategy pattern"
+bash	none	none	claude -p --model opus "Review all changes for security issues, race conditions, and edge cases..."
+bash	none	none	claude -p --model opus --permission-mode acceptEdits "Analyze the codebase architecture and write a plan for adding caching to docs/caching-plan.md..."
+bash	none	none	claude -p --model sonnet "You are a Generator. Read spec.md and feedback-001.md. Address all issues. Improve the scores. Do not start the dev server; the harness starts it." --permission-mode acceptEdits --allowedTools "Bash(npm *)" "Bash(npx *)" "Bash(git *)"
+bash	none	none	claude -p --model sonnet "You are a Generator. Read spec.md. Implement Sprint 1. Do not start the dev server; the harness starts it." --permission-mode acceptEdits --allowedTools "Bash(npm *)" "Bash(npx *)" "Bash(git *)"
+bash	none	none	claude -p --model sonnet "You are a Product Planner. Read PLANNER_PROMPT.md. Expand this brief into a full product spec: 'Build a Kanban board app'. Write spec to spec.md" --permission-mode acceptEdits
+bash	none	none	claude -p --model sonnet "You are an Evaluator. Read EVALUATOR_PROMPT.md. Test the live app at http://localhost:3000. Score against the rubric. Write feedback to feedback-001.md" --mcp-config ./playwright-mcp.json --allowedTools "Read" "Write" "Bash" "mcp__playwright__*"
+bash	none	none	claude -p --model sonnet --permission-mode acceptEdits "Implement the caching layer according to the plan in docs/caching-plan.md..."
+bash	none	none	claude -w feature-auth --tmux
+bash	none	none	claude -w feature-billing --tmux
+bash	none	none	claude -w refactor-utils --tmux --model sonnet
+bash	none	none	claude -w sec-review --tmux --model opus --effort high
+bash	none	none	claude plugin eval ./plugins/my-plugin --ablation with-without --runs 3 --max-cost-usd 5
+bash	none	none	claude plugin eval ./plugins/my-plugin --model "$m" --runs 3 --json "eval-$m.json"
+bash	none	none	claude plugin eval init                      # propose cases (interview)
+bash	none	none	cmake --build build -j
+bash	none	none	cmake --build build-cov -j
+bash	none	none	cmake --build build-llvm -j
+bash	none	none	cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+bash	none	none	cmake -S . -B build-cov -DENABLE_COVERAGE=ON
+bash	none	none	cmake -S . -B build-llvm -DENABLE_COVERAGE=ON -DCMAKE_CXX_COMPILER=clang++
+bash	none	none	co = checkout
+bash	none	none	codesign --sign "$IDENTITY" --verbose=4 "$APP"
+bash	none	none	coll = conn.get_collection()
+bash	none	none	composer --version
+bash	none	none	composer audit
+bash	none	none	composer audit --abandoned=report
+bash	none	none	composer dump-autoload -o
+bash	none	none	composer validate
+bash	none	none	conn = videodb.connect()
+bash	none	none	continue
+bash	none	none	continuous-claude --prompt "Add authentication feature" --max-runs 10 --review-prompt "Run npm test && npm run lint, fix any failures"
+bash	none	none	continuous-claude --prompt "Add tests" --max-runs 5 --worktree tests-worker &
+bash	none	none	continuous-claude --prompt "Add unit tests for all untested functions" --max-runs 10
+bash	none	none	continuous-claude --prompt "Fix all bugs in the issue tracker" --completion-signal "CONTINUOUS_CLAUDE_PROJECT_COMPLETE" --completion-threshold 3  # Stops after 3 consecutive signals
+bash	none	none	continuous-claude --prompt "Fix all linter errors" --max-cost 5.00
+bash	none	none	continuous-claude --prompt "Improve test coverage" --max-duration 8h
+bash	none	none	continuous-claude --prompt "Refactor code" --max-runs 5 --worktree refactor-worker &
+bash	none	none	contributors = shortlog -sn
+bash	none	none	cover
+bash	none	none	cover -report html
+bash	none	none	cover -test
+bash	ask	G8	cover -test && cover -report text -select_re '^(blib/)?lib/' | perl -lane '@h = @F if !@h && $F[0] eq "File";
+bash	none	none	cover -test -report text | grep 'Total'
+bash	none	none	cp "$F" "$F.bak"
+bash	none	none	cpanm App::cpanminus Carton   # Install tools
+bash	none	none	created: .created[:10],
+bash	none	none	ctest --test-dir build --output-on-failure
+bash	none	none	ctest --test-dir build -R "UserStoreTest.*" --output-on-failure
+bash	none	none	ctest --test-dir build -R ClampTest
+bash	none	none	ctest --test-dir build-cov
+bash	none	none	curl --fail --silent --show-error --max-time 10 --get "https://www.duckdns.org/update" --data-urlencode "domains=myhome" --data-urlencode "token=${DUCKDNS_TOKEN}" --data-urlencode "ip="
+bash	none	none	curl --silent --show-error --connect-timeout 5 --max-time 15 --output /dev/null --write-out '%{http_code}\n' "$LOCAL_API_HEALTH_URL"
+bash	none	none	curl --silent --show-error --connect-timeout 5 --max-time 15 --output /dev/null --write-out '%{http_code}\n' "$PUBLIC_GATEWAY_PROBE_URL"
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "document.docx=@document.docx" -F 'instructions={"parts":[{"file":"document.docx"}]}' -o output.pdf
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "document.pdf=@document.pdf" -F 'instructions={"parts":[{"file":"document.pdf"}],"actions":[{"type":"createRedactions","strategy":"preset","strategyOptions":{"preset":"social-security-number"}},{"type":"createRedactions","strategy":"preset","strategyOptions":{"preset":"email-address"}},{"type":"applyRedactions"}]}' -o redacted.pdf
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "document.pdf=@document.pdf" -F 'instructions={"parts":[{"file":"document.pdf"}],"actions":[{"type":"createRedactions","strategy":"regex","strategyOptions":{"regex":"\\b[A-Z]{2}\\d{6}\\b"}},{"type":"applyRedactions"}]}' -o redacted.pdf
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "document.pdf=@document.pdf" -F 'instructions={"parts":[{"file":"document.pdf"}],"actions":[{"type":"watermark","text":"CONFIDENTIAL","width":"100%","height":"100%","fontSize":72,"opacity":0.3,"rotation":-45}]}' -o watermarked.pdf
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "document.pdf=@document.pdf" -F 'instructions={"parts":[{"file":"document.pdf"}],"output":{"type":"docx"}}' -o output.docx
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "document.pdf=@document.pdf" -F 'instructions={"parts":[{"file":"document.pdf"}],"output":{"type":"json-content","plainText":true}}' -o output.json
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "document.pdf=@document.pdf" -F 'instructions={"parts":[{"file":"document.pdf"}],"output":{"type":"xlsx"}}' -o tables.xlsx
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "form.pdf=@form.pdf" -F "values.json=@values.json" -F 'instructions={"parts":[{"file":"form.pdf"}],"actions":[{"type":"applyInstantJson","file":"values.json"}]}' -o filled.pdf
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "index.html=@index.html" -F 'instructions={"parts":[{"html":"index.html"}]}' -o output.pdf
+bash	none	none	curl -X POST https://api.nutrient.io/build -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "scanned.pdf=@scanned.pdf" -F 'instructions={"parts":[{"file":"scanned.pdf"}],"actions":[{"type":"ocr","language":"english"}]}' -o searchable.pdf
+bash	none	none	curl -X POST https://api.nutrient.io/sign -H "Authorization: Bearer $NUTRIENT_API_KEY" -F "file=@document.pdf" -F 'data={};type=application/json' -o signed.pdf
+bash	none	none	curl -s -K - "$@"
+bash	none	none	curl -s https://api.mainnet-beta.solana.com -X POST -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getAccountInfo",
+bash	none	none	curl -sS --connect-timeout 3 --max-time 5 -D "${WORK_DIR}/clean_headers.txt" -o "${WORK_DIR}/clean_body.txt" "${PROBE_URL}"
+bash	none	none	curl -sS --connect-timeout 3 --max-time 5 -D "${WORK_DIR}/iso_a_headers.txt" -o /dev/null "${TARGET_BASE}?__cb=${CB_A}"
+bash	none	none	curl -sS --connect-timeout 3 --max-time 5 -D "${WORK_DIR}/iso_b_headers.txt" -o /dev/null "${TARGET_BASE}?__cb=${CB_B}"
+bash	none	none	curl -sS --connect-timeout 3 --max-time 5 -D "${WORK_DIR}/probe_headers.txt" -o "${WORK_DIR}/probe_body.txt" "${PROBE_URL}" -H "X-Forwarded-Host: cache-probe.invalid" -H "X-Forwarded-Scheme: nothttps"
+bash	none	none	curl -sSL https://install.pi-hole.net -o pi-hole-install.sh
+bash	none	none	curl -sf -o /dev/null http://localhost:3000 && return 0
+bash	none	none	curl http://localhost:8080/q/health
+bash	none	none	curl http://localhost:8080/q/health/live
+bash	none	none	curl http://localhost:8080/q/health/ready
+bash	none	none	curl http://localhost:8080/q/metrics
+bash	none	none	curl http://localhost:8080/q/openapi -o openapi.json
+bash	none	none	cursor.execute("SELECT tablename, indexname FROM pg_indexes WHERE schemaname = 'public'")
+bash	none	none	def check_path(path):
+bash	none	none	def do_GET(self):
+bash	none	none	def log_message(self, *args): pass
+bash	none	none	description: .fields.description
+bash	none	none	dmesg | grep wireguard
+bash	none	none	dmux
+bash	none	none	docker compose -f compose.yaml -f compose.prod.yaml up -d
+bash	none	none	docker compose build --no-cache app   # Force full rebuild
+bash	none	none	docker compose down                   # Stop and remove containers
+bash	none	none	docker compose down -v                # Also remove volumes (DESTRUCTIVE)
+bash	none	none	docker compose exec app nslookup db
+bash	none	none	docker compose exec app sh           # Shell into app
+bash	none	none	docker compose exec app wget -qO- http://api:3000/health
+bash	none	none	docker compose exec db psql -U postgres  # Connect to postgres
+bash	none	none	docker compose logs --tail=50 db     # Last 50 lines from db
+bash	none	none	docker compose logs -f app           # Follow app logs
+bash	none	none	docker compose ps                     # Running services
+bash	none	none	docker compose top                    # Processes in each container
+bash	none	none	docker compose up
+bash	none	none	docker compose up --build             # Rebuild images
+bash	none	none	docker network inspect <project>_default
+bash	none	none	docker network ls
+bash	none	none	docker run --rm -t --network host ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t http://localhost:8080/q/openapi -f openapi
+bash	none	none	docker run -p 8080:8080 myorg/my-quarkus-app:1.0.0
+bash	none	none	docker stats                          # Resource usage
+bash	none	none	docker system prune                   # Remove unused images/containers
+bash	none	none	done
+bash	none	none	done < <(compgen -v)
+bash	none	none	done < cuts.txt
+bash	none	none	dotnet test
+bash	none	none	dotnet test --collect:"XPlat Code Coverage"
+bash	none	none	dotnet test --filter "FullyQualifiedName~OrderService"
+bash	none	none	dotnet test tests/MyApp.Tests/
+bash	none	none	dotnet test tests/MyApp.UnitTests/
+bash	none	none	dotnet watch test --project tests/MyApp.Tests/
+bash	none	none	dotnet watch test --project tests/MyApp.UnitTests/
+bash	none	none	echidna . --contract YourAMM --config echidna.yaml
+bash	none	none	echo "  - Coverage: target/site/jacoco/index.html"
+bash	none	none	echo "  - Native: target/*-runner"
+bash	none	none	echo "  - Security: target/dependency-check-report.html"
+bash	none	none	echo "$(date +%Y-%m-%dT%H:%M:%S) moved skills/dead-skill -> _gc_trash/$gc_date/ (undo: mv back)" >> ~/.claude/gc_log.md
+bash	none	none	echo "$(date +%Y-%m-%dT%H:%M:%S) removed permission entry: Bash(git push) from $F (undo: restore from $F.bak or re-add)" >> ~/.claude/gc_log.md
+bash	none	none	echo "=== All Phases Complete ==="
+bash	none	none	echo "=== Env vars in build script: ==="
+bash	none	none	echo "=== Keychain state: ==="
+bash	none	none	echo "=== Phase 1: Build ==="
+bash	none	none	echo "=== Phase 2: Static Analysis ==="
+bash	none	none	echo "=== Phase 3: Tests + Coverage ==="
+bash	none	none	echo "=== Phase 4: Security Scan ==="
+bash	none	none	echo "=== Phase 5: Native Compilation ==="
+bash	none	none	echo "=== Secrets available in workflow: ==="
+bash	none	none	echo "Aborting live probe: query-key cache isolation not proven; use isolated staging." >&2
+bash	none	none	echo "Fail closed: invalid cache-buster entropy" >&2
+bash	none	none	echo "Focus areas: auth module, API rate limiting" > .claude-context.md
+bash	none	none	echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)"
+bash	none	none	echo "Possible secret detected. Commit aborted."
+bash	none	none	echo "Remove console.log statements before pushing."
+bash	none	none	echo "Review reports:"
+bash	none	none	echo "adapter-docs: failed check, repair and re-run" >> work-items.log
+bash	none	none	echo "adapter-docs: verified" >> work-items.log
+bash	none	none	echo "dev server did not come up; see dev-server.log" >&2
+bash	none	none	echo "net.ipv4.ip_forward=1" | sudo tee /etc/sysctl.d/99-wireguard.conf
+bash	none	none	echo $! > .dev-server.pid
+bash	none	none	echo 'UNVERIFIED: HEAD does not equal selected TARGET_SHA' >&2
+bash	none	none	echo 'UNVERIFIED: selected TARGET_SHA must be a full immutable commit SHA' >&2
+bash	none	none	echo 'UNVERIFIED: tracked index flags can conceal worktree changes' >&2
+bash	none	none	echo 'UNVERIFIED: tracked index or worktree is dirty' >&2
+bash	none	none	elif [ -f poetry.lock ]; then poetry install
+bash	none	none	elif [ -f pyproject.toml ]; then pip install -e .; fi
+bash	none	none	elif record_type == "attachment":
+bash	none	none	else
+bash	none	none	else error("Inventory still has unevaluated skills") end
+bash	none	none	else:
+bash	none	none	esac
+bash	none	none	evaluated: (.skills | length), status: "completed"
+bash	none	none	evaluated: (.skills | length), status: "in_progress"
+bash	none	none	except (UnicodeDecodeError, json.JSONDecodeError):
+bash	none	none	except OSError:
+bash	none	none	exit 1
+bash	none	none	export ANTHROPIC_API_KEY=your-key
+bash	none	none	export DASHSCOPE_API_KEY=your_key
+bash	none	none	export GIT_CONFIG_COUNT=0 GIT_ATTR_NOSYSTEM=1
+bash	none	none	export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_GLOBAL=/dev/null
+bash	none	none	export GIT_NO_REPLACE_OBJECTS=1
+bash	none	none	export GIT_OPTIONAL_LOCKS=0
+bash	none	none	export NUTRIENT_API_KEY="pdf_live_..."
+bash	none	none	f"other records {other}B | unclassified {unclassified}B")
+bash	none	none	ffmpeg -f concat -safe 0 -i concat.txt -c copy assembled.mp4
+bash	none	none	ffmpeg -i input.mp4 -af silencedetect=noise=-30dB:d=2 -f null - 2>&1 | grep silence
+bash	none	none	ffmpeg -i input.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920" vertical.mp4
+bash	none	none	ffmpeg -i input.mp4 -vf "crop=ih:ih,scale=1080:1080" square.mp4
+bash	none	none	ffmpeg -i input.mp4 -vf "select='gt(scene,0.3)',showinfo" -fps_mode vfr -f null - 2>&1 | grep showinfo
+bash	none	none	ffmpeg -i raw.mp4 -ss 00:12:30 -to 00:15:45 -c copy segment_01.mp4
+bash	none	none	ffmpeg -i raw.mp4 -vf "scale=960:-2" -c:v libx264 -preset ultrafast -crf 28 proxy.mp4
+bash	none	none	ffmpeg -i raw.mp4 -vn -acodec pcm_s16le -ar 16000 audio.wav
+bash	none	none	ffmpeg -i segment.mp4 -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:v copy normalized.mp4
+bash	none	none	ffmpeg -nostdin -i raw.mp4 -ss "$start" -to "$end" -c copy "segments/${label}.mp4"
+bash	none	none	fi
+bash	none	none	find ~/.claude/file-history ~/.claude/shell-snapshots -type f -mtime +30 -exec du -k {} + 2>/dev/null | sort -rn | head -20
+bash	none	none	find ~/.claude/plugins/marketplaces -path '*/skills/*/SKILL.md' 2>/dev/null | grep -iE "keyword|synonym"
+bash	none	none	find ~/.claude/skills -maxdepth 2 -name SKILL.md 2>/dev/null | grep -iE "keyword|synonym"
+bash	none	none	flox activate                   # Enter environment
+bash	none	none	flox activate -- <cmd>          # Run a command in the environment without a subshell
+bash	none	none	flox activate -- env | grep FLOX  # See Flox environment variables
+bash	none	none	flox activate -- jq '.results[]' data.json
+bash	none	none	flox activate -- which python     # Check which binary resolves
+bash	none	none	flox activate -r owner/env-name   # Activate remote environment anywhere
+bash	none	none	flox edit                       # Edit manifest interactively
+bash	none	none	flox edit -f "$tmp_manifest"
+bash	none	none	flox init                       # Create new environment
+bash	none	none	flox install <package>          # Add a package
+bash	none	none	flox install jq                   # Install into project environment
+bash	none	none	flox list                       # List installed packages
+bash	none	none	flox list -c                      # Show raw manifest
+bash	none	none	flox list -c > "$tmp_manifest"
+bash	none	none	flox push                         # Push environment to FloxHub
+bash	none	none	flox search <package> --all       # All results (default shows at most 10)
+bash	none	none	flox search <package> [--all]   # Search for packages
+bash	none	none	flox search jq                    # Verify the package exists
+bash	none	none	flox show <package>             # Show available versions
+bash	none	none	for _ in $(seq 60); do
+bash	none	none	for attempt in 1 2 3; do
+bash	none	none	for check, result in checks.items():
+bash	none	none	for f in segments/*.mp4; do echo "file '$f'"; done > concat.txt
+bash	none	none	for f in ~/.claude/hooks/*; do
+bash	none	none	for feature in "${features[@]}"; do
+bash	none	none	for m in sonnet opus; do
+bash	none	none	for raw in source:
+bash	none	none	forge test --fuzz-runs 10000
+bash	none	none	from django.conf import settings
+bash	none	none	from django.db import connection
+bash	none	none	from dotenv import load_dotenv
+bash	none	none	gc_date=$(date +%Y-%m-%d)
+bash	none	none	gcloud logging read 'protoPayload.methodName="io.k8s.core.v1.pods.eviction.create"' --freshness=4h --format='value(timestamp,protoPayload.authenticationInfo.principalEmail,protoPayload.resourceName)'
+bash	none	none	genhtml coverage.info --output-directory coverage
+bash	none	none	gh issue list --repo '<HOST/OWNER/REPO>' --state all --search '<keywords>' --limit 20
+bash	none	none	gh issue view '<NUMBER>' --repo '<HOST/OWNER/REPO>' --json number,title,body,author,state,labels,assignees,milestone,createdAt,updatedAt,comments,url
+bash	none	none	gh pr list --repo '<HOST/OWNER/REPO>' --state merged --search '<keywords>' --limit 10
+bash	none	none	gh repo create "{github_org}/{github_repo}" --public --source=. --push --description "{description}"
+bash	none	none	gh search code "name: keyword" --filename SKILL.md --limit 10
+bash	none	none	gh search repos "claude code skill keyword" --limit 10 --sort stars
+bash	none	none	git --no-replace-objects log "$TARGET_SHA" --no-ext-diff --no-textconv --oneline -S '<distinctive error text or identifier>' -- '<path>'
+bash	ask	G5	git -C "<MAIN_ROOT>" branch -D <feature-branch>
+bash	none	none	git -C "<MAIN_ROOT>" branch -d <feature-branch>
+bash	none	none	git -C "<MAIN_ROOT>" worktree prune  # Self-healing: clean up any stale registrations
+bash	none	none	git -C "<MAIN_ROOT>" worktree remove "<WORKTREE_PATH>" &&
+bash	none	none	git -C "<WORKTREE_PATH>" status --porcelain -uall
+bash	none	none	git -C "{STAGING_PATH}" rev-parse HEAD
+bash	none	none	git -c core.fsmonitor=false -C "$review_root" ls-files -v -z |
+bash	none	none	git add -A
+bash	none	none	git add .
+bash	none	none	git add .flox/
+bash	none	none	git add forgotten-file
+bash	none	none	git add package-lock.json
+bash	none	none	git add src/auth/login.ts
+bash	none	none	git branch --merged main | grep -v "^\*\|main" | xargs -n 1 git branch -d
+bash	ask	G5	git branch -D feature/user-auth  # Force delete
+bash	none	none	git branch -d feature/user-auth  # Safe delete (only if merged)
+bash	none	none	git check-ignore -q "$LOCATION/"
+bash	none	none	git checkout --ours src/auth/login.ts    # Keep main version
+bash	none	none	git checkout --theirs src/auth/login.ts  # Keep feature version
+bash	none	none	git checkout -b feature/user-auth
+bash	none	none	git checkout <base-branch> &&
+bash	none	none	git checkout HEAD -- path/to/file
+bash	none	none	git checkout feature/user-auth
+bash	none	none	git checkout main
+bash	none	none	git clone <repo> && cd <repo> && flox activate
+bash	none	none	git commit
+bash	none	none	git commit --amend --no-edit
+bash	none	none	git commit --amend -m "New message"
+bash	none	none	git commit -m "Add Flox environment"
+bash	none	none	git commit -m "feat(auth): add error handling"
+bash	none	none	git commit -m "feat(auth): implement OAuth2 login"
+bash	none	none	git config --global color.ui auto
+bash	none	none	git config --global diff.algorithm histogram
+bash	none	none	git config --global help.autocorrect 1
+bash	none	none	git config --global init.defaultBranch main
+bash	none	none	git config --global pull.rebase true
+bash	none	none	git config --global push.default current
+bash	none	none	git config --global user.email "your@email.com"
+bash	none	none	git config --global user.name "Your Name"
+bash	none	none	git diff
+bash	none	none	git diff --name-only
+bash	none	none	git diff --stat
+bash	none	none	git diff | grep "DEBUG = True"  # Debug mode
+bash	none	none	git diff | grep "import pdb"  # Debugger
+bash	none	none	git diff | grep "print("  # Debug statements
+bash	none	none	git diff | grep -i "todo\|fixme\|hack\|xxx"
+bash	none	none	git fetch -p
+bash	none	none	git fetch origin
+bash	none	none	git fetch upstream
+bash	none	none	git log v1.1.0..v1.2.0 --oneline --no-merges
+bash	none	none	git ls-files -s setup.sh      # once setup.sh exists, must start with 100755
+bash	none	none	git ls-files | grep -cE '\.(js|ts|jsx|tsx|vue|py|go|rs|java|kt|rb|php|cs|swift|c|cpp|h)$'
+bash	none	none	git merge --abort
+bash	none	none	git merge <feature-branch> &&
+bash	none	none	git merge feature/user-auth
+bash	none	none	git merge feature/user-auth --no-commit --no-ff
+bash	none	none	git merge upstream/main
+bash	none	none	git merge worktree-feature-auth
+bash	none	none	git merge worktree-feature-billing
+bash	none	none	git merge-tree --write-tree main feature/user-auth
+bash	none	none	git mergetool
+bash	none	none	git pull &&
+bash	none	none	git pull origin main
+bash	ask	G4	git push --force-with-lease origin feature/user-auth
+bash	none	none	git push -u origin <feature-branch>
+bash	none	none	git push -u origin feature/user-auth
+bash	ask	G4	git push origin --delete feature/user-auth
+bash	ask	G4	git push origin --delete v1.2.0
+bash	none	none	git push origin feature/user-auth
+bash	none	none	git push origin main
+bash	none	none	git push origin v1.2.0
+bash	none	none	git rebase main
+bash	none	none	git rebase origin/main
+bash	none	none	git remote add upstream https://github.com/original/repo.git
+bash	ask	G5	git reset --hard HEAD~1
+bash	none	none	git reset --soft HEAD~1
+bash	none	none	git rev-list --count HEAD     # must print 1
+bash	none	none	git rev-parse --show-superproject-working-tree 2>/dev/null
+bash	none	none	git revert HEAD
+bash	none	none	git rm -q --cached --ignore-unmatch FORK_REPORT.md SANITIZATION_REPORT.md
+bash	none	none	git secrets --scan  # if configured
+bash	none	none	git stash apply stash@{2}
+bash	none	none	git stash drop stash@{0}
+bash	none	none	git stash list
+bash	none	none	git stash pop
+bash	none	none	git stash push -m "WIP: user authentication"
+bash	none	none	git status
+bash	none	none	git status --porcelain -uno   # must print nothing
+bash	none	none	git tag -a v1.2.0 -m "Release v1.2.0
+bash	none	none	git tag -d v1.2.0
+bash	none	none	git tag -l
+bash	none	none	git worktree add "$path" -b "$BRANCH_NAME"
+bash	none	none	gitleaks detect --source . --verbose
+bash	none	none	go build ./...
+bash	none	none	go mod tidy
+bash	none	none	go mod verify
+bash	none	none	go run ./cmd/myapp
+bash	none	none	go test -bench=. -benchmem ./...
+bash	none	none	go test -count=10 ./...
+bash	none	none	go test -cover -coverprofile=coverage.out ./...
+bash	none	none	go test -cover ./...
+bash	none	none	go test -coverprofile=coverage.out ./...
+bash	none	none	go test -fuzz=FuzzParse -fuzztime=30s ./...
+bash	none	none	go test -race -coverprofile=coverage.out ./...
+bash	none	none	go test -race ./...
+bash	none	none	go test -run "TestUser/Create" ./...
+bash	none	none	go test -run TestAdd ./...
+bash	none	none	go test -short ./...
+bash	none	none	go test -timeout 30s ./...
+bash	none	none	go test -v ./...
+bash	none	none	go test ./...
+bash	none	none	go tool cover -func=coverage.out
+bash	none	none	go tool cover -html=coverage.out
+bash	none	none	go vet ./...
+bash	none	none	gofmt -w .
+bash	none	none	goimports -w .
+bash	none	none	golangci-lint run
+bash	none	none	grep -RilE "keyword|synonym" ~/.claude/skills ~/.claude/plugins/marketplaces 2>/dev/null
+bash	none	none	grep -nE '[$][{]CLAUDE_[A-Z_]+[}]|[$]ARGUMENTS|[$][0-9]' "$F"
+bash	none	none	grep -nP '(^|\s)!\x60[^\x60]+\x60' "$F"
+bash	none	none	grep -q "export function handleAuth" src/auth.ts && echo "PASS" || echo "FAIL"
+bash	none	none	grep -qxF SANITIZATION_REPORT.md .git/info/exclude || printf '%s\n' FORK_REPORT.md SANITIZATION_REPORT.md >> .git/info/exclude
+bash	none	none	grep -rn "createHash.*sha3" --include="*.ts" --include="*.js" --exclude-dir=node_modules .
+bash	none	none	grep -rn "keccak256" --include="*.ts" --include="*.js" . | grep -v node_modules
+bash	none	none	grep -rn "password\s*=\s*\"" src/ --include="*.java" --include="*.yml" --include="*.properties"
+bash	none	none	grep -rn "sk-\|api_key\|secret" src/ --include="*.java" --include="*.yml"
+bash	none	none	grep -rq "$name" ~/.claude/settings.json 2>/dev/null || echo "ORPHAN: $f"
+bash	none	none	grype myorg/my-quarkus-app:1.0.0
+bash	none	none	hard:
+bash	none	none	head_sha=$(git -c core.fsmonitor=false -C "$review_root" rev-parse --verify 'HEAD^{commit}')
+bash	none	none	hit2 = resp2.headers.get("CF-Cache-Status")
+bash	none	none	if ! git -c core.fsmonitor=false -C "$review_root" diff --quiet --no-ext-diff --no-textconv --ignore-submodules=none -- ||
+bash	ask	G8	if (!$seen && $F[0] eq "Total") { $seen = 1; my %c; @c{@h} = @F; $low = 1 unless ($c{total} // "") =~ /^\d/ && $c{total} >= 80 }
+bash	none	none	if (.skills | length) == .batch_progress.total then
+bash	none	none	if ./checks/adapter-docs.sh docs/architecture/harness-adapter-compliance.md; then
+bash	none	none	if [ "$resolved_sha" != "$selected_sha" ] || [ "$head_sha" != "$selected_sha" ]; then
+bash	none	none	if [ -f Cargo.toml ]; then cargo build; fi
+bash	none	none	if [ -f go.mod ]; then go mod download; fi
+bash	none	none	if [ -f package.json ]; then npm install; fi
+bash	none	none	if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+bash	none	none	if [ -f setup.sh ]; then git update-index --chmod=+x setup.sh; fi
+bash	none	none	if [ -f uv.lock ]; then uv sync
+bash	none	none	if [[ ! "$selected_sha" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+bash	none	none	if [[ ! "${CB_A}" =~ ^[0-9a-f]{16}$ ]] || [[ ! "${CB_B}" =~ ^[0-9a-f]{16}$ ]] || [[ "${CB_A}" == "${CB_B}" ]]; then
+bash	none	none	if [[ "$CACHE_STATUS" == "in_progress" ]]; then
+bash	none	none	if [[ "${CACHE_HIT}" -ne 1 ]] || ! grep -Eiq '^(cf-cache-status:[[:space:]]*MISS([[:space:]]|$)|x-cache:[[:space:]]*Miss([[:space:]]|$))' "${WORK_DIR}/iso_b_headers.txt" || grep -Eiq '^(cf-cache-status:[[:space:]]*HIT|x-cache:[[:space:]]*Hit|age:[[:space:]]*[1-9])' "${WORK_DIR}/iso_b_headers.txt"; then
+bash	none	none	if [[ -f "$RESULTS_JSON" ]]; then
+bash	none	none	if git diff --cached | grep -E '(password|api_key|secret)'; then
+bash	none	none	if git diff origin/main | grep -E 'console\.log'; then
+bash	none	none	if grep -Eiq '^(cf-cache-status:\s*HIT|x-cache:\s*Hit|age:\s*[1-9])' "${WORK_DIR}/iso_a_headers.txt"; then
+bash	none	none	if jq -e '.permissions.allow | index("Bash") or index("Bash(*)")' "$F" >/dev/null; then
+bash	none	none	if key in STORE:
+bash	none	none	if not isinstance(record_type, str):
+bash	none	none	import http.server, threading, urllib.request
+bash	none	none	import json
+bash	none	none	import logging
+bash	none	none	import os
+bash	none	none	import sys
+bash	none	none	import videodb
+bash	none	none	isort .
+bash	none	none	isort .  # Auto-fix
+bash	none	none	isort . --check-only
+bash	none	none	java -cp ~/.m2/repository/org/tinystruct/tinystruct/<version>/tinystruct-<version>.jar org.tinystruct.system.Dispatcher --version
+bash	none	none	jest --coverage
+bash	none	none	jest --watch
+bash	none	none	jest path/to/file.test.tsx
+bash	none	none	jira_curl "$JIRA_URL/rest/api/3/issue/PROJ-1234/transitions" | jq '.transitions[] | {id, name: .name}'
+bash	none	none	jira_curl -G --data-urlencode "jql=project = PROJ AND status = 'In Progress'" --data-urlencode "fields=summary,status" "$JIRA_URL/rest/api/3/search/jql"
+bash	none	none	jira_curl -H "Content-Type: application/json" "$JIRA_URL/rest/api/3/issue/PROJ-1234" | jq '{
+bash	none	none	jira_curl -H "Content-Type: application/json" "$JIRA_URL/rest/api/3/issue/PROJ-1234?fields=comment" | jq '.fields.comment.comments[] | {
+bash	none	none	jira_curl -X POST -H "Content-Type: application/json" -d '{
+bash	none	none	jira_curl -X POST -H "Content-Type: application/json" -d '{"transition": {"id": "TRANSITION_ID"}}' "$JIRA_URL/rest/api/3/issue/PROJ-1234/transitions"
+bash	ask	G8	jira_curl() {
+bash	none	none	jq '.permissions.allow -= ["Bash(git push)"]' "$F.bak" > "$F"
+bash	none	none	jq -r '.permissions.allow[]' "$F" | grep '^Bash(' | grep -vF 'Bash(*)'
+bash	none	none	jq -r '.permissions.allow[]' "$F" | sort | uniq -d
+bash	none	none	k6 run load-test.js
+bash	none	none	key = (mode, query) if mode == "/vulnerable" else (mode, query, xfh)
+bash	none	none	key: .key,
+bash	none	none	kind: ResourceQuota
+bash	none	none	kubectl apply -f - <<EOF
+bash	none	none	kubectl apply -f deployment.yaml --dry-run=client
+bash	none	none	kubectl apply -f deployment.yaml --dry-run=server   # Validates against live cluster
+bash	none	none	kubectl create namespace my-namespace
+bash	none	none	kubectl create secret generic my-app-secrets --from-literal=db-password='s3cr3t' --namespace=my-namespace --dry-run=client -o yaml | kubectl apply -f -
+bash	none	none	kubectl describe pod <pod-name> -n my-namespace
+bash	none	none	kubectl describe pod <pod-name> -n my-namespace     # Check Events section
+bash	none	none	kubectl describe pod <pod-name> -n my-namespace     # Check exit code & OOMKilled
+bash	none	none	kubectl describe pod <pod-name> -n my-namespace   # Events and state details
+bash	none	none	kubectl describe pod <pod-name> -n my-namespace | grep -A5 "Last State"
+bash	none	none	kubectl exec -it <pod-name> -n my-namespace -- bash
+bash	none	none	kubectl exec -it <pod-name> -n my-namespace -- sh
+bash	none	none	kubectl get events -n my-namespace --sort-by='.lastTimestamp'
+bash	none	none	kubectl get pods -n my-namespace
+bash	none	none	kubectl get pods -n my-namespace -o wide          # Show node assignment
+bash	none	none	kubectl logs -n kube-system job/<descheduler-job> | grep "Evicted pod"
+bash	none	none	kubectl logs <pod-name> --previous -n my-namespace  # Check crash logs
+bash	none	none	kubectl logs <pod-name> -n my-namespace           # Current logs
+bash	none	none	kubectl logs <pod-name> -n my-namespace --previous  # Logs from crashed container
+bash	none	none	kubectl logs <pod-name> -n my-namespace -c <container>  # Multi-container pod
+bash	none	none	kubectl port-forward pod/<pod-name> 8080:8080 -n my-namespace
+bash	none	none	kubectl port-forward svc/my-app 8080:80 -n my-namespace
+bash	none	none	kubectl rollout history deployment/my-app -n my-namespace
+bash	none	none	kubectl rollout status deployment/my-app -n my-namespace
+bash	none	none	kubectl rollout undo deployment/app
+bash	none	none	kubectl rollout undo deployment/my-app --to-revision=2 -n my-namespace
+bash	none	none	kubectl rollout undo deployment/my-app -n my-namespace      # Rollback
+bash	none	none	kubectl scale deployment my-app --replicas=5 -n my-namespace
+bash	none	none	kubectl top nodes
+bash	none	none	kubectl top pods -n my-namespace
+bash	none	none	kysely init
+bash	none	none	kysely migrate down
+bash	none	none	kysely migrate latest
+bash	none	none	kysely migrate list
+bash	none	none	kysely migrate make add_user_avatar
+bash	none	none	labels: .fields.labels,
+bash	none	none	last = log -1 HEAD
+bash	none	none	lcov --capture --directory build-cov --output-file coverage.info
+bash	none	none	lcov --remove coverage.info '/usr/*' --output-file coverage.info
+bash	none	none	less pi-hole-install.sh   # review before proceeding
+bash	none	none	limits.cpu: "8"
+bash	none	none	limits.memory: 8Gi
+bash	none	none	llvm-cov report build-llvm/example_tests -instr-profile=build-llvm/default.profdata
+bash	none	none	llvm-profdata merge -sparse build-llvm/*.profraw -o build-llvm/default.profdata
+bash	none	none	load_dotenv(".env")
+bash	none	none	logger = logging.getLogger('django')
+bash	none	none	logger.error('Test error message')
+bash	none	none	logger.warning('Test warning message')
+bash	none	none	ls -d $HOME/opensource-staging/*/
+bash	none	none	ls -d .worktrees 2>/dev/null     # Preferred (hidden)
+bash	none	none	ls -d worktrees 2>/dev/null      # Alternative
+bash	none	none	ls -d ~/.claude/skills/"$(basename "$SKILL_PATH")" .claude/skills/"$(basename "$SKILL_PATH")" .claude/commands/"$(basename "$SKILL_PATH")".md 2>/dev/null
+bash	none	none	ls -la staticfiles/
+bash	none	none	main.py
+bash	none	none	manim -ql assets/network_graph_scene.py NetworkGraphExplainer
+bash	none	none	metadata:
+bash	none	none	migrate -path migrations -database "$DATABASE_URL" down 1
+bash	none	none	migrate -path migrations -database "$DATABASE_URL" force VERSION
+bash	none	none	migrate -path migrations -database "$DATABASE_URL" up
+bash	none	none	migrate create -ext sql -dir migrations -seq add_user_avatar
+bash	none	none	mkdir -p $HOME/opensource-staging/
+bash	none	none	mkdir -p ~/.claude/_gc_trash/$gc_date
+bash	none	none	mode, _, query = self.path.partition("?")
+bash	none	none	mode: "full", skills: {},
+bash	none	none	mv ~/.claude/skills/dead-skill ~/.claude/_gc_trash/$gc_date/
+bash	none	none	mvn -T 4 clean verify -DskipTests
+bash	none	none	mvn -T 4 spotbugs:check pmd:check checkstyle:check
+bash	none	none	mvn -T 4 test
+bash	none	none	mvn checkstyle:check pmd:check spotbugs:check
+bash	none	none	mvn clean test
+bash	none	none	mvn clean verify
+bash	none	none	mvn clean verify -DskipTests
+bash	none	none	mvn jacoco:report
+bash	none	none	mvn org.owasp:dependency-check-maven:check
+bash	none	none	mvn package -Dnative
+bash	none	none	mvn package -Dnative -Dquarkus.native.container-build=true
+bash	none	none	mvn package -Dquarkus.container-image.build=true
+bash	none	none	mvn package -Dquarkus.container-image.build=true -Dquarkus.container-image.registry=docker.io -Dquarkus.container-image.group=myorg -Dquarkus.container-image.tag=1.0.0
+bash	none	none	mvn quarkus:dependency-sbom
+bash	none	none	mvn quarkus:info
+bash	none	none	mvn quarkus:list-extensions
+bash	none	none	mvn sonar:sonar -Dsonar.projectKey=my-quarkus-project -Dsonar.host.url=http://localhost:9000 -Dsonar.token=${SONAR_TOKEN}
+bash	none	none	mvn spotless:apply   # if using Spotless plugin
+bash	none	none	mvn verify
+bash	none	none	mvn verify           # runs jacoco:check; fails below 80% with the rule below
+bash	none	none	mvn verify  # tests + jacoco report + check executions bound to verify
+bash	none	none	mypy .
+bash	none	none	mypy . --config-file pyproject.toml
+bash	none	none	name: my-namespace-quota
+bash	none	none	name=$(basename "$f")
+bash	none	none	namespace: my-namespace
+bash	none	none	next build
+bash	none	none	next dev
+bash	none	none	next start
+bash	none	none	nmcli con show --active          # find the connection name, e.g. "Wired connection 1"
+bash	none	none	node "${CLAUDE_PLUGIN_ROOT}/skills/council-multi-model/scripts/review-with-codex.js" --consent-to-openai --host-provider anthropic < "$PROMPT_FILE"
+bash	none	none	node "${CLAUDE_PLUGIN_ROOT}/skills/frontend-design-direction/scripts/check-evidence.js" <local-report.json>
+bash	none	none	node "${CLAUDE_PLUGIN_ROOT}/skills/terminal-opener/scripts/open-terminal.js" --launch --cwd /absolute/host/path -- ssh -t example.test command-with-arguments
+bash	none	none	node --test "${CLAUDE_PLUGIN_ROOT}/skills/yoruba-localization-testing/examples/localization.test.mjs"
+bash	none	none	node demo-script.cjs
+bash	none	none	node demo-script.cjs --rehearse
+bash	none	none	npm audit
+bash	none	none	npm audit fix
+bash	none	none	npm ci  # Instead of npm install
+bash	none	none	npm i --ignore-scripts --save-exact @stealthmark/cli@0.1.6 @stealthmark/core@0.1.6
+bash	none	none	npm install -g ecc-agentshield   # provides the 'agentshield' command
+bash	none	none	npm install -g ui-to-vue-converter@1.0.2
+bash	none	none	npm install left-pad && pf build
+bash	none	none	npm install left-pad && pf project freeze && pf build && pf verify .platform-factory/image
+bash	none	none	npm ls --all          # review the resolved tree (and node_modules/@stealthmark) before running
+bash	none	none	npm outdated
+bash	none	none	npm run build
+bash	none	none	npm run build && echo "PASS" || echo "FAIL"
+bash	none	none	npm run dev -- --port 3000 > dev-server.log 2>&1 &  # adjust to your dev script's port flag
+bash	none	none	npm run generate:api-types
+bash	none	none	npm run lint || exit 1
+bash	none	none	npm run test:all || exit 1
+bash	none	none	npm test -- --testPathPatterns="auth" && echo "PASS" || echo "FAIL"  # Jest 30+; Jest <=29 uses --testPathPattern
+bash	none	none	npm test -- --testPathPatterns="existing"  # Jest 30+; Jest <=29 uses --testPathPattern
+bash	none	none	npm test / cargo test / pytest / go test ./...
+bash	none	none	npm test path/to/test.test.ts
+bash	none	none	npm test || exit 1
+bash	none	none	npm update
+bash	none	none	npx --package=conventional-changelog --package=conventional-changelog-conventionalcommits conventional-changelog -p conventionalcommits -i CHANGELOG.md
+bash	none	none	npx drizzle-kit generate
+bash	none	none	npx drizzle-kit migrate
+bash	none	none	npx drizzle-kit push
+bash	none	none	npx ecc-agentshield init
+bash	none	none	npx ecc-agentshield scan
+bash	none	none	npx ecc-agentshield scan --format html > security-report.html
+bash	none	none	npx ecc-agentshield scan --format json
+bash	none	none	npx ecc-agentshield scan --format markdown
+bash	none	none	npx ecc-agentshield scan --min-severity medium
+bash	none	none	npx ecc-agentshield scan --path .
+bash	none	none	npx ecc-agentshield scan --path .   # or run without installing
+bash	none	none	npx ecc-agentshield scan --path . --fix
+bash	none	none	npx ecc-agentshield scan --path . --opus --stream
+bash	none	none	npx ecc-agentshield scan --path /path/to/.claude
+bash	none	none	npx eslint .
+bash	none	none	npx playwright test tests/e2e/features/search.spec.ts --repeat-each=10
+bash	none	none	npx playwright test tests/e2e/features/search.spec.ts --retries=3
+bash	none	none	npx prettier --write .
+bash	none	none	npx prisma generate
+bash	none	none	npx prisma migrate deploy
+bash	none	none	npx prisma migrate deploy                               # staging / production
+bash	none	none	npx prisma migrate deploy                       # staging / production
+bash	none	none	npx prisma migrate dev --create-only --name add_email_index
+bash	none	none	npx prisma migrate dev --name add_column
+bash	none	none	npx prisma migrate dev --name add_new_column   # local only
+bash	none	none	npx prisma migrate dev --name add_user_avatar
+bash	none	none	npx prisma migrate dev --name make_new_column_required  # local only
+bash	none	none	npx prisma migrate diff --from-migrations ./prisma/migrations --to-schema ./prisma/schema.prisma
+bash	none	none	npx prisma migrate diff --from-migrations ./prisma/migrations --to-schema-datamodel ./prisma/schema.prisma --shadow-database-url "$SHADOW_DATABASE_URL"
+bash	none	none	npx prisma migrate reset
+bash	none	none	npx remotion render src/index.ts VlogComposition output.mp4
+bash	none	none	npx tsc --noEmit
+bash	none	none	npx tsc --noEmit --watch
+bash	none	none	npx ui-to-vue-converter@1.0.2 --input ./designs --ui antd-vue --output ./src
+bash	none	none	npx ui-to-vue-converter@1.0.2 --input ./designs --ui element-plus --output ./src
+bash	none	none	npx ui-to-vue-converter@1.0.2 --input ./screenshots --ui vant --output ./src
+bash	none	none	npx vitest run
+bash	none	none	nuitka --standalone --windows-console-mode=disable ^
+bash	none	none	nuitka --static-libpython=yes ...
+bash	none	none	open htmlcov/index.html
+bash	none	none	other += size
+bash	none	none	path="$LOCATION/$BRANCH_NAME"
+bash	none	none	pct = attachment * 100.0 / total if total else 0.0
+bash	none	none	perl -MDevel::Cover -Ilib t/unit/user.t
+bash	none	none	perlcritic --severity 3 --theme security lib/
+bash	none	none	perlcritic --severity 3 --theme security lib/MyApp/Handler.pm
+bash	none	none	perlcritic --severity 4 --theme security --quiet lib/ || exit 1
+bash	none	none	pf build                  # deterministic OCI image
+bash	none	none	pf detect ./my-app        # native executable inspection; JSON output
+bash	none	none	pf diff                   # compare builds
+bash	none	none	pf init --language node .    # create pf.yaml (language plugin must be loaded: pf plugin load node)
+bash	none	none	pf plan                   # project plan (platform-factory.dev/project-plan/v1)
+bash	none	none	pf project freeze         # pin dependencies -> .platform-factory/freeze.lock.json
+bash	none	none	pf run --runtime podman .platform-factory/image
+bash	none	none	pf verify .platform-factory/image   # strict release gate: digests, diff_ids, platforms
+bash	none	none	php -v
+bash	none	none	php artisan --version
+bash	none	none	php artisan config:cache
+bash	none	none	php artisan horizon:status
+bash	none	none	php artisan migrate --pretend
+bash	none	none	php artisan migrate:status
+bash	none	none	php artisan optimize:clear
+bash	none	none	php artisan queue:failed
+bash	none	none	php artisan queue:monitor default --max=100
+bash	none	none	php artisan queue:work --once --queue=healthcheck
+bash	none	none	php artisan route:cache
+bash	none	none	php artisan schedule:list
+bash	none	none	php artisan test
+bash	none	none	php artisan tinker --execute="Illuminate\\Support\\Facades\\Bus::dispatch((new App\\Jobs\\QueueHealthcheck())->onQueue('healthcheck'))"
+bash	none	none	php artisan view:cache
+bash	none	none	pihole -g
+bash	none	none	pihole -q example.com          # Check if domain is blocked and which list
+bash	none	none	pihole allow example.com       # Allowlist immediately (v6; v5 used -w)
+bash	none	none	pihole reloaddns               # flush and reload the FTL DNS cache
+bash	none	none	pihole status                  # Check if pihole-FTL is running
+bash	none	none	pihole tail                    # Live tail of all queries (-t also works)
+bash	none	none	pip install "videodb[capture]" python-dotenv
+bash	none	none	pip install 'celery[redis]' django-celery-results django-celery-beat
+bash	none	none	pip install flower
+bash	none	none	pip install opencv-python-headless
+bash	none	none	pip install pyautogui Pillow opencv-python
+bash	none	none	pip install pytest-repeat
+bash	none	none	pip install pywinauto pytest pytest-html Pillow pytest-timeout pyautogui
+bash	none	none	pip install slither-analyzer
+bash	none	none	pip install videodb python-dotenv
+bash	none	none	pip list --outdated
+bash	none	none	pip uninstall opencv-python
+bash	none	none	pip-audit
+bash	none	none	pods: "20"
+bash	none	none	port = srv.server_port
+bash	none	none	print("Cannot read selected JSONL file.", file=sys.stderr)
+bash	none	none	print("Staging fixture verified: positive replay detected and negative control clean.")
+bash	none	none	print(cursor.fetchall())
+bash	none	none	print(f"Videos: {len(coll.get_videos())}")
+bash	none	none	print(f"persisted {total}B | attachment records {attachment}B ({pct:.1f}%) | "
+bash	none	none	print(f"{status} {check}")
+bash	none	none	printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY not in environment"
+bash	none	none	printf '%s\n' "$SCAN_JSON"
+bash	none	none	printf 'GIT_DIR=%s\nGIT_COMMON=%s\nWORKTREE_PATH=%s\nMAIN_ROOT=%s\n' "$GIT_DIR" "$GIT_COMMON" "$WORKTREE_PATH" "$MAIN_ROOT"
+bash	none	none	printf 'VERIFIED_TARGET %s\n' "$selected_sha"
+bash	none	none	printf 'user = "%s:%s"\n' "$JIRA_EMAIL" "$JIRA_API_TOKEN" |
+bash	none	none	priority: .fields.priority.name,
+bash	none	none	prove -l --color --timer t/
+bash	none	none	prove -l --formatter TAP::Formatter::JUnit t/ > results.xml
+bash	none	none	prove -l --state=failed t/
+bash	none	none	prove -l t/
+bash	none	none	prove -l t/unit/user.t
+bash	none	none	prove -lr -j8 t/
+bash	none	none	prove -lr t/
+bash	none	none	prove -lv t/
+bash	none	none	prove -lv t/unit/user.t
+bash	none	none	prove t/unit/user.t
+bash	none	none	psql -X -v ON_ERROR_STOP=1 -f examples/postgres-add-column.sql
+bash	none	none	psql -X -v ON_ERROR_STOP=1 -f examples/postgres-column-rename.sql
+bash	none	none	py -3.10-32 -m nuitka --standalone ...your-options
+bash	none	none	py -3.10-32 -m pip install -r requirements.txt
+bash	none	none	pylint mypackage/
+bash	none	none	pytest
+bash	none	none	pytest --cov=apps --cov-report=html --cov-report=term-missing
+bash	none	none	pytest --cov=apps --cov-report=html --cov-report=term-missing --reuse-db
+bash	none	none	pytest --cov=mypackage --cov-report=html
+bash	none	none	pytest --cov=mypackage --cov-report=term-missing --cov-report=html
+bash	none	none	pytest --lf
+bash	none	none	pytest --maxfail=3
+bash	none	none	pytest --pdb
+bash	none	none	pytest -k "test_user"
+bash	none	none	pytest -m "integration or slow"
+bash	none	none	pytest -m "not slow"
+bash	none	none	pytest -m "not slow"  # Skip slow tests
+bash	none	none	pytest -m "unit and not slow"
+bash	none	none	pytest -m integration
+bash	none	none	pytest -m integration  # Only integration tests
+bash	none	none	pytest -v
+bash	none	none	pytest -x
+bash	none	none	pytest apps/users/tests/
+bash	none	none	pytest tests/ -m smoke -v
+bash	none	none	pytest tests/ -v
+bash	none	none	pytest tests/test_login.py --count=5 -v
+bash	none	none	pytest tests/test_login.py -v
+bash	none	none	pytest tests/test_utils.py
+bash	none	none	pytest tests/test_utils.py::test_function
+bash	none	none	python "${CLAUDE_SKILL_DIR}/scripts/pict_helper.py" format output.txt
+bash	none	none	python "${CLAUDE_SKILL_DIR}/scripts/pict_helper.py" generate config.json
+bash	none	none	python "${CLAUDE_SKILL_DIR}/scripts/pict_helper.py" parse output.txt
+bash	none	none	python --version  # Should match project requirements
+bash	none	none	python -c "import json; json.load(open('schema.json'))"
+bash	none	none	python -c "import os; import environ; print('DJANGO_SECRET_KEY set' if os.environ.get('DJANGO_SECRET_KEY') else 'MISSING: DJANGO_SECRET_KEY')"
+bash	ask	G8	python << 'EOF'
+bash	none	none	python analyze_dlls.py dist/main.dist   # directory name = main module name + .dist
+bash	none	none	python manage.py check
+bash	none	none	python manage.py check --database default
+bash	none	none	python manage.py check --deploy
+bash	none	none	python manage.py collectstatic --noinput --clear
+bash	none	none	python manage.py debugsqlshell  # requires django-debug-toolbar in INSTALLED_APPS
+bash	none	none	python manage.py findstatic css/style.css
+bash	none	none	python manage.py generateschema --format openapi-json > schema.json
+bash	none	none	python manage.py makemigrations
+bash	none	none	python manage.py makemigrations --check
+bash	none	none	python manage.py makemigrations --empty app_name -n description
+bash	none	none	python manage.py makemigrations --merge  # Only if conflicts exist
+bash	none	none	python manage.py migrate
+bash	none	none	python manage.py migrate --plan
+bash	none	none	python manage.py shell -c "from django.conf import settings; print('DEBUG =', settings.DEBUG)"
+bash	none	none	python manage.py shell -c "from django.core.cache import cache; cache.set('test', 'value', 10); print(cache.get('test'))"
+bash	none	none	python manage.py shell -v0 -c "import sys; from django.contrib.auth import get_user_model as g; sys.exit(0 if g().objects.filter(username='admin').exists() else 1)" || DJANGO_SUPERUSER_PASSWORD="${ADMIN_PASSWORD:?set ADMIN_PASSWORD}" python manage.py createsuperuser --noinput --username admin --email admin@example.com
+bash	ask	G8	python manage.py shell << 'EOF'
+bash	ask	G8	python manage.py shell << EOF
+bash	none	none	python manage.py showmigrations
+bash	none	none	python3 "${CLAUDE_PLUGIN_ROOT}/skills/config-health/scripts/config-health.py" --check
+bash	none	none	python3 "${CLAUDE_PLUGIN_ROOT}/skills/docs-governance/scripts/audit-docs.py" --root <repository> --scope full
+bash	none	none	python3 "${CLAUDE_PLUGIN_ROOT}/skills/docs-governance/scripts/audit-docs.py" --root <repository> --scope modules --module <module-directory>
+bash	none	none	python3 "${CLAUDE_PLUGIN_ROOT}/skills/docs-governance/scripts/audit-docs.py" --root <repository> --scope modules --module src/inventory --module src/billing
+bash	ask	G8	python3 - "/path/to/selected-session.jsonl" <<'EOF'
+bash	ask	G8	python3 - << 'EOF'
+bash	none	none	python3 -c "import re; print(re.search(r'your_pattern', 'test text'))"
+bash	none	none	quarkus extension list --installable
+bash	none	none	railway up
+bash	none	none	raise SystemExit(1)
+bash	none	none	record = json.loads(raw.decode("utf-8"))
+bash	none	none	record_type = record.get("type") if isinstance(record, dict) else None
+bash	none	none	redis-cli llen celery
+bash	none	none	req1 = urllib.request.Request(url, headers={"X-Forwarded-Host": "cache-probe.invalid"})
+bash	none	none	requests.cpu: "4"
+bash	none	none	requests.memory: 4Gi
+bash	none	none	resolved_sha=$(git -c core.fsmonitor=false -C "$review_root" rev-parse --verify "${selected_sha}^{commit}")
+bash	none	none	resp2 = urllib.request.urlopen(url, timeout=3)
+bash	none	none	return 1
+bash	none	none	return hit2 == "HIT" and "cache-probe.invalid" in body2
+bash	none	none	review_root=${1:?Pass the verified checkout root}
+bash	none	none	rg "completion|chat\.create|messages\.create|llm\.invoke"
+bash	none	none	rg "fallback|retry.*llm|repair.*prompt|re-?prompt" --type py --type ts
+bash	none	none	rg "memory.*admit|long.*term.*update|persist.*memory" --type py --type ts
+bash	none	none	rg "must.*tool|必须.*工具|required.*call" --type md
+bash	none	none	rg "mutate|rewrite.*response|transform.*output|shap" --type py --type ts
+bash	none	none	rg "tool_call|toolCall|tool_use" --type py --type ts
+bash	none	none	rg -n "function\s+[a-zA-Z0-9_]+\s*\(" bundle.pretty.js | head -n 30
+bash	none	none	rg -uu -o '.{0,150}KEYWORD.{0,150}' <file> | head -n 20
+bash	none	none	rm -f .dev-server.pid
+bash	none	none	rm .claude-context.md
+bash	none	none	ruff check .
+bash	none	none	ruff check . --fix
+bash	none	none	safety scan
+bash	none	none	safety scan  # Safety 3.x (replaces deprecated `safety check`); needs `safety auth login`, the
+bash	none	none	security find-identity -v
+bash	none	none	security list-keychains
+bash	none	none	selected_sha=${2:?Pass the explicitly selected TARGET_SHA}
+bash	ask	G8	self.end_headers()
+bash	none	none	self.send_header("CF-Cache-Status", hit)
+bash	none	none	self.send_response(200)
+bash	none	none	self.wfile.write(body)
+bash	none	none	semgrep --config=auto --severity=ERROR --severity=WARNING --json
+bash	none	none	set +m  # off again, so each `claude -p` step stays in the script's process group and Ctrl-C stops the whole script
+bash	none	none	set -e
+bash	none	none	set -eu
+bash	none	none	set -euo pipefail
+bash	none	none	set -m  # job control for this launch only: the server gets its own process group, so stop_server can end npm and its children
+bash	none	none	size = len(raw)
+bash	none	none	sleep 1
+bash	none	none	slither . --exclude-dependencies
+bash	none	none	spec:
+bash	none	none	sqlite3 -readonly data.db ".schema"
+bash	none	none	sqlite3 -readonly data.db "SELECT name, sql FROM sqlite_master WHERE type='table';"
+bash	none	none	srv = http.server.HTTPServer(("127.0.0.1", 0), EdgeFixture)
+bash	ask	G8	srv.shutdown()
+bash	none	none	st = status
+bash	none	none	start_server || exit 1
+bash	ask	G8	start_server() {  # call after every generator step so the evaluator sees fresh code
+bash	none	none	staticcheck ./...
+bash	none	none	status = '✓' if result else '✗'
+bash	none	none	status: .fields.status.name,
+bash	none	none	stop_server
+bash	ask	G8	stop_server() {
+bash	none	none	sudo apt install dnscrypt-proxy
+bash	none	none	sudo apt update
+bash	none	none	sudo apt update && sudo apt install wireguard -y
+bash	none	none	sudo chmod 600 /etc/wireguard/wg0.conf
+bash	none	none	sudo mkdir -p /etc/wireguard
+bash	none	none	sudo nmcli con up "Wired connection 1"   # run from a console: SSH drops if the IP changes
+bash	none	none	sudo pihole-FTL --config dns.upstreams '["127.0.0.1#5053"]'
+bash	none	none	sudo sh -c 'umask 077; wg genkey > /etc/wireguard/server_private.key'
+bash	none	none	sudo sh -c 'wg pubkey < /etc/wireguard/server_private.key > /etc/wireguard/server_public.key'
+bash	none	none	sudo sysctl --system
+bash	none	none	sudo systemctl edit dnscrypt-proxy.socket
+bash	none	none	sudo systemctl enable wg-quick@wg0
+bash	none	none	sudo systemctl restart dnscrypt-proxy.socket dnscrypt-proxy.service pihole-FTL.service
+bash	none	none	sudo tee /etc/wireguard/wg0.conf << 'EOF'
+bash	none	none	sudo ufw status  # or check pfSense/UniFi firewall rules
+bash	none	none	sudo wg show
+bash	none	none	sudo wg show wg0 public-key   # Compare to what is in the client config
+bash	none	none	sudo wg-quick down wg0 && sudo wg-quick up wg0
+bash	none	none	sudo wg-quick up wg0
+bash	none	none	summary: .fields.summary,
+bash	none	none	tail -f /var/log/django/django.log
+bash	none	none	terraform apply tfplan         # applies exactly what was reviewed
+bash	none	none	terraform fmt -recursive
+bash	none	none	terraform init
+bash	none	none	terraform plan -out=tfplan
+bash	none	none	terraform plan -refresh-only            # detect drift without proposing changes
+bash	none	none	terraform providers                     # which providers and versions are in use
+bash	none	none	terraform show tfplan          # review before applying
+bash	none	none	terraform state list                    # what is tracked
+bash	none	none	terraform state show aws_instance.app   # inspect one resource
+bash	none	none	terraform validate
+bash	none	none	test -z "$(git ls-files -- FORK_REPORT.md SANITIZATION_REPORT.md)" && test -z "$(git ls-tree -r --name-only HEAD -- FORK_REPORT.md SANITIZATION_REPORT.md)" && test -z "$(git status --porcelain --untracked-files=all -- . ':(exclude)FORK_REPORT.md' ':(exclude)SANITIZATION_REPORT.md')" && test "$(git rev-list --count HEAD)" = 1 && test "$(git rev-parse HEAD)" = "{SCANNED_COMMIT}" || { echo "Uncommitted changes, extra commits, or HEAD is not the scanned commit: return to Step 5b" >&2; exit 1; }
+bash	none	none	threading.Thread(target=srv.serve_forever, daemon=True).start()
+bash	none	none	tmp_manifest="$(mktemp)"
+bash	none	none	total += size
+bash	none	none	total = attachment = other = unclassified = 0
+bash	none	none	total: ($inventory.skills | length),
+bash	none	none	trap 'exit 130' INT  # Ctrl-C: exit (the EXIT trap stops the server) instead of going on to the next step
+bash	none	none	trap 'exit 143' TERM
+bash	none	none	trap 'rm -rf "${WORK_DIR}"' EXIT
+bash	none	none	trap stop_server EXIT
+bash	none	none	trivy image myorg/my-quarkus-app:1.0.0
+bash	none	none	try:
+bash	none	none	type: .fields.issuetype.name,
+bash	none	none	uc build --push && uc deploy --no-build   # Separate steps
+bash	none	none	uc caddy config    # Show current generated Caddyfile (read-only)
+bash	none	none	uc caddy config   # device.example.com block should appear
+bash	none	none	uc caddy deploy    # Deploy/upgrade Caddy across cluster
+bash	none	none	uc ctx ls          # List cluster contexts
+bash	none	none	uc ctx use prod    # Switch context
+bash	none	none	uc deploy
+bash	none	none	uc deploy                          # Build + push + deploy
+bash	none	none	uc deploy --recreate
+bash	none	none	uc dns reserve     # Reserve a new domain
+bash	none	none	uc dns show        # Show reserved *.uncld.dev domain
+bash	none	none	uc exec web                        # Opens shell
+bash	none	none	uc exec web /bin/sh -c "env"       # Run specific command
+bash	none	none	uc image push myapp:latest                    # Push local image to all machines
+bash	none	none	uc image push myapp:latest -m machine1,machine2  # Push to specific machines
+bash	none	none	uc images                                     # List images in cluster
+bash	none	none	uc inspect web
+bash	none	none	uc logs --since 1h web
+bash	none	none	uc logs -f web
+bash	none	none	uc machine init user@host --name machine-1
+bash	none	none	uc scale web 1    # Scale down
+bash	none	none	uc scale web 5    # 5 replicas (spread across machines)
+bash	none	none	uc service run --name device-bmc --caddyfile ~/device.caddyfile registry.k8s.io/pause:3.9
+bash	none	none	uc service run --name web -p app.example.com:8080/https nginx:latest
+bash	none	none	uc volume create NAME -m MACHINE
+bash	none	none	uc volume ls                  # All volumes
+bash	none	none	uc volume ls -m machine1      # On specific machine
+bash	none	none	uc volume rm NAME
+bash	none	none	ui-to-vue --input ./screenshots --ui vant --output ./src
+bash	none	none	umask 077
+bash	none	none	unclassified += size
+bash	none	none	undo = reset --soft HEAD~1
+bash	none	none	unstage = reset HEAD --
+bash	none	none	url = f"http://127.0.0.1:{port}{path}?__cb=deadbeef01234567"
+bash	none	none	urllib.request.urlopen(req1, timeout=3).read()
+bash	none	none	uv run python -m scripts.run --dry-run "$TARGET"
+bash	none	none	uv run python -m scripts.run --output "$OUT" "$TARGET"
+bash	none	none	uv run python -m scripts.run --output "$OUT" --fixtures "$FIXTURES" "$TARGET"
+bash	none	none	uv run python -m scripts.run --output "$OUT" --gen-model haiku --model sonnet "$TARGET"
+bash	none	none	uv run python -m scripts.run --output "$OUT" --max-turns 120 --timeout 2400 "$TARGET"
+bash	none	none	uv sync --all-extras
+bash	none	none	vendor/bin/pest --coverage --min=80
+bash	none	none	vendor/bin/phpstan analyse
+bash	none	none	vendor/bin/phpunit --coverage-html coverage --coverage-clover clover.xml
+bash	none	none	vendor/bin/pint --test
+bash	none	none	vendor/bin/psalm
+bash	none	none	vercel rollback
+bash	none	none	visual = log --oneline --graph --all
+bash	none	none	vitest                            # watch
+bash	none	none	vitest run                        # one-shot
+bash	none	none	vitest run --coverage             # with coverage
+bash	none	none	vitest run path/to/file.test.tsx  # single file
+bash	none	none	wait
+bash	none	none	wg genkey | tee phone_private.key | wg pubkey > phone_public.key
+bash	none	none	which python
+bash	none	none	while IFS= read -r -d '' entry; do
+bash	none	none	while IFS= read -r git_variable; do
+bash	none	none	while IFS=, read -r start end label; do
+bash	none	none	wip = commit -m "WIP"
+bash	none	none	with connection.cursor() as cursor:
+bash	none	none	with open(sys.argv[1], "rb") as source:
+bash	none	none	xfh = self.headers.get("X-Forwarded-Host", "clean.example")
+bash	none	none	{skills: {}, mode: "full", batch_progress: (.batch_progress + {
+bash	ask	G8	| $entry.value.mtime != null
+bash	none	none	| .batch_progress = {
+bash	none	none	| .mode = "full"
+bash	none	none	| .skills = (.skills | to_entries
+bash	none	none	| from_entries)
+bash	none	none	| map(.key = (.value.path // .key))
+bash	none	none	| map(select(. as $entry
+bash	none	none	}
+bash	none	none	}'
+bash	ask	G8	}' "$JIRA_URL/rest/api/3/issue/PROJ-1234/comment"
+bash	none	none	}')
+bash	none	none	})}
+bash	none	none	}]
+pwsh	none	none	$ErrorActionPreference = "Continue"  # Do not swallow errors silently: failed deletions are shown, avoiding false success
+pwsh	none	none	$FinalSize = (Get-ChildItem -Path $DistPath -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB
+pwsh	none	none	$InitialSize = (Get-ChildItem -Path $DistPath -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB
+pwsh	none	none	$SavedPercent = if ($InitialSize -gt 0) { ($SavedSize / $InitialSize) * 100 } else { 0 }
+pwsh	none	none	$SavedSize = $InitialSize - $FinalSize
+pwsh	none	none	$distInfoDirs = Get-ChildItem -Path $DistPath -Recurse -Directory -Filter "*.dist-info"
+pwsh	none	none	$docDirs = Get-ChildItem -Path $DistPath -Recurse -Directory | Where-Object { $_.Name -match '^(docs|examples|samples|demo)$' }
+pwsh	none	none	$docSize += $size
+pwsh	none	none	$docSize = 0
+pwsh	none	none	$env:PATH = 'C:\Program Files\Python311;C:\Program Files\Python311\Scripts;' + $env:PATH
+pwsh	none	none	$file = Join-Path $infoDir.FullName $fileName
+pwsh	none	none	$filesToRemove = @("RECORD", "INSTALLER", "direct_url.json")
+pwsh	none	none	$pdbFiles = Get-ChildItem -Path $DistPath -Recurse -Include *.pdb -File
+pwsh	none	none	$pdbFiles | Remove-Item -Force
+pwsh	none	none	$pdbSize = ($pdbFiles | Measure-Object -Property Length -Sum).Sum / 1MB
+pwsh	none	none	$pycFiles = Get-ChildItem -Path $DistPath -Recurse -Include *.pyc -File
+pwsh	none	none	$pycFiles | Remove-Item -Force
+pwsh	none	none	$pycSize = ($pycFiles | Measure-Object -Property Length -Sum).Sum / 1MB
+pwsh	none	none	$pycacheDirs = Get-ChildItem -Path $DistPath -Recurse -Directory -Filter "__pycache__"
+pwsh	none	none	$pycacheSize += $size
+pwsh	none	none	$pycacheSize = 0
+pwsh	none	none	$pyiFiles = Get-ChildItem -Path $DistPath -Recurse -Include *.pyi -File
+pwsh	none	none	$pyiFiles | Remove-Item -Force
+pwsh	none	none	$pyiSize = ($pyiFiles | Measure-Object -Property Length -Sum).Sum / 1MB
+pwsh	none	none	$removedCount = 0
+pwsh	none	none	$removedCount++
+pwsh	none	none	$removedSize += $size
+pwsh	none	none	$removedSize = 0
+pwsh	none	none	$size = (Get-ChildItem -Path $dir.FullName -Recurse -File | Measure-Object -Property Length -Sum).Sum
+pwsh	none	none	$size = (Get-Item $file).Length
+pwsh	none	none	$target = "app.asar"; $out = "$env:TEMP\re\asar"
+pwsh	none	none	$testDirs = Get-ChildItem -Path $DistPath -Recurse -Directory | Where-Object { $_.Name -match '^tests?$' }
+pwsh	none	none	$testSize += $size
+pwsh	none	none	$testSize = 0
+pwsh	none	none	)
+pwsh	none	none	Get-Content "$out\package.json" | Select-String "name|version|main"
+pwsh	none	none	Remove-Item "opengl32sw.dll" -Force
+pwsh	none	none	Remove-Item $file -Force
+pwsh	ask	G8	Remove-Item -Path $dir.FullName -Recurse -Force
+pwsh	none	none	Start-Process -Wait C:\e2e_test\python-3.11.9-amd64.exe -ArgumentList '/quiet InstallAllUsers=1 PrependPath=1'
+pwsh	none	none	Write-Host "  No .pdb files found (already optimized)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "  No .pyc files found (already optimized)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "  No .pyi files found (already optimized)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "  No __pycache__ found (already optimized)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "  No documentation directories found (already optimized)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "  No removable metadata found (already optimized)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "  No test directories found (already optimized)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "  Removed $($docDirs.Count) directories, saved $([math]::Round($docSize / 1MB, 2)) MB"
+pwsh	none	none	Write-Host "  Removed $($pdbFiles.Count) files, saved $([math]::Round($pdbSize, 2)) MB"
+pwsh	none	none	Write-Host "  Removed $($pycFiles.Count) files, saved $([math]::Round($pycSize, 2)) MB"
+pwsh	none	none	Write-Host "  Removed $($pycacheDirs.Count) directories, saved $([math]::Round($pycacheSize / 1MB, 2)) MB"
+pwsh	none	none	Write-Host "  Removed $($pyiFiles.Count) files, saved $([math]::Round($pyiSize, 2)) MB"
+pwsh	none	none	Write-Host "  Removed $($testDirs.Count) directories, saved $([math]::Round($testSize / 1MB, 2)) MB"
+pwsh	none	none	Write-Host "  Removed $removedCount metadata files, saved $([math]::Round($removedSize / 1MB, 2)) MB"
+pwsh	none	none	Write-Host "========================================" -ForegroundColor Cyan
+pwsh	none	none	Write-Host "========================================`n" -ForegroundColor Cyan
+pwsh	none	none	Write-Host "Cleanup complete!" -ForegroundColor Green
+pwsh	none	none	Write-Host "Final size: $([math]::Round($FinalSize, 2)) MB" -ForegroundColor Green
+pwsh	none	none	Write-Host "If your project is pure Tkinter + standard library, the target should be 80-150 MB" -ForegroundColor Gray
+pwsh	none	none	Write-Host "Initial size: $([math]::Round($InitialSize, 2)) MB" -ForegroundColor Yellow
+pwsh	none	none	Write-Host "Reference project total size: 323 MB (includes heavyweight libraries such as PyQt, OpenCV, Playwright)" -ForegroundColor Gray
+pwsh	none	none	Write-Host "Space saved: $([math]::Round($SavedSize, 2)) MB ($([math]::Round($SavedPercent, 1))%)" -ForegroundColor Cyan
+pwsh	none	none	Write-Host "[ERROR] Directory not found: $DistPath" -ForegroundColor Red
+pwsh	none	none	Write-Host "[Reference comparison]" -ForegroundColor Yellow
+pwsh	none	none	Write-Host "`n========================================" -ForegroundColor Cyan
+pwsh	none	none	Write-Host "`nInitial size: $([math]::Round($InitialSize, 2)) MB" -ForegroundColor Yellow
+pwsh	none	none	Write-Host "`n[1/7] Removing .pdb debug symbols..." -ForegroundColor Green
+pwsh	none	none	Write-Host "`n[2/7] Removing .pyi type hints..." -ForegroundColor Green
+pwsh	none	none	Write-Host "`n[3/7] Removing __pycache__ caches..." -ForegroundColor Green
+pwsh	none	none	Write-Host "`n[4/7] Removing test/tests directories..." -ForegroundColor Green
+pwsh	none	none	Write-Host "`n[5/7] Removing docs/examples directories..." -ForegroundColor Green
+pwsh	none	none	Write-Host "`n[6/7] Removing .pyc bytecode..." -ForegroundColor Green
+pwsh	none	none	Write-Host "`n[7/7] Trimming .dist-info metadata..." -ForegroundColor Green
+pwsh	none	none	Write-Host "`n[Applying the reference project's cleanup strategy...]" -ForegroundColor Green
+pwsh	none	none	Write-Host "dist slimming cleanup (reference project strategy)" -ForegroundColor Cyan
+pwsh	none	none	[string]$DistPath
+pwsh	none	none	analyzeHeadless "$env:TEMP\ghidra_proj" TempProj -import target.exe -noanalysis -readOnly
+pwsh	none	none	bunx @electron/asar extract $target $out
+pwsh	none	none	cd C:\e2e_test
+pwsh	none	none	exit 1
+pwsh	none	none	foreach ($dir in $docDirs) {
+pwsh	none	none	foreach ($dir in $pycacheDirs) {
+pwsh	none	none	foreach ($dir in $testDirs) {
+pwsh	none	none	foreach ($fileName in $filesToRemove) {
+pwsh	none	none	foreach ($infoDir in $distInfoDirs) {
+pwsh	none	none	godot --headless --path . --check-only --script res://scripts/player.gd
+pwsh	none	none	godot --headless --path . --import
+pwsh	none	none	godot --headless --path . --quit-after 5
+pwsh	none	none	godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+pwsh	none	none	godot --path . -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests
+pwsh	none	none	if ($docDirs.Count -gt 0) {
+pwsh	none	none	if ($pdbFiles.Count -gt 0) {
+pwsh	none	none	if ($pycFiles.Count -gt 0) {
+pwsh	none	none	if ($pycacheDirs.Count -gt 0) {
+pwsh	none	none	if ($pyiFiles.Count -gt 0) {
+pwsh	none	none	if ($removedCount -gt 0) {
+pwsh	none	none	if ($testDirs.Count -gt 0) {
+pwsh	ask	G8	if (-not (Test-Path $DistPath)) {
+pwsh	none	none	if (Test-Path $file) {
+pwsh	none	none	param(
+pwsh	none	none	pip install -r requirements.txt
+pwsh	none	none	pytest tests\ -v
+pwsh	none	none	rg -a -E utf-16le -o '[A-Za-z0-9_\-\.]{5,}' target.exe | rg -i "config|api|secret|license" | Select-Object -First 50
+pwsh	none	none	rg -a -o '[A-Za-z0-9_\-\.]{5,}' target.exe | rg -i "config|api|secret|license" | Select-Object -First 50
+pwsh	none	none	rg -uu -o --glob '!node_modules' '.{0,150}(ipcMain\.(handle|on)|ipcRenderer\.(invoke|send)).{0,150}' $out | Select-Object -First 20
+pwsh	none	none	uv run --with pefile python -c "import pefile; pe = pefile.PE('target.exe'); print([(s.Name.rstrip(b'\x00').decode('ascii', 'backslashreplace'), hex(s.VirtualAddress), s.SizeOfRawData) for s in pe.sections])"
+pwsh	none	none	}
+pwsh	none	none	} else {

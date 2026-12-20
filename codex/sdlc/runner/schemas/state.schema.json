@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "state.schema.json",
+  "title": "acx sdlc state (.sdlc/<slug>/state.json)",
+  "description": "Written only by `acx state` (design 4.4). act dev.5 fields request, dir, baseRef, quality, stage, history keep their meaning; acx adds approvals, loop, config snapshot and revision.",
+  "type": "object",
+  "required": [
+    "schema",
+    "request",
+    "dir",
+    "baseRef",
+    "quality",
+    "stage",
+    "history",
+    "approvals",
+    "loop",
+    "revision"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "acx.sdlc.state/1"
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dir": {
+      "type": "string",
+      "pattern": "^\\.sdlc/[a-z0-9][a-z0-9-]*$"
+    },
+    "baseRef": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "analysis",
+        "design"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {},
+        "design": {}
+      }
+    },
+    "stage": {
+      "enum": [
+        "analysis",
+        "design",
+        "implement",
+        "test",
+        "review",
+        "report",
+        "done"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "history": {
+      "description": "Entries written by acx state carry type and at. The act-kept save_artifact.py also appends {stage, savedBy[, reason]} entries (no type): they are accepted as they are.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "init",
+              "approve",
+              "step",
+              "advance",
+              "rewind",
+              "draft"
+            ]
+          },
+          "at": {
+            "type": "string"
+          },
+          "savedBy": {
+            "enum": [
+              "workflow",
+              "session"
+            ]
+          },
+          "review": {
+            "description": "review steps: single, or cross when the other model family's vote was recorded (design D5); acx calls checks each vote against the ledger",
+            "enum": [
+              "single",
+              "cross"
+            ]
+          },
+          "reviewNote": {
+            "description": "review steps run as single: why the cross review did not run (design D5 fallback rules)",
+            "type": "string"
+          },
+          "votes": {
+            "description": "cross review votes: the session's and the external adapter's, with the ledger callId",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "reviewer"
+              ],
+              "properties": {
+                "reviewer": {
+                  "type": "string"
+                },
+                "callId": {
+                  "type": "string"
+                },
+                "unresolvedHigh": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stage",
+          "approvedAt",
+          "score",
+          "target",
+          "rounds",
+          "scoring",
+          "hashes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "enum": [
+              "analysis",
+              "design"
+            ]
+          },
+          "approvedAt": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "target": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "rounds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "scoring": {
+            "enum": [
+              "panel",
+              "cross",
+              "single"
+            ]
+          },
+          "hashes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "commands": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "buildCmd": {
+                "type": "string"
+              },
+              "testCmd": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "required": [
+        "cycle",
+        "needFull",
+        "unwrittenUnits",
+        "implementRetried",
+        "baseline",
+        "lastTest",
+        "lastReview",
+        "carry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cycle": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "needFull": {
+          "type": "boolean"
+        },
+        "unwrittenUnits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "implementRetried": {
+          "type": "boolean"
+        },
+        "baseline": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "failures": {
+              "type": "array"
+            },
+            "failedCount": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "lastTest": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "full",
+                "verify"
+              ]
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "planFailed": {
+              "type": "boolean"
+            },
+            "writeFailed": {
+              "type": "boolean"
+            },
+            "partialWrite": {
+              "type": "boolean"
+            },
+            "stopReason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "wroteTests": {
+              "type": "boolean"
+            },
+            "gate": {
+              "enum": [
+                "pass",
+                "fail",
+                "unverified",
+                null
+              ],
+              "description": "test gate result (design 4.3, trace.json gate.status); null when the gate did not run"
+            },
+            "gateProblems": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "lastReview": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unresolvedHigh": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "testsPass": {
+              "type": "boolean"
+            }
+          }
+        },
+        "carry": {
+          "type": "object",
+          "required": [
+            "partial",
+            "blockers"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "partial": {
+              "type": "boolean"
+            },
+            "blocked": {
+              "type": "boolean"
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "crossReview": {
+          "type": "object"
+        },
+        "policy": {
+          "type": "object"
+        },
+        "profile": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+        "budget": { "type": "integer", "minimum": 1 },
+        "limit": { "type": "integer", "enum": [1, 2, 3, 4, 5] },
+        "configBlob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roles": {
+          "type": "object",
+          "description": "role -> adapter from acx.config.json roles, snapshot at state init (design D5)",
+          "additionalProperties": {
+            "enum": [
+              "session",
+              "claude-cli",
+              "codex-cli"
+            ]
+          }
+        }
+      }
+    },
+    "host": {
+      "enum": [
+        "claude",
+        "codex",
+        "cli"
+      ]
+    },
+    "next": {
+      "description": "The call `acx state record` decided last (transition row next with placeholders filled); null before the first recorded step and after a rewind.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "call": {
+          "enum": [
+            "implement",
+            "test",
+            "review",
+            "report",
+            "session",
+            "end"
+          ]
+        },
+        "stage": {
+          "enum": [
+            "analysis",
+            "design",
+            "implement",
+            "test",
+            "review",
+            "report",
+            "done"
+          ]
+        }
+      }
+    }
+  }
+}

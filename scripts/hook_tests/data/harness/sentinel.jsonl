@@ -1,0 +1,3 @@
+{"id": "fx.sent.raise", "kind": "pyfunc", "module": "json", "func": "loads", "args": ["{"], "expect": {"returns": {"a": 1}}, "expectFail": true, "failRegex": "^returns"}
+{"id": "fx.sent.wrongreason", "kind": "cmd", "argv": ["python", "-c", "import sys; sys.exit(3)"], "expect": {"exit": 1}, "expectFail": true, "failRegex": "^exit 0 != 1$"}
+{"id": "fx.sent.ok", "kind": "cmd", "argv": ["python", "-c", "pass"], "expect": {"exit": 1}, "expectFail": true, "failRegex": "^exit 0 != 1$"}

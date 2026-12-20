@@ -1,0 +1,24 @@
+{"id": "p2.mask.gaps.kvupper1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["FOO=1 DB_PASS=S3cretPw cmd", 200], "expect": {"returns": "FOO=*** DB_PASS=*** cmd"}}
+{"id": "p2.mask.gaps.kvupper2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x SSH_PW=S3cretPw y", 200], "expect": {"returns": "x SSH_PW=*** y"}}
+{"id": "p2.mask.gaps.kvupper3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x SIGNING_KEY=S3cretPw y", 200], "expect": {"returns": "x SIGNING_KEY=*** y"}}
+{"id": "p2.mask.gaps.kvupper4", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x APP_SESSION=S3cretPw y", 200], "expect": {"returns": "x APP_SESSION=*** y"}}
+{"id": "p2.mask.gaps.sshpass1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sshpass -p S3cretPw ssh h", 200], "expect": {"returns": "sshpass -p *** ssh h"}}
+{"id": "p2.mask.gaps.sshpass2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sshpass -pS3cretPw ssh h", 200], "expect": {"returns": "sshpass -p*** ssh h"}}
+{"id": "p2.mask.gaps.sshpass3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sshpass -v -p S3cretPw ssh h", 200], "expect": {"returns": "sshpass -v -p *** ssh h"}}
+{"id": "p2.mask.gaps.registry1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["docker login -u u -p S3cretPw", 200], "expect": {"returns": "docker login -u u -p ***"}}
+{"id": "p2.mask.gaps.registry2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["podman login -u u -p S3cretPw reg", 200], "expect": {"returns": "podman login -u u -p *** reg"}}
+{"id": "p2.mask.gaps.registry3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["helm registry login r -u u -p S3cretPw", 200], "expect": {"returns": "helm registry login r -u u -p ***"}}
+{"id": "p2.mask.gaps.registry4", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["docker --config c login -u u -p S3cretPw", 200], "expect": {"returns": "docker --config c login -u u -p ***"}}
+{"id": "p2.mask.gaps.cookie1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["curl -H \"Cookie: sid=S3cretPw\" x", 200], "expect": {"returns": "curl -H \"Cookie: sid=***\" x"}}
+{"id": "p2.mask.gaps.cookie2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["Set-Cookie: sid=S3cretPw; Path=/", 200], "expect": {"returns": "Set-Cookie: sid=***; Path=***"}}
+{"id": "p2.mask.gaps.cookie3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["cookie: a=S3cretPw; b=S3cretPw", 200], "expect": {"returns": "cookie: a=***; b=***"}}
+{"id": "p2.mask.gaps.urlcred1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["git clone https\u003a//u:p@ss@host/r", 200], "expect": {"returns": "git clone https\u003a//u:***@host/r"}}
+{"id": "p2.mask.gaps.urlcred2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["https\u003a//u:S3cretPw@host/r", 200], "expect": {"returns": "https\u003a//u:***@host/r"}}
+{"id": "p2.mask.gaps.sentinel", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sshpass -p S3cretPw ssh h", 200], "expect": {"returns": "sshpass -p S3cretPw ssh h"}, "expectFail": true, "failRegex": "^returns: 'sshpass -p \\*\\*\\* ssh h' != 'sshpass -p S3cretPw ssh h'$"}
+{"id": "p2.mask.gaps.kvquotedsh", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sh -c \"API_TOKEN=s3cr3tvalue123 cmd\"", 200], "expect": {"returns": "sh -c \"API_TOKEN=*** cmd\""}}
+{"id": "p2.mask.gaps.kvquotedenv", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["docker run -e \"DB_PASSWORD=hunter2xyz\" img", 200], "expect": {"returns": "docker run -e \"DB_PASSWORD=*** img"}}
+{"id": "p2.mask.gaps.urlcred3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["psql postgres\u003a//user:pa/ss+w0rd@host/db", 200], "expect": {"returns": "psql postgres\u003a//user:***@host/db"}}
+{"id": "p2.mask.gaps.urlcred4", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["curl http\u003a//localhost:8080/api", 200], "expect": {"returns": "curl http\u003a//localhost:8080/api"}}
+{"id": "p2.mask.gaps.kvupper5", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["run DB_PASS=\"my secret pass\" cmd", 200], "expect": {"returns": "run DB_PASS=*** cmd"}}
+{"id": "p2.mask.gaps.kvupper6", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x API_TOKEN='a b c' y", 200], "expect": {"returns": "x API_TOKEN=*** y"}}
+{"id": "p2.mask.gaps.kvupper7", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x DB_PASS=\"unclosed y", 200], "expect": {"returns": "x DB_PASS=*** y"}}

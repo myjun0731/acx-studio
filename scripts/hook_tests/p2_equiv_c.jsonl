@@ -1,0 +1,4 @@
+{"id": "p2.equiv.c.pairs", "kind": "pyfunc", "module": "hooktest_scope", "func": "pairs", "expect": {"returns": {"unequal": []}}}
+{"id": "p2.equiv.c.freezerel", "kind": "pyfunc", "module": "hooktest_scope", "func": "freezerel", "args": [0, 1000], "timeoutSec": 120, "expect": {"returns": {"mismatch": [], "count": 0, "total": 1000}}}
+{"id": "p2.equiv.c.wtgate", "kind": "pyfunc", "module": "hooktest_scope", "func": "wtgate", "args": [0, 1000], "timeoutSec": 120, "expect": {"returns": {"mismatch": [], "count": 0, "total": 1000}}}
+{"id": "p2.equiv.c.cwdbase", "kind": "pyfunc", "module": "hooktest_scope", "func": "cwdbase", "args": [0, 1000], "timeoutSec": 120, "expect": {"returns": {"mismatch": [], "count": 0, "total": 1000}}}

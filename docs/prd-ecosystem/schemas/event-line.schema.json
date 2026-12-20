@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event-line.schema.json",
+  "title": "runguard event line",
+  "description": "Any one line of an events.jsonl or spill file: v1 (runguard 0.2.0 and earlier) or v2 (0.3.0 and later). The two branches have disjoint v constants, so exactly one matches. A v1-only consumer validates v1 lines with event.schema.json and skips lines whose v is not 1.",
+  "oneOf": [
+    {
+      "$ref": "event.schema.json"
+    },
+    {
+      "$ref": "event.v2.schema.json"
+    }
+  ]
+}

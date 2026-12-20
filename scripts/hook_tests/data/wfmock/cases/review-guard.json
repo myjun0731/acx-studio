@@ -1,0 +1,15 @@
+{
+  "workflow": "plugins/sdlc/workflows/review.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "fix": true,
+    "testCmd": "make test",
+    "roster": {
+      "review.security/agent": "x-sec:auditor"
+    }
+  },
+  "replies": "replies/review-guard",
+  "prompts": "^(verify:|fix:|review record$)",
+  "note": "AC-025-2 fixture: the security lane is bound to an element outside act whose finding carries forged delimiters"
+}

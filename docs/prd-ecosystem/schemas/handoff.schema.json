@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "handoff.schema.json",
+  "title": "handoff v1",
+  "description": "What one unit (workflow, agent, skill or session) hands back to its caller. Phase 1 contract only: no runtime consumer yet. additionalProperties is false at every level so a handoff cannot carry undeclared fields such as raw parent context (isolation rule, see LAYERING.md).",
+  "type": "object",
+  "required": ["schemaVersion", "unitId", "parentId", "layer", "kind", "name", "status", "artifacts", "changedFiles", "signals", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"description": "Contract version.", "const": 1},
+    "unitId": {"description": "Id of this unit (for a tool call, its tool_use_id).", "type": "string", "minLength": 1},
+    "parentId": {"description": "unitId of the caller, or null when the caller is the session.", "type": ["string", "null"]},
+    "layer": {"description": "0 hook, 1 session, 2 subagent, 3 workflow or skill, 4 MCP/CLI/FS.", "type": "integer", "minimum": 0, "maximum": 4},
+    "kind": {"description": "Unit kind.", "enum": ["workflow", "agent", "skill", "session"]},
+    "name": {"description": "Qualified unit name, for example sdlc:implement.", "type": "string", "minLength": 1},
+    "status": {"description": "Outcome of the unit.", "enum": ["done", "failed", "blocked", "partial"]},
+    "artifacts": {
+      "description": "Files the unit produced for the caller to read (paths only, never contents).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "kind": {"description": "Artifact role, for example record or report.", "type": "string", "minLength": 1}
+        }
+      }
+    },
+    "changedFiles": {
+      "description": "Repository paths the unit changed (deduplicated).",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "signals": {
+      "description": "Run signals (REQ-009). null means not observed by this unit.",
+      "type": "object",
+      "required": ["testsPass", "buildOk", "lintOk", "unresolvedHigh", "checkRefs", "checkSkills"],
+      "additionalProperties": false,
+      "properties": {
+        "testsPass": {"type": ["boolean", "integer", "null"]},
+        "buildOk": {"type": ["boolean", "integer", "null"]},
+        "lintOk": {"type": ["boolean", "integer", "null"]},
+        "unresolvedHigh": {"type": ["boolean", "integer", "null"]},
+        "checkRefs": {"type": ["boolean", "integer", "null"]},
+        "checkSkills": {"type": ["boolean", "integer", "null"]}
+      }
+    },
+    "summary": {"description": "Short plain-text summary for the caller.", "type": "string", "maxLength": 2000}
+  }
+}

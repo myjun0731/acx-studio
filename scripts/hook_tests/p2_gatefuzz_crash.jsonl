@@ -1,0 +1,8 @@
+{"id": "p2.gatefuzz.crash.fuzz", "kind": "pyfunc", "module": "hooktest_fuzzcrash", "func": "crash", "expect": {"returns": {"bad": [], "n": 5000, "internalChecked": 5000}}}
+{"id": "p2.gatefuzz.crash.linear", "kind": "pyfunc", "module": "hooktest_fuzzcrash", "func": "linear", "expect": {"returns": {"over": []}}}
+{"id": "p2.gatefuzz.crash.selfcheck.linear", "kind": "pyfunc", "module": "hooktest_fuzzcrash", "func": "linear", "kwargs": {"limit": 1.0}, "expect": {"returns": {"over": []}}, "expectFail": true, "failRegex": "^returns\\.over: \\['rmargs', 'parens', 'squote', 'pyprog'\\] != \\[\\]$"}
+{"id": "p2.gatefuzz.crash.budget", "kind": "pyfunc", "module": "hooktest_budget", "func": "budget", "timeoutSec": 180, "expect": {"returns": {"over": [], "restored": true}}}
+{"id": "p2.gatefuzz.crash.selfcheck.budget", "kind": "pyfunc", "module": "hooktest_budget", "func": "budget", "kwargs": {"cap": 1}, "timeoutSec": 180, "expect": {"returns": {"over": [], "restored": true}}, "expectFail": true, "failRegex": "^returns\\.over: \\['total \\d+ > cap 1'\\] != \\[\\]$"}
+{"id": "p2.gatefuzz.crash.imports.fuzz", "kind": "ast", "files": "scripts/hooktest_fuzzcrash.py", "rule": "imports_within", "value": ["importlib", "os", "random", "subprocess", "sys", "time", "rg_gate"], "expect": {}}
+{"id": "p2.gatefuzz.crash.imports.budget", "kind": "ast", "files": "scripts/hooktest_budget.py", "rule": "imports_within", "value": ["importlib", "os", "sys", "time"], "expect": {}}
+{"id": "p2.gatefuzz.crash.sentinel", "kind": "pyfunc", "module": "hooktest_fuzzcrash", "func": "crash", "kwargs": {"n": 10}, "expect": {"returns": {"bad": ["sentinel"]}}, "expectFail": true, "failRegex": "^returns\\.bad: \\[\\] != \\['sentinel'\\]$"}

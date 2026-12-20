@@ -1,0 +1,107 @@
+{
+  "rules": [
+    {
+      "label": "^investigate:",
+      "reply": {
+        "findings": "- mock finding (src/A.java:1)",
+        "openQuestions": []
+      }
+    },
+    {
+      "label": "^write r\\d+$",
+      "reply": {
+        "written": true,
+        "bytes": 120,
+        "path": ".sdlc/mock/01-analysis.rN.md"
+      }
+    },
+    {
+      "label": "^evaluate r1:",
+      "reply": {
+        "scores": [
+          {
+            "key": "completeness",
+            "score": 70,
+            "gaps": [
+              "completeness gap"
+            ]
+          },
+          {
+            "key": "evidence",
+            "score": 70,
+            "gaps": [
+              "evidence gap"
+            ]
+          },
+          {
+            "key": "clarity",
+            "score": 70,
+            "gaps": [
+              "clarity gap"
+            ]
+          },
+          {
+            "key": "scope",
+            "score": 70,
+            "gaps": [
+              "scope gap"
+            ]
+          },
+          {
+            "key": "risk",
+            "score": 70,
+            "gaps": [
+              "risk gap"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "^evaluate r\\d+:",
+      "reply": {
+        "scores": [
+          {
+            "key": "completeness",
+            "score": 92,
+            "gaps": [
+              "completeness gap"
+            ]
+          },
+          {
+            "key": "evidence",
+            "score": 92,
+            "gaps": [
+              "evidence gap"
+            ]
+          },
+          {
+            "key": "clarity",
+            "score": 92,
+            "gaps": [
+              "clarity gap"
+            ]
+          },
+          {
+            "key": "scope",
+            "score": 92,
+            "gaps": [
+              "scope gap"
+            ]
+          },
+          {
+            "key": "risk",
+            "score": 92,
+            "gaps": [
+              "risk gap"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "^copy final document$",
+      "reply": "ok"
+    }
+  ]
+}

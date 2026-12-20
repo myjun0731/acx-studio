@@ -1,0 +1,255 @@
+{
+  "args": {
+    "dir": ".sdlc/mock",
+    "quality": {
+      "level": "high"
+    }
+  },
+  "calls": [
+    {
+      "agentType": "dev-toolkit:architect",
+      "effort": null,
+      "label": "approach:mvp",
+      "model": null,
+      "parent": null,
+      "phase": "Approaches",
+      "reply": "rule#0:throw",
+      "schema": true,
+      "seq": 0,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": "dev-toolkit:architect",
+      "effort": null,
+      "label": "approach:scale",
+      "model": null,
+      "parent": null,
+      "phase": "Approaches",
+      "reply": "rule#1",
+      "schema": true,
+      "seq": 1,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": "dev-toolkit:architect",
+      "effort": null,
+      "label": "approach:risk",
+      "model": null,
+      "parent": null,
+      "phase": "Approaches",
+      "reply": "rule#1",
+      "schema": true,
+      "seq": 2,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "approach:mvp(generic)",
+      "model": null,
+      "parent": null,
+      "phase": "Approaches",
+      "reply": "rule#1",
+      "schema": true,
+      "seq": 3,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "write r1",
+      "model": null,
+      "parent": null,
+      "phase": "Write",
+      "reply": "rule#2",
+      "schema": true,
+      "seq": 4,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r1:skeptic",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 5,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r1:next-step",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 6,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r1:stakeholder",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 7,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "write r2",
+      "model": null,
+      "parent": null,
+      "phase": "Write",
+      "reply": "rule#2",
+      "schema": true,
+      "seq": 8,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r2:skeptic",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#4",
+      "schema": true,
+      "seq": 9,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r2:next-step",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#4",
+      "schema": true,
+      "seq": 10,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r2:stakeholder",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#4",
+      "schema": true,
+      "seq": 11,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "extract task list",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Finalize",
+      "reply": "rule#5",
+      "schema": true,
+      "seq": 12,
+      "type": "agent",
+      "workflow": null
+    }
+  ],
+  "error": null,
+  "logs": [
+    "Goal: weighted mean ≥ 85, per-criterion floor ≥ 70, 0 must-have item(s), 3 judge(s), at most 5 round(s)",
+    "approach:mvp architect skipped (exception) — falling back to generic",
+    "3 approach(es)",
+    "r1: score 70 (lowest criterion 70) → below target",
+    "r2: score 92 (lowest criterion 92) → passed",
+    "2 task(s) extracted"
+  ],
+  "missing": [],
+  "phases": [
+    "Approaches",
+    "Finalize"
+  ],
+  "result": {
+    "bestPath": ".sdlc/mock/02-design.r2.md",
+    "bestRound": 2,
+    "criteria": {
+      "implementability": 92,
+      "risk": 92,
+      "soundness": 92,
+      "testability": 92,
+      "traceability": 92
+    },
+    "error": null,
+    "floor": 70,
+    "gaps": "[traceability 92 pts] Traceability — every REQ/AC in the analysis document is linked to design elements, tasks (TASK), and tests (TC) with nothing missing\n  - traceability gap\n[soundness 92 pts] Structural soundness — components, data model, and interfaces fit existing code conventions, with a rationale for the choice over alternatives\n  - soundness gap\n[implementability 92 pts] Implementability — tasks are concrete at the file level with clear dependencies and order, and each task can be carried out and checked independently\n  - implementability gap\n[testability 92 pts] Testability — every AC has defined test cases, kind, location, and run command\n  - testability gap\n[risk 92 pts] Risk management — risks, mitigation, rollback, and compatibility/migration considerations are covered\n  - risk gap",
+    "history": [
+      {
+        "criteria": {
+          "implementability": 70,
+          "risk": 70,
+          "soundness": 70,
+          "testability": 70,
+          "traceability": 70
+        },
+        "min": 70,
+        "passed": false,
+        "path": ".sdlc/mock/02-design.r1.md",
+        "round": 1,
+        "score": 70
+      },
+      {
+        "criteria": {
+          "implementability": 92,
+          "risk": 92,
+          "soundness": 92,
+          "testability": 92,
+          "traceability": 92
+        },
+        "min": 92,
+        "passed": true,
+        "path": ".sdlc/mock/02-design.r2.md",
+        "round": 2,
+        "score": 92
+      }
+    ],
+    "minCriterion": 92,
+    "mustHave": [],
+    "passed": true,
+    "path": ".sdlc/mock/02-design.md",
+    "phase": "design",
+    "rounds": 2,
+    "score": 92,
+    "stopReason": "passed",
+    "target": 85,
+    "taskCount": 2,
+    "tasksPath": ".sdlc/mock/02-tasks.json"
+  },
+  "schema": "wfmock.trace.v1",
+  "source": {
+    "commit": "b5af3c8064161a2d5e64d086d926481ed196c4bc",
+    "sha256": "e09f100a05e73cedf47f156b1df276be129be3fc69c65a7a7572ba8d95310780"
+  },
+  "status": "ok",
+  "workflow": "plugins/sdlc/workflows/design.js"
+}

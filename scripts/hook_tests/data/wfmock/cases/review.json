@@ -1,0 +1,12 @@
+{
+  "workflow": "plugins/sdlc/workflows/review.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "fix": true,
+    "testCmd": "make test"
+  },
+  "replies": "replies/review",
+  "golden": "golden/review.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

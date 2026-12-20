@@ -1,0 +1,114 @@
+{
+  "rules": [
+    {
+      "type": "workflow",
+      "workflow": "^sdlc:implement$",
+      "times": 1,
+      "reply": {
+        "buildOk": true,
+        "done": 1,
+        "total": 2,
+        "failed": [
+          "TASK-02"
+        ],
+        "testCmd": "make test",
+        "tasks": [
+          {
+            "id": "TASK-01",
+            "status": "done",
+            "changedFiles": [
+              "src/A.java"
+            ]
+          },
+          {
+            "id": "TASK-02",
+            "status": "failed",
+            "changedFiles": []
+          }
+        ]
+      }
+    },
+    {
+      "type": "workflow",
+      "workflow": "^sdlc:implement$",
+      "reply": {
+        "buildOk": true,
+        "done": 1,
+        "total": 1,
+        "failed": [],
+        "tasks": [
+          {
+            "id": "TASK-02",
+            "status": "done",
+            "changedFiles": [
+              "db/q.sql",
+              "db/migration/V2__add.sql"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "workflow",
+      "workflow": "^sdlc:test$",
+      "times": 1,
+      "reply": {
+        "mode": "full",
+        "passed": false,
+        "planFailed": false,
+        "writeFailed": false,
+        "partialWrite": false
+      }
+    },
+    {
+      "type": "workflow",
+      "workflow": "^sdlc:test$",
+      "reply": {
+        "mode": "verify",
+        "passed": true
+      }
+    },
+    {
+      "type": "workflow",
+      "workflow": "^sdlc:review$",
+      "times": 1,
+      "reply": {
+        "confirmed": 1,
+        "fixed": 0,
+        "unresolvedHigh": 1,
+        "testsPass": true
+      }
+    },
+    {
+      "type": "workflow",
+      "workflow": "^sdlc:review$",
+      "reply": {
+        "confirmed": 1,
+        "fixed": 1,
+        "unresolvedHigh": 0,
+        "testsPass": true
+      }
+    },
+    {
+      "type": "workflow",
+      "workflow": "^data-db:sql-db-audit$",
+      "throw": "workflow 'data-db:sql-db-audit' failed"
+    },
+    {
+      "type": "workflow",
+      "workflow": "^dev-toolkit:",
+      "reply": "# augmentation (mock)\n"
+    },
+    {
+      "type": "workflow",
+      "workflow": "^sdlc:report$",
+      "reply": {
+        "phase": "report",
+        "path": ".sdlc/mock/REPORT.md",
+        "written": true,
+        "error": null,
+        "report": ""
+      }
+    }
+  ]
+}

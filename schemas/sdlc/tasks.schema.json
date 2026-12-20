@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tasks.schema.json",
+  "title": "acx sdlc task list (02-tasks.json)",
+  "description": "Started from act tasks.v1 (4bbb6a1, docs/prd-ecosystem/schemas/tasks.v1.schema.json); acx design 4.4. Readers default kind to edit and executor to workflow when left out; acx writers always fill both. The design stage's task list, <dir>/02-tasks.json, read by sdlc:implement (REQ-017, design 2.2). kind and executor say who does a task: implement.js runs only kind edit with executor workflow (both are the defaults when left out) and returns every other task id in sessionTasks for the session (AC-017-1). Mapping of the Phase 2 approved patches to the field values (AC-017-3, ADR-T8): D-2c-P #1 -> kind gate, D-2c-P #3 -> kind spike, D-2d-P #8 -> kind manual, D-2d-P #9 -> executor session.",
+  "type": "object",
+  "required": [
+    "tasks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "buildCmd": {
+      "description": "Build command candidate for the Build phase.",
+      "type": "string",
+      "pattern": "^[^\\r\\n]*$"
+    },
+    "testCmd": {
+      "description": "Full regression command; implement.js puts it on each wave checkpoint unless args.checkpointCmd is given (AC-017-4).",
+      "type": "string",
+      "pattern": "^[^\\r\\n]*$"
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "files"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^TASK-[A-Za-z0-9][A-Za-z0-9-]*$"
+          },
+          "tokens": {
+            "description": "Estimated planning tokens for this task, separate from provider billing.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "files": {
+            "description": "Target files; tasks of one wave never share a file.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dependsOn": {
+            "description": "Ids of tasks that must finish first. A dependency on a session task is not waited for by implement.js.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "acceptance": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "details": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "edit: code or document change (default). spike: an investigation whose result decides later tasks' inputs. gate: a checkpoint or verification decision between waves. manual: a check that needs a person.",
+            "enum": [
+              "edit",
+              "spike",
+              "gate",
+              "manual"
+            ]
+          },
+          "executor": {
+            "description": "workflow: implement.js runs it (default). session: the session does it, even an edit.",
+            "enum": [
+              "workflow",
+              "session"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "workflow": "plugins/review/workflows/review-changes.js",
+  "args": {
+    "target": "feature/x",
+    "roster": {
+      "review.lang.java/agent": "lang-toolkit:java-reviewer"
+    },
+    "untrusted": [
+      "lang-toolkit"
+    ]
+  },
+  "replies": "replies/review-changes-guard",
+  "prompts": "^(Verify:|Write report$)",
+  "note": "M2 fixture: the java lane is bound to lang-toolkit:java-reviewer, but the route plan listed lang-toolkit in untrusted (a plugin of another marketplace reuses the name), so its finding is wrapped like any external one"
+}

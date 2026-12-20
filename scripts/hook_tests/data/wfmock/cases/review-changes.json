@@ -1,0 +1,9 @@
+{
+  "workflow": "plugins/review/workflows/review-changes.js",
+  "args": {
+    "target": "feature/x"
+  },
+  "replies": "replies/review-changes",
+  "golden": "golden/review-changes.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

@@ -1,0 +1,847 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "state.schema.json",
+  "title": "runguard state v2",
+  "description": "Snapshot of one session's current run (<act>/sessions/<sk>/state.json). Written atomically under the session lock; events.jsonl is the audit log. v2 (runguard 0.3.0) only adds optional fields to v1; state.v1.schema.json is the frozen v1 copy. runguard 0.4.0 adds the optional workspace fields (chain.agents[], units[]) and keeps schemaVersion 2. The top level is open: keys this version does not know are preserved by the writer (forward compatibility).",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "owner",
+    "run",
+    "circuitBreaker",
+    "exitCriteria",
+    "exitCriteriaSeq",
+    "progress",
+    "units",
+    "escalation",
+    "meta"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2,
+      "description": "State schema version. Higher versions are not written by this runguard; v0 and v1 states are migrated on the next commit (v1 -> v2 changes only this value)."
+    },
+    "owner": {
+      "const": "runguard"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "sessionId",
+        "status",
+        "phase",
+        "sdlcSlug"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{12}$",
+          "description": "sha1(session_id + createdAt + pid)[:12]."
+        },
+        "createdAt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 8601 timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 8601 timestamp."
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "blocked",
+            "partial",
+            "completed",
+            "escalated"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "unknown",
+            "implementation",
+            "test",
+            "review",
+            "deliver"
+          ]
+        },
+        "sdlcSlug": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        }
+      }
+    },
+    "circuitBreaker": {
+      "type": "object",
+      "required": [
+        "mode",
+        "maxRetries",
+        "sameErrorThreshold",
+        "noProgressCycles",
+        "maxConsecutiveBlocks",
+        "requiredSignals",
+        "turnStartSeq",
+        "lastStopSeq",
+        "lastPromptSeq",
+        "retryCount",
+        "errorSignatures",
+        "consecutiveBlocks",
+        "noProgressCount",
+        "lastVector",
+        "agents"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "off",
+            "observe",
+            "block"
+          ]
+        },
+        "maxRetries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "sameErrorThreshold": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 7
+        },
+        "noProgressCycles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "maxConsecutiveBlocks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "requiredSignals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "items": {
+            "enum": [
+              "testsPass",
+              "buildOk",
+              "lintOk",
+              "unresolvedHigh",
+              "checkRefs",
+              "checkSkills",
+              "uiTestsPass"
+            ]
+          }
+        },
+        "turnStartSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Seq at which the current turn started. Only signals stamped after it count (ADR-010)."
+        },
+        "lastStopSeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastPromptSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Seq of the last UserPromptSubmit (run scope only)."
+        },
+        "retryCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errorSignatures": {
+          "type": "object",
+          "description": "Map: 12-hex error signature -> seq list of the events that produced it (latest 8, at most 50 signatures)."
+        },
+        "consecutiveBlocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "noProgressCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastVector": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{12}$"
+        },
+        "agents": {
+          "type": "object",
+          "description": "Map: agent_id -> per-agent scope {updatedAt, turnStartSeq, lastStopSeq, retryCount, consecutiveBlocks, noProgressCount, errorSignatures, lastVector, signals, signalsSeq}. At most breaker.maxAgents entries."
+        }
+      }
+    },
+    "exitCriteria": {
+      "type": "object",
+      "required": [
+        "testsPass",
+        "buildOk",
+        "lintOk",
+        "unresolvedHigh",
+        "checkRefs",
+        "checkSkills"
+      ],
+      "properties": {
+        "testsPass": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "buildOk": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lintOk": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "unresolvedHigh": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Count of unresolved high-severity review findings; 0 passes."
+        },
+        "checkRefs": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "checkSkills": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "uiTestsPass": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "description": "Latest exit-criteria signals for the run; null = never observed."
+    },
+    "exitCriteriaSeq": {
+      "type": "object",
+      "description": "Map: signal id -> seq of the event that last updated it (ADR-010). Missing key = seq 0 (stale)."
+    },
+    "progress": {
+      "type": "object",
+      "required": [
+        "editDigest",
+        "editCount",
+        "recentFingerprints"
+      ],
+      "properties": {
+        "editDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{12}$"
+        },
+        "editCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recentFingerprints": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{12}$"
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "description": "Most recent record.maxUnits agent/workflow units (record.maxUnits is clamped to 500).",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": [
+          "unitId",
+          "depth",
+          "parentId",
+          "kind",
+          "name",
+          "model",
+          "tokensLastRequest",
+          "loopState",
+          "startedAt",
+          "endedAt",
+          "exitReason"
+        ],
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "depth": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "workflow"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tokensLastRequest": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Tokens of the last API request only, not a total."
+          },
+          "loopState": {
+            "enum": [
+              "running",
+              "done",
+              "failed",
+              "blocked",
+              "launched"
+            ],
+            "description": "\"launched\" marks a Workflow unit started asynchronously (response status async_launched); it carries runId/taskId and endedAt stays null until the run is resolved."
+          },
+          "runId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Workflow run id, set for Workflow units (optional, additive in v1)."
+          },
+          "taskId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Workflow task id, set for Workflow units (optional, additive in v1)."
+          },
+          "startedAt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "ISO 8601 timestamp."
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exitReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "description": "agent_id of the subagent this Agent/Task call started, copied from its chain.agents link (optional, v2)."
+          },
+          "parentApprox": {
+            "enum": [
+              "paired",
+              "ambiguous",
+              "workflow",
+              "none",
+              null
+            ],
+            "description": "How the parent link was found: paired, ambiguous, workflow or none (optional, v2)."
+          },
+          "inputHash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "sha256(type, normalized prompt, git HEAD)[:16]; null when HEAD is unknown (optional, v2). The prompt itself is never stored."
+          },
+          "sideEffects": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Edit and shell tool calls attributed to this unit's subagent (optional, v2)."
+          },
+          "workspace": {
+            "type": "object",
+            "required": [
+              "kind",
+              "rel",
+              "plan"
+            ],
+            "additionalProperties": false,
+            "description": "Worktree the unit's subagent ran in, copied from its chain.agents link, and the rollback plan /runguard:rollback shows (never runs): zero or two argv lists (optional, v2; runguard 0.4.0).",
+            "properties": {
+              "kind": {
+                "const": "worktree"
+              },
+              "rel": {
+                "type": "string",
+                "pattern": "^\\.claude/worktrees/(?!\\.{1,2}$)[A-Za-z0-9._-]{1,64}$",
+                "description": "Worktree path relative to the project root, \"/\" separated; \".\" and \"..\" alone are rejected."
+              },
+              "plan": {
+                "type": "array",
+                "maxItems": 2,
+                "anyOf": [
+                  {
+                    "maxItems": 0
+                  },
+                  {
+                    "minItems": 2
+                  }
+                ],
+                "description": "Empty, or exactly two argv lists: [git -C <rel> status --porcelain] and [git worktree remove <rel>]. One list alone is invalid (anyOf: 0 items, or 2 items with maxItems 2).",
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "escalation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "reason",
+        "at",
+        "scope",
+        "agentId"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "sameError",
+            "noProgress",
+            "maxRetries",
+            "cycle"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ISO 8601 timestamp."
+        },
+        "scope": {
+          "enum": [
+            "run",
+            "agent"
+          ]
+        },
+        "agentId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "lastSeq",
+        "eventsFile",
+        "gitignoreHintShown",
+        "errorsLogOffset"
+      ],
+      "properties": {
+        "lastSeq": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Last seq assigned in this session; seq is session-monotonic across runs."
+        },
+        "eventsFile": {
+          "type": "string",
+          "pattern": "^runs/[0-9a-f]{12}/events\\.jsonl$",
+          "description": "Relative to the session directory."
+        },
+        "gitignoreHintShown": {
+          "type": "boolean"
+        },
+        "errorsLogOffset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "writer": {
+          "type": "string",
+          "pattern": "^runguard [0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "runguard version that wrote this state, stamped on every commit (optional, v2)."
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "description": "Agent call chain of the current run (optional, v2). Reset with every new run; holds identifiers only, never prompt or result text.",
+      "properties": {
+        "pending": {
+          "type": "array",
+          "maxItems": 50,
+          "description": "PreToolUse Agent/Task/Workflow calls not yet paired with a SubagentStart (at most 50, oldest dropped first; entries expire after 120 seconds).",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "caller",
+              "type",
+              "promptId",
+              "toolUseId",
+              "inputHash",
+              "at"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "agent",
+                  "workflow"
+                ]
+              },
+              "caller": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "description": "agent_id of the calling subagent; null for the main session."
+              },
+              "type": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/@-]{1,128}$",
+                "description": "subagent_type (agent) or workflow name."
+              },
+              "promptId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "toolUseId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "inputHash": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1,
+                "description": "ISO 8601 timestamp."
+              }
+            }
+          }
+        },
+        "agents": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Started subagents and their parent links (at most 100, oldest dropped first).",
+          "items": {
+            "type": "object",
+            "required": [
+              "agentId",
+              "type",
+              "unitId",
+              "parentId",
+              "depth",
+              "approx",
+              "inputHash",
+              "sideEffects",
+              "at"
+            ],
+            "properties": {
+              "agentId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "type": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:/@-]{1,128}$"
+              },
+              "unitId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "description": "tool_use_id of the Agent/Task call that started it (the unit id)."
+              },
+              "parentId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "depth": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 64
+              },
+              "caller": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Za-z0-9_-]{1,128}$",
+                "description": "agent_id of the calling subagent, copied from the paired chain.pending item; null for the main session (optional; written since runguard 0.3.0)."
+              },
+              "approx": {
+                "enum": [
+                  "paired",
+                  "ambiguous",
+                  "workflow",
+                  "none"
+                ]
+              },
+              "inputHash": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "sideEffects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1,
+                "description": "ISO 8601 timestamp."
+              },
+              "workspace": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "rel"
+                ],
+                "additionalProperties": false,
+                "description": "Worktree the subagent started in, when its hook cwd is a project worktree (optional, v2; runguard 0.4.0).",
+                "properties": {
+                  "kind": {
+                    "const": "worktree"
+                  },
+                  "rel": {
+                    "type": "string",
+                    "pattern": "^\\.claude/worktrees/(?!\\.{1,2}$)[A-Za-z0-9._-]{1,64}$",
+                    "description": "Worktree path relative to the project root, \"/\" separated; \".\" and \"..\" alone are rejected."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "required": [
+        "approxTotal",
+        "warned"
+      ],
+      "description": "Approximate token total of Agent/Task results in the current run (optional, v2).",
+      "properties": {
+        "approxTotal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warned": {
+          "type": "boolean"
+        }
+      }
+    },
+    "counters": {
+      "type": "object",
+      "required": [
+        "wouldBlock"
+      ],
+      "description": "Run-scope counters (optional, v2).",
+      "properties": {
+        "wouldBlock": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Breaker decisions that would have blocked in observe mode."
+        }
+      }
+    },
+    "stopFailure": {
+      "type": "object",
+      "description": "StopFailure hook records (optional, v2; runguard 0.6.0, D-3-20). Only the error code and the lengths of error_details and last_assistant_message are kept, never their text. An error value outside the known set is counted as unknown.",
+      "properties": {
+        "counts": {
+          "type": "object",
+          "description": "StopFailure turns per error code (keys limited to the known error codes; an unknown error value is counted under unknown).",
+          "additionalProperties": false,
+          "properties": {
+            "authentication_failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "oauth_org_not_allowed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "account_on_hold": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "verification_required": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "billing_error": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rate_limit": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "overloaded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_request": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "model_not_found": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "server_error": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unknown": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cloud_credential_error": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "last": {
+          "type": "object",
+          "required": [
+            "code",
+            "detailsLen",
+            "messageLen",
+            "at"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "authentication_failed",
+                "oauth_org_not_allowed",
+                "account_on_hold",
+                "verification_required",
+                "billing_error",
+                "rate_limit",
+                "overloaded",
+                "invalid_request",
+                "model_not_found",
+                "server_error",
+                "unknown",
+                "max_output_tokens",
+                "cloud_credential_error"
+              ]
+            },
+            "detailsLen": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Length of error_details in characters; null when it was missing or not a string."
+            },
+            "messageLen": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Length of last_assistant_message in characters; null when it was missing or not a string."
+            },
+            "at": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ISO 8601 timestamp of the hook call."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "workflow": "plugins/sdlc/workflows/review.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "fix": true,
+    "testCmd": "make test"
+  },
+  "replies": "replies/review-cap16",
+  "note": "AC-026-2 fixture: 20 changed files of 20 reviewable types, every review dimension reports 20 findings (80 verifiers in one pipeline)"
+}

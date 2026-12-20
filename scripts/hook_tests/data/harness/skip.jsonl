@@ -1,0 +1,3 @@
+{"id": "fx.skip.cmd", "kind": "cmd", "argv": ["python", "-c", "print('SKIP no-symlink')"], "skipWhen": "\\ASKIP no-symlink\\s*\\Z", "expect": {"exit": 0, "stdoutRegex": "^(SKIP no-symlink|SEC ok=1 bad=0)$"}}
+{"id": "fx.skip.pyfunc", "kind": "pyfunc", "module": "json", "func": "loads", "args": ["{"], "skipWhen": "^raised JSONDecodeError: Expecting", "expect": {"returns": {"a": 1}}}
+{"id": "fx.skip.nomatch", "kind": "cmd", "argv": ["python", "-c", "print('ran')"], "skipWhen": "\\ASKIP no-symlink\\s*\\Z", "expect": {"exit": 0, "stdoutRegex": "^ran$"}}

@@ -1,0 +1,18 @@
+{"id": "p2.mask.neg.kvupper1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["FOO=1 BAR=2 cmd", 200], "expect": {"returns": "FOO=*** BAR=2 cmd"}}
+{"id": "p2.mask.neg.kvupper2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x NODE_OPTIONS=--max-old y", 200], "expect": {"returns": "x NODE_OPTIONS=--max-old y"}}
+{"id": "p2.mask.neg.kvupper3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x PASSAGE=1 y", 200], "expect": {"returns": "x PASSAGE=1 y"}}
+{"id": "p2.mask.neg.kvupper4", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x KEYBOARD=us y", 200], "expect": {"returns": "x KEYBOARD=us y"}}
+{"id": "p2.mask.neg.kvupper5", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x MONKEY=1 y", 200], "expect": {"returns": "x MONKEY=*** y"}}
+{"id": "p2.mask.neg.sshpass1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sshpass -f pwfile ssh h", 200], "expect": {"returns": "sshpass -f pwfile ssh h"}}
+{"id": "p2.mask.neg.sshpass2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sshpass -e ssh h", 200], "expect": {"returns": "sshpass -e ssh h"}}
+{"id": "p2.mask.neg.sshpass3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["ssh -p 2222 h", 200], "expect": {"returns": "ssh -p 2222 h"}}
+{"id": "p2.mask.neg.registry1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["docker run -p 8080:80 img", 200], "expect": {"returns": "docker run -p 8080:80 img"}}
+{"id": "p2.mask.neg.registry2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["docker login -u u --password-stdin", 200], "expect": {"returns": "docker login -u u --password-stdin"}}
+{"id": "p2.mask.neg.registry3", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["docker logs -p x", 200], "expect": {"returns": "docker logs -p x"}}
+{"id": "p2.mask.neg.cookie1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["echo cookies are good", 200], "expect": {"returns": "echo cookies are good"}}
+{"id": "p2.mask.neg.cookie2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["curl --cookie-jar jar.txt x", 200], "expect": {"returns": "curl --cookie-jar jar.txt x"}}
+{"id": "p2.mask.neg.urlcred1", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["git clone https\u003a//host/r@v1", 200], "expect": {"returns": "git clone https\u003a//host/r@v1"}}
+{"id": "p2.mask.neg.urlcred2", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["git clone ssh\u003a//git@host:22/r", 200], "expect": {"returns": "git clone ssh\u003a//git@host:22/r"}}
+{"id": "p2.mask.neg.extra.sshpassport", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["sshpass -f pwfile ssh -p 2222 h", 200], "expect": {"returns": "sshpass -f pwfile ssh -p *** h"}}
+{"id": "p2.mask.neg.extra.cookiespan", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["curl -H \"Cookie: sid=a\" -d \"q=1\"", 200], "expect": {"returns": "curl -H \"Cookie: sid=***\" -d \"q=***\""}}
+{"id": "p2.mask.neg.sentinel", "kind": "pyfunc", "module": "rg_mask", "func": "summarize", "args": ["x KEYBOARD=us y", 200], "expect": {"returns": "x KEYBOARD=*** y"}, "expectFail": true, "failRegex": "^returns: 'x KEYBOARD=us y' != 'x KEYBOARD=\\*\\*\\* y'$"}

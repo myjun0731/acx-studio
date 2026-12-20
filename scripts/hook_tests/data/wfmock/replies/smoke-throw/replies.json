@@ -1,0 +1,7 @@
+{
+  "note": "every agent() and workflow() rejects. Target, not yet asserted by any case: the failure path should end in a result, not an exception (most wf-* smoke workflows still throw; see the wf-*.json notes)",
+  "rules": [
+    {"type": "agent", "throw": "mock agent failure"},
+    {"type": "workflow", "throw": "mock workflow failure"}
+  ]
+}

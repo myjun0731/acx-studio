@@ -1,0 +1,12 @@
+{
+  "budget": 12000,
+  "limit": 2,
+  "policy": {
+    "totalUSD": 2,
+    "perCallUSD": 0.5
+  },
+  "crossReview": {
+    "enabled": true,
+    "allowExternal": false
+  }
+}

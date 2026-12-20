@@ -1,0 +1,8 @@
+{
+  "workflow": "plugins/review/workflows/review-changes.js",
+  "args": {
+    "target": "feature/x"
+  },
+  "replies": "replies/review-changes-cap16",
+  "note": "AC-026-2 fixture: 20 changed files of 20 types, every reviewer reports 2 findings (20 reviewers, 40 verifiers in one pipeline)"
+}

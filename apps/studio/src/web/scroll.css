@@ -1,0 +1,128 @@
+/* ACX Studio · 스크롤 구조 + Windows Chrome 스크롤바. main.tsx에서 dashboard.css 다음(맨 마지막)에 import.
+   원칙: 페이지(body)는 스크롤하지 않고, main·sidebar·dialog 안쪽 div만 각각 스크롤한다.
+   특이성은 dashboard.css와 같은 `.app …` 수준이며 로드 순서로 이긴다. !important 미사용. */
+
+/* ---------- 1. 앱 골격: 100dvh flex column ---------- */
+html,body,#root{height:100%}
+html,body{margin:0;overflow:hidden}
+.app{
+ --sb:14px;--sb-s:10px;--sb-thumb:#8497b3;--sb-thumb-h:#667c9d;--sb-track:rgba(194,205,220,.38);
+ height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.app[data-compact=true]{--sb:12px}
+
+/* 고정 행: 상단바 · 오류 · 전역 문제 */
+.app .topbar{position:relative;top:auto;flex:0 0 auto;min-width:0}
+.app>:is(.error-box,.banner){flex:0 0 auto;margin:10px clamp(12px,3vw,48px) 20px;max-height:min(30dvh,180px);overflow:auto;overscroll-behavior:contain}
+
+/* layout: 남은 높이만 차지(min-height 0). 자식은 stretch → 각자 스크롤 */
+.app .layout{position:relative;flex:1 1 0;min-height:0;display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden}
+.app[data-sidebar=false] .layout{grid-template-columns:minmax(0,1fr)}
+
+/* 사이드바 독립 스크롤 (sticky/calc 높이 제거). 오른쪽 여백은 그림자·스크롤바 자리 */
+.app .sidebar{position:relative;top:auto;height:auto;min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:18px 6px 32px 18px}
+.app .sidebar :is(.pins,.run-list){padding:4px 12px 14px 4px}
+.app .side-filters{padding-right:12px}
+.app .sidebar .search{padding-right:12px}
+
+/* 본문 독립 스크롤. 하단 여백으로 마지막 카드 그림자가 잘리지 않게 한다 */
+.app .main{min-height:0;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:20px;scroll-behavior:auto;padding-bottom:calc(var(--pad) + 64px)}
+.app .main:focus{outline:none}
+.app .main:focus-visible{outline:3px solid var(--accent);outline-offset:-5px}
+.app .panel,.app .acx-tools{min-width:0}
+
+/* 중첩 스크롤 제거: 문서 본문은 main 스크롤을 쓴다 (휠 갇힘 방지) */
+.app .doc-body{max-height:none;overflow-x:auto;overflow-y:visible}
+.app :is(pre,.toolcard pre){max-width:100%;overflow-x:auto}
+.app .attention>div{overscroll-behavior:auto}
+
+/* 스킬 목록: 마지막 항목 그림자와 '더 보기' 사이 간격 */
+.app .acx-tools .skill-list{padding:6px 10px 18px 4px;margin-bottom:0}
+.app .acx-tools .toolcard .more{margin:4px auto 12px}
+
+/* 긴 문자열 */
+.app :is(.run-slug,.run-req,.node-title,.node-id,.skill-name,.skill-full,.handoff,.problems li,.kv dd,.request,.run-header h1,.dash-title h2,.jump b,.jump span){min-width:0;overflow-wrap:anywhere}
+.app .run-top>*{min-width:0}
+.app .run-header{flex-wrap:wrap;min-width:0}
+
+/* ---------- 2. dialog: 바깥 overflow hidden / 안쪽 div만 스크롤 ---------- */
+.app dialog.dash-modal{overflow:hidden;overscroll-behavior:contain;max-width:calc(100vw - 20px)}
+.app dialog.dash-modal[open]{display:flex;flex-direction:column;min-height:0}
+.app dialog.dash-modal .modal-body{flex:1 1 auto;min-height:0;min-width:0;align-content:start;grid-template-columns:minmax(0,1fr);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding:12px 0 24px;padding:0 14px 24px 24px}
+.app dialog.dash-modal :is(.pref-list label,.presets label,.jump){min-width:0;overflow-wrap:anywhere}
+
+/* ---------- 3. Windows Chrome 스크롤바 (WebKit) ----------
+   화살표 버튼 제거, 둥근 thumb. 휠·키보드·드래그는 그대로 동작한다. */
+.app ::-webkit-scrollbar{width:var(--sb);height:var(--sb);background:transparent}
+.app ::-webkit-scrollbar-button,.app ::-webkit-scrollbar-button:single-button{display:none;width:0;height:0}
+.app ::-webkit-scrollbar-corner,.app ::-webkit-resizer{background:transparent}
+.app ::-webkit-scrollbar-track{background:var(--sb-track);border:3px solid transparent;background-clip:padding-box;border-radius:999px}
+.app ::-webkit-scrollbar-track:vertical{margin-block:6px}
+.app ::-webkit-scrollbar-track:horizontal{margin-inline:6px}
+.app ::-webkit-scrollbar-thumb{background-color:var(--sb-thumb);background-image:linear-gradient(135deg,rgba(255,255,255,.38),transparent 55%);border:3px solid transparent;background-clip:padding-box;border-radius:999px;min-height:44px;min-width:44px}
+.app ::-webkit-scrollbar-thumb:hover{background-color:var(--sb-thumb-h)}
+.app ::-webkit-scrollbar-thumb:active{background-color:var(--accent)}
+/* dialog: 둥근 모서리(24px) 곡선을 피해 track을 안쪽으로 */
+.app dialog.dash-modal .modal-body::-webkit-scrollbar-track:vertical{margin-block:20px}
+/* 중첩 영역은 더 얇게 */
+.app :is(.attention>div,.doc-body,pre,.banner,.error-box,.tabs,.acx-tools .toolnav)::-webkit-scrollbar{width:var(--sb-s);height:var(--sb-s)}
+.app :is(.attention>div,.doc-body,pre,.banner,.error-box,.tabs,.acx-tools .toolnav)::-webkit-scrollbar-thumb{border-width:2px}
+
+/* Chrome이 ::-webkit-scrollbar를 지원하지 않는 엔진의 대체 (Chrome 121+는 scrollbar-*가 webkit 스타일을 덮으므로 여기서만 사용) */
+@supports not selector(::-webkit-scrollbar){
+ .app *{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}
+}
+
+/* ---------- 4. 좁은 화면 · drawer ---------- */
+@media (max-width:800px){
+ .app .layout{display:grid;grid-template-columns:minmax(0,1fr)}
+ .app .sidebar,.app[data-sidebar=false] .sidebar{display:none}
+ .app.nav-open .sidebar,.app[data-sidebar=false].nav-open .sidebar{display:block;position:absolute;z-index:30;top:0;bottom:0;left:0;height:auto;width:min(88vw,340px);max-width:100%}
+ .app.nav-open .scrim{position:absolute;inset:0;z-index:25}
+ .app .main{padding-bottom:calc(var(--pad) + 48px)}
+ .app dialog.dash-modal .modal-body{padding:0 8px 20px 16px}
+ .app .tabs,.app .acx-tools .toolnav{padding-block:10px}
+}
+/* 데스크톱 Chrome에서 좁게 줄였을 때 가로 탭 스크롤바를 보이게(터치는 숨김 유지) */
+@media (max-width:800px) and (pointer:fine){
+ .app .tabs,.app .acx-tools .toolnav{scrollbar-width:auto}
+ .app .acx-tools .toolnav::-webkit-scrollbar{display:block}
+}
+/* 320px · 400% 확대 · 낮은 높이 */
+@media (max-width:420px){
+ .app .topbar{flex-wrap:wrap;row-gap:6px}
+ .app .topbar-right{flex-wrap:wrap;margin-left:auto;min-width:0}
+}
+@media (max-height:520px){
+ .app .main{padding-top:12px}
+ .app .dash-title{margin-bottom:10px}
+ .app>:is(.error-box,.banner){max-height:26dvh}
+}
+
+/* ---------- 5. 고대비 · 대비 강화 ---------- */
+@media (prefers-contrast:more){
+ .app{--sb-thumb:#4a5d7a;--sb-thumb-h:#2f4160;--sb-track:rgba(24,35,58,.22)}
+}
+@media (forced-colors:active){
+ .app ::-webkit-scrollbar-track{background-color:Canvas;border-color:Canvas}
+ .app ::-webkit-scrollbar-thumb{background-color:ButtonText;background-image:none;border-color:Canvas}
+ .app ::-webkit-scrollbar-thumb:hover,.app ::-webkit-scrollbar-thumb:active{background-color:Highlight}
+ .app .main:focus-visible{outline-color:Highlight}
+ .app dialog.dash-modal{border:1px solid CanvasText}
+}
+
+.app dialog.dash-modal>div{display:flex;flex-direction:column;min-height:0;min-width:0;max-height:inherit;padding:0;gap:0;overflow:hidden}
+.app .dash-modal .modal-title{position:static;flex:none;padding:18px 24px 14px}
+.app .dash-modal .modal-title h2{min-width:0;overflow-wrap:anywhere}
+.app .dash-modal .modal-title button{flex:none}
+.app dialog.dash-modal .modal-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-top:10px;padding-bottom:26px;margin:0 5px 8px 0}
+.app .modal-body>*{max-width:100%;min-width:0}
+.app .modal-body>input[type=search]{width:100%}
+.app:has(dialog[open]) :is(.main,.sidebar){overflow-y:hidden}
+.app .skill-row:last-child{margin-bottom:0}
+.app .acx-tools .toolcard .more{display:block}
+@media(max-width:800px){
+ .app.nav-open .main{overflow-y:hidden}
+ .app .dash-modal .modal-title{padding:12px 16px}
+ .app .dash-modal .modal-title h2{font-size:18px}
+ .app .layout .sidebar{padding-left:10px}
+}

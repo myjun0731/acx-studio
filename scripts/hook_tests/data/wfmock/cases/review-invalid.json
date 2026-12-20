@@ -1,0 +1,17 @@
+{
+  "workflow": "plugins/sdlc/workflows/review.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "baseRef": "HEAD~1",
+    "fix": true,
+    "testCmd": "make test",
+    "roster": {
+      "Not A Slot": "x:y",
+      "review.security/agent": "x-sec:auditor"
+    }
+  },
+  "replies": "replies/review",
+  "golden": "golden/review.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md",
+  "note": "an invalid args.roster (one bad slot id) is ignored as a whole: built-in roster, same calls as the review golden"
+}

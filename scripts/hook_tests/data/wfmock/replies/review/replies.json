@@ -1,0 +1,146 @@
+{
+  "rules": [
+    {
+      "label": "^changed files$",
+      "reply": {
+        "files": [
+          "src/A.java",
+          "db/mapper/AMapper.xml",
+          "web/app.py"
+        ]
+      }
+    },
+    {
+      "label": "^review:correctness$",
+      "reply": {
+        "findings": [
+          {
+            "file": "src/A.java",
+            "line": 10,
+            "severity": "high",
+            "title": "null deref"
+          },
+          {
+            "file": "src/A.java",
+            "line": 20,
+            "severity": "low",
+            "title": "naming"
+          }
+        ]
+      }
+    },
+    {
+      "label": "^review:",
+      "reply": {
+        "findings": []
+      }
+    },
+    {
+      "label": "^type classification$",
+      "reply": {
+        "files": [
+          {
+            "path": "src/A.java",
+            "type": "java"
+          },
+          {
+            "path": "db/mapper/AMapper.xml",
+            "type": "sql_mapper"
+          },
+          {
+            "path": "web/app.py",
+            "type": "python"
+          }
+        ]
+      }
+    },
+    {
+      "label": "^specialist:java$",
+      "reply": {
+        "findings": [
+          {
+            "file": "src/A.java",
+            "line": 10,
+            "severity": "high",
+            "title": "NPE on empty input"
+          }
+        ]
+      }
+    },
+    {
+      "label": "^specialist:",
+      "reply": {
+        "findings": []
+      }
+    },
+    {
+      "label": "^security \\(always-on\\)$",
+      "reply": {
+        "findings": [
+          {
+            "file": "web/app.py",
+            "line": 3,
+            "severity": "medium",
+            "title": "unvalidated input"
+          }
+        ]
+      }
+    },
+    {
+      "label": "^verify:",
+      "reply": {
+        "refuted": false,
+        "reason": "reproduced"
+      }
+    },
+    {
+      "label": "^semantic duplicate merge$",
+      "reply": {
+        "groups": [
+          [
+            0,
+            2
+          ],
+          [
+            1
+          ],
+          [
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "label": "^fix:",
+      "reply": {
+        "items": [
+          {
+            "n": 1,
+            "fixed": true,
+            "note": "guarded"
+          },
+          {
+            "n": 2,
+            "fixed": true,
+            "note": "guarded"
+          }
+        ]
+      }
+    },
+    {
+      "label": "^retest$",
+      "reply": {
+        "passed": true,
+        "summary": "all green"
+      }
+    },
+    {
+      "label": "^review record$",
+      "reply": {
+        "written": true,
+        "bytes": 120,
+        "path": ".sdlc/mock/05-review.md"
+      }
+    }
+  ]
+}

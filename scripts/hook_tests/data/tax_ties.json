@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "source": "design 6.2 TC-04 tie table; rule order R0>R1>R8>R4>R6>R2>R7>R3, R2 order security>data>infra>agentic-host",
+  "cases": [
+    {"id": 1, "candidates": [{"rule": "R6", "dest": "review"}, {"rule": "R2", "dest": "data-db", "r2": "data"}], "expect": "review"},
+    {"id": 2, "candidates": [{"rule": "R6", "dest": "sdlc"}, {"rule": "R7", "dest": "qa"}], "expect": "sdlc"},
+    {"id": 3, "candidates": [{"rule": "R6", "dest": "research"}, {"rule": "R3", "dest": "build", "stage": "implement"}], "expect": "research"},
+    {"id": 4, "candidates": [{"rule": "R2", "dest": "security", "r2": "security"}, {"rule": "R7", "dest": "review"}], "expect": "security"},
+    {"id": 5, "candidates": [{"rule": "R2", "dest": "data-db", "r2": "data"}, {"rule": "R3", "dest": "review", "stage": "review"}], "expect": "data-db"},
+    {"id": 6, "candidates": [{"rule": "R7", "dest": "build"}, {"rule": "R3", "dest": "qa", "stage": "test"}], "expect": "build"},
+    {"id": 7, "candidates": [{"rule": "R2", "dest": "agentic", "r2": "agentic-host"}, {"rule": "R2", "dest": "infra-devops", "r2": "infra"}, {"rule": "R2", "dest": "data-db", "r2": "data"}, {"rule": "R2", "dest": "security", "r2": "security"}], "expect": "security"},
+    {"id": 8, "candidates": [{"rule": "R2", "dest": "infra-devops", "r2": "infra"}, {"rule": "R2", "dest": "data-db", "r2": "data"}], "expect": "data-db"},
+    {"id": 9, "candidates": [{"rule": "R2", "dest": "security", "r2": "security"}, {"rule": "R6", "dest": "review"}, {"rule": "R3", "dest": "qa", "stage": "test"}], "expect": "review"},
+    {"id": 10, "candidates": [{"rule": "R4", "dest": "lang-toolkit"}, {"rule": "R2", "dest": "security", "r2": "security"}], "expect": "lang-toolkit"},
+    {"id": 11, "candidates": [{"rule": "R3", "dest": "research", "stage": "analyze"}, {"rule": "R3", "dest": "review", "stage": "review"}], "expectError": "r3-ambiguous"},
+    {"id": 12, "candidates": [{"rule": "R3", "dest": "research", "stage": "analyze", "primary": true}, {"rule": "R3", "dest": "review", "stage": "review"}], "expect": "research"}
+  ]
+}

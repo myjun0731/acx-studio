@@ -1,0 +1,3 @@
+{"id": "fx.exact.nonempty", "kind": "pyfunc", "module": "json", "func": "loads", "args": ["{\"a\": 1}"], "expect": {"returnsExact": {}}}
+{"id": "fx.exact.empty", "kind": "pyfunc", "module": "json", "func": "loads", "args": ["{}"], "expect": {"returnsExact": {}}}
+{"id": "fx.exact.vacuous", "kind": "pyfunc", "module": "json", "func": "loads", "args": ["{\"a\": 1}"], "expect": {"returns": {}}}

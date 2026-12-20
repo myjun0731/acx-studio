@@ -1,0 +1,55 @@
+# check_neutral allow list. Format: <rule> <path> max=<n>  # <reason>
+# Only private-ip and home-path can be allowed; private terms never. max is the current count: a new hit above it
+# fails the check again, so raise it only after reading the new line. Review each entry when its file changes.
+
+# Home-lab and cloud network guides: RFC 1918 ranges are the subject (LAN, VLAN, VPN, VPC addressing).
+private-ip plugins/infra-devops/skills/homelab-network-setup/SKILL.md max=7  # home LAN addressing plan
+private-ip plugins/infra-devops/skills/homelab-pihole-dns/SKILL.md max=8  # LAN DNS server and gateway examples
+private-ip plugins/infra-devops/skills/homelab-vlan-segmentation/SKILL.md max=32  # VLAN subnet plan
+private-ip plugins/infra-devops/skills/homelab-wireguard-vpn/SKILL.md max=14  # VPN tunnel and LAN subnets
+private-ip plugins/infra-devops/skills/terraform-patterns/SKILL.md max=1  # VPC CIDR example
+private-ip plugins/infra-devops/skills/uncloud/SKILL.md max=2  # documented default overlay network range
+private-ip plugins/lang-toolkit/skills/laravel-security/SKILL.md max=2  # trusted proxy ranges (RFC 1918 list)
+private-ip plugins/security/skills/security-review/cloud-infrastructure-security.md max=1  # internal-only VPC CIDR example
+
+# Home-path redaction and sanitizing: home paths are the input being tested or described.
+home-path plugins/agentic/skills/skill-comply/tests/test_runner.py max=11  # fixtures for the home-path redaction tests
+home-path plugins/sdlc/skills/opensource-pipeline/references/sanitizer-protocol.md max=3  # home-path detection pattern and placeholder example
+home-path plugins/sdlc/skills/opensource-pipeline/references/forker-protocol.md max=3  # generic home-directory placeholder convention
+home-path plugins/sdlc/skills/opensource-pipeline/references/packager-protocol.md max=1  # generic home-directory placeholder convention
+home-path plugins/agentic/skills/skill-comply/scripts/runner.py max=1  # docstring of the home-path redaction (placeholder user)
+home-path plugins/agentic/skills/agentic-os/SKILL.md max=1  # macOS launchd example with a placeholder user
+home-path plugins/core/skills/config-health/scripts/config_health_paths.py max=1  # docstring of the drive-path conversion (placeholder user)
+home-path plugins/runguard/hooks/rg_gate.py max=1  # comment on CI runner profile roots (placeholder user)
+
+# Hook test cases: placeholder user profiles are the input of path handling (spellings caught since the rule widened).
+home-path scripts/hook_tests/gate.jsonl max=5  # placeholder profile paths in shell-wrapper cases
+home-path scripts/hook_tests/rgcore.jsonl max=2  # placeholder USERPROFILE values
+home-path scripts/hook_tests/p3_3d_registry.jsonl max=1  # placeholder registry key with a profile path
+home-path scripts/hook_tests/tax_write.jsonl max=1  # placeholder path in a write-denied message
+home-path scripts/hook_tests/fix_core-hooks.jsonl max=1  # placeholder POSIX home in a secret-path case
+home-path scripts/hook_tests/fix_core-skills.jsonl max=1  # placeholder drive path in a path-conversion case
+home-path scripts/hook_tests/fix_rg-gate.jsonl max=1  # placeholder profile path in a shell-wrapper case
+home-path scripts/hook_tests/fix_reg-rg-gate.jsonl max=10  # placeholder home argument in gate evaluate cases
+home-path scripts/hook_tests/fix_reg2-rg-gate.jsonl max=4  # placeholder home argument in gate evaluate cases
+home-path scripts/hook_tests/fix_reg3-rg-gate.jsonl max=11  # placeholder home argument in gate evaluate cases
+home-path scripts/hook_tests/fix_reg4-rg-gate.jsonl max=31  # placeholder home argument in gate evaluate cases
+home-path scripts/hook_tests/fix_reg5-rg-gate.jsonl max=21  # placeholder home argument in gate evaluate cases
+home-path scripts/hook_tests/fix_reg6-sec.jsonl max=26  # placeholder home argument in gate evaluate cases
+
+# acx generated copies: same subject matter as their source entries above
+private-ip codex/infra-devops/skills/homelab-network-setup/SKILL.md max=7  # generated copy of plugins/infra-devops/skills/homelab-network-setup/SKILL.md (scripts/gen_codex.cjs or sync_runner.cjs)
+private-ip codex/infra-devops/skills/homelab-pihole-dns/SKILL.md max=8  # generated copy of plugins/infra-devops/skills/homelab-pihole-dns/SKILL.md (scripts/gen_codex.cjs or sync_runner.cjs)
+private-ip codex/infra-devops/skills/homelab-vlan-segmentation/SKILL.md max=32  # generated copy of plugins/infra-devops/skills/homelab-vlan-segmentation/SKILL.md (scripts/gen_codex.cjs or sync_runner.cjs)
+private-ip codex/infra-devops/skills/homelab-wireguard-vpn/SKILL.md max=14  # generated copy of plugins/infra-devops/skills/homelab-wireguard-vpn/SKILL.md (scripts/gen_codex.cjs or sync_runner.cjs)
+private-ip codex/infra-devops/skills/terraform-patterns/SKILL.md max=1  # generated copy of plugins/infra-devops/skills/terraform-patterns/SKILL.md (scripts/gen_codex.cjs or sync_runner.cjs)
+private-ip codex/infra-devops/skills/uncloud/SKILL.md max=2  # generated copy of plugins/infra-devops/skills/uncloud/SKILL.md (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/agentic/skills/skill-comply/tests/test_runner.py max=11  # generated copy of plugins/agentic/skills/skill-comply/tests/test_runner.py (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/sdlc/skills/opensource-pipeline/references/sanitizer-protocol.md max=3  # generated copy of plugins/sdlc/skills/opensource-pipeline/references/sanitizer-protocol.md (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/sdlc/skills/opensource-pipeline/references/forker-protocol.md max=3  # generated copy of plugins/sdlc/skills/opensource-pipeline/references/forker-protocol.md (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/sdlc/skills/opensource-pipeline/references/packager-protocol.md max=1  # generated copy of plugins/sdlc/skills/opensource-pipeline/references/packager-protocol.md (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/agentic/skills/skill-comply/scripts/runner.py max=1  # generated copy of plugins/agentic/skills/skill-comply/scripts/runner.py (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/agentic/skills/agentic-os/SKILL.md max=1  # generated copy of plugins/agentic/skills/agentic-os/SKILL.md (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/core/skills/config-health/scripts/config_health_paths.py max=1  # generated copy of plugins/core/skills/config-health/scripts/config_health_paths.py (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path plugins/sdlc/runner/guard/rg_gate.py max=1  # generated copy of plugins/runguard/hooks/rg_gate.py (scripts/gen_codex.cjs or sync_runner.cjs)
+home-path codex/sdlc/runner/guard/rg_gate.py max=1  # generated copy of plugins/runguard/hooks/rg_gate.py (scripts/gen_codex.cjs or sync_runner.cjs)

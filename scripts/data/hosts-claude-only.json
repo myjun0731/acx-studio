@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "description": "Skills whose metadata.hosts is [claude] (design D6, M2). Every other skill is [claude, codex]. Source for scripts/hosts.py.",
+  "claudeOnly": [
+    {
+      "path": "plugins/agentic/skills/agent-payment-x402",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/agentic/skills/agent-runtime-gateway-smoke-test",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/agentic/skills/data-scraper-agent",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/agentic/skills/dmux-workflows",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/agentic/skills/hookify-rules",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/build/skills/mailtrap-email-integration",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/core/skills/terminal-opener",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/infra-devops/skills/netmiko-ssh-automation",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/infra-devops/skills/network-bgp-diagnostics",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/lang-toolkit/skills/django-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/lang-toolkit/skills/laravel-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/lang-toolkit/skills/perl-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/lang-toolkit/skills/quarkus-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/lang-toolkit/skills/rails-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/lang-toolkit/skills/springboot-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/media-docs/skills/fal-ai-media",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/media-docs/skills/google-workspace-ops",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/media-docs/skills/nutrient-document-processing",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/media-docs/skills/videodb",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/research/skills/exa-search",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/research/skills/jira-integration",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/research/skills/web-research-mcp",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/review/skills/codehealth-mcp",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/review/skills/plankton-code-quality",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/security/skills/agent-security-hardening",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/security/skills/leanrea",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/security/skills/llm-trading-agent-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/security/skills/security-bounty-hunter",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/security/skills/security-review",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/security/skills/security-scan",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/security/skills/web-perimeter-owasp-2025-audit",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/web3/skills/defi-amm-security",
+      "reason": "act-only (on hold: external integration or scope review), not in agt b71ab05"
+    },
+    {
+      "path": "plugins/sdlc/skills/pipeline",
+      "reason": "invokes sdlc Workflow; Codex runs these through the acx runner from M3"
+    },
+    {
+      "path": "plugins/sdlc/skills/orch-pipeline",
+      "reason": "invokes sdlc Workflow; Codex runs these through the acx runner from M3"
+    },
+    {
+      "path": "plugins/sdlc/skills/orch-add-feature",
+      "reason": "invokes sdlc Workflow; Codex runs these through the acx runner from M3"
+    },
+    {
+      "path": "plugins/sdlc/skills/orch-build-mvp",
+      "reason": "invokes sdlc Workflow; Codex runs these through the acx runner from M3"
+    },
+    {
+      "path": "plugins/sdlc/skills/orch-change-feature",
+      "reason": "invokes sdlc Workflow; Codex runs these through the acx runner from M3"
+    },
+    {
+      "path": "plugins/sdlc/skills/orch-fix-defect",
+      "reason": "invokes sdlc Workflow; Codex runs these through the acx runner from M3"
+    },
+    {
+      "path": "plugins/sdlc/skills/orch-refine-code",
+      "reason": "invokes sdlc Workflow; Codex runs these through the acx runner from M3"
+    },
+    {
+      "path": "plugins/core/skills/route",
+      "reason": "registry reads `claude plugin list`; Codex router is off until M2 decides (design 4.4)"
+    }
+  ]
+}

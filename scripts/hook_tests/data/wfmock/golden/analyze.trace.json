@@ -1,0 +1,239 @@
+{
+  "args": {
+    "dir": ".sdlc/mock",
+    "quality": {
+      "level": "high"
+    },
+    "request": "Add an export endpoint for orders"
+  },
+  "calls": [
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "investigate:code",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Investigate",
+      "reply": "rule#0",
+      "schema": true,
+      "seq": 0,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "investigate:req",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Investigate",
+      "reply": "rule#0",
+      "schema": true,
+      "seq": 1,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "investigate:risk",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Investigate",
+      "reply": "rule#0",
+      "schema": true,
+      "seq": 2,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "write r1",
+      "model": null,
+      "parent": null,
+      "phase": "Write",
+      "reply": "rule#1",
+      "schema": true,
+      "seq": 3,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r1:skeptic",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#2",
+      "schema": true,
+      "seq": 4,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r1:next-step",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#2",
+      "schema": true,
+      "seq": 5,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r1:stakeholder",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#2",
+      "schema": true,
+      "seq": 6,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "write r2",
+      "model": null,
+      "parent": null,
+      "phase": "Write",
+      "reply": "rule#1",
+      "schema": true,
+      "seq": 7,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r2:skeptic",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 8,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r2:next-step",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 9,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": null,
+      "label": "evaluate r2:stakeholder",
+      "model": "sonnet",
+      "parent": null,
+      "phase": "Evaluate",
+      "reply": "rule#3",
+      "schema": true,
+      "seq": 10,
+      "type": "agent",
+      "workflow": null
+    },
+    {
+      "agentType": null,
+      "effort": "low",
+      "label": "copy final document",
+      "model": "haiku",
+      "parent": null,
+      "phase": "Finalize",
+      "reply": "rule#4",
+      "schema": false,
+      "seq": 11,
+      "type": "agent",
+      "workflow": null
+    }
+  ],
+  "error": null,
+  "logs": [
+    "Goal: weighted mean ≥ 85, per-criterion floor ≥ 70, 0 must-have item(s), 3 judge(s), at most 5 round(s)",
+    "3 investigation note(s)",
+    "r1: score 70 (lowest criterion 70) → below target",
+    "r2: score 92 (lowest criterion 92) → passed"
+  ],
+  "missing": [],
+  "phases": [
+    "Investigate",
+    "Finalize"
+  ],
+  "result": {
+    "bestPath": ".sdlc/mock/01-analysis.r2.md",
+    "bestRound": 2,
+    "criteria": {
+      "clarity": 92,
+      "completeness": 92,
+      "evidence": 92,
+      "risk": 92,
+      "scope": 92
+    },
+    "error": null,
+    "floor": 70,
+    "gaps": "[completeness 92 pts] Requirement completeness — every functional and non-functional requirement implied by the request is derived as REQ-xxx with nothing missing\n  - completeness gap\n[evidence 92 pts] Accuracy of the current state — the relevant code, structure, and data flow are described correctly with real file:line evidence\n  - evidence gap\n[clarity 92 pts] Verifiability — every REQ has decidable acceptance criteria (AC), and ambiguities are handled as questions or explicit assumptions\n  - clarity gap\n[scope 92 pts] Scope and constraints — in/out of scope, assumptions, technical and operational constraints, and how to build and test are stated\n  - scope gap\n[risk 92 pts] Impact and risk — change impact (compatibility, data, security, performance) and risks are identified with evidence\n  - risk gap",
+    "history": [
+      {
+        "criteria": {
+          "clarity": 70,
+          "completeness": 70,
+          "evidence": 70,
+          "risk": 70,
+          "scope": 70
+        },
+        "min": 70,
+        "passed": false,
+        "path": ".sdlc/mock/01-analysis.r1.md",
+        "round": 1,
+        "score": 70
+      },
+      {
+        "criteria": {
+          "clarity": 92,
+          "completeness": 92,
+          "evidence": 92,
+          "risk": 92,
+          "scope": 92
+        },
+        "min": 92,
+        "passed": true,
+        "path": ".sdlc/mock/01-analysis.r2.md",
+        "round": 2,
+        "score": 92
+      }
+    ],
+    "minCriterion": 92,
+    "mustHave": [],
+    "passed": true,
+    "path": ".sdlc/mock/01-analysis.md",
+    "phase": "analysis",
+    "rounds": 2,
+    "score": 92,
+    "stopReason": "passed",
+    "target": 85
+  },
+  "schema": "wfmock.trace.v1",
+  "source": {
+    "commit": "b5af3c8064161a2d5e64d086d926481ed196c4bc",
+    "sha256": "6e86d70a3fdbd34be6bb78cb9a8652b46ed84eca5f255141374c43d413aa2767"
+  },
+  "status": "ok",
+  "workflow": "plugins/sdlc/workflows/analyze.js"
+}

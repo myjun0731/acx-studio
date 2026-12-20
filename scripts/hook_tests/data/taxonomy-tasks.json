@@ -1,0 +1,7 @@
+{
+  "testCmd": "python scripts/check_taxonomy.py anchor",
+  "tasks": [
+    {"id":"TASK-01","title":"Review plugin mapping","kind":"spike","files":["docs/taxonomy/mapping.json"]},
+    {"id":"TASK-02","title":"Validate cost limits","kind":"gate","files":["scripts/taxcheck_cost.py"],"dependsOn":["TASK-01"]}
+  ]
+}

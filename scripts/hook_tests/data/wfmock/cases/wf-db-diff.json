@@ -1,0 +1,6 @@
+{
+  "workflow": "plugins/data-db/workflows/db-diff.js",
+  "args": "schema/a.sql schema/b.sql",
+  "replies": "replies/smoke-synth",
+  "note": "smoke run (V146): the workflow parses, runs to the end on synthesized replies and returns an object; the fix.harness.wf.* cases swap in replies/smoke-null; replies/smoke-throw is prepared but no case asserts it (on an agent failure most of these workflows still end in an exception, not a result)"
+}

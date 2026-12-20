@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "test-plan.schema.json",
+  "title": "acx sdlc test plan (.sdlc/<slug>/run/test-plan.json)",
+  "description": "Planned test units linked to AC ids, and the separate runs used by the test gate (design 4.3): test count before/after and fail->pass evidence. ACs that no automated test can check (the commit's contents, running the test command, a review checklist) go to checks with how and reason instead of a test unit.",
+  "type": "object",
+  "required": [
+    "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "ac"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "the TC id; the test names in the code hold it (for example test('TC-03 ...'))",
+            "pattern": "^TC-[0-9A-Za-z-]+$"
+          },
+          "ac": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^AC-"
+            }
+          },
+          "testFile": {
+            "type": "string"
+          },
+          "written": {
+            "type": "boolean"
+          },
+          "behaviour": {
+            "enum": [
+              "new",
+              "existing"
+            ],
+            "description": "new (default): the test shows the change, so it must fail at baseRef and pass now; existing: it checks behaviour that already worked, so it must pass on both sides (design 4.3)"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "ACs checked outside the test suite: not a test unit, so no fail -> pass; the gate lists them as manual and the review step confirms them",
+      "items": {
+        "type": "object",
+        "required": [
+          "ac",
+          "how",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ac": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^AC-"
+            }
+          },
+          "how": {
+            "enum": [
+              "review",
+              "commit",
+              "manual"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "after": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "method": {
+          "type": "string"
+        }
+      }
+    },
+    "failToPass": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "test",
+          "beforeFailed",
+          "afterPassed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "test": {
+            "type": "string"
+          },
+          "beforeFailed": {
+            "type": "boolean"
+          },
+          "afterPassed": {
+            "type": "boolean"
+          },
+          "seconds": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "label": "^REPORT\\.md$",
+      "reply": {
+        "written": true,
+        "path": ".sdlc/mock/REPORT.md",
+        "bytes": 300,
+        "report": "# Completion report"
+      }
+    }
+  ]
+}

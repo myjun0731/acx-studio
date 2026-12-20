@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "registry.v1.schema.json",
+  "title": "act registry v1",
+  "description": "Expected plugins, skills and MCP servers of one project (<project>/<act>/registry.json, read under the read_act_file rules: at most 65,536 bytes, no symbolic link). ADR-033 (Registry entry contract): registry.v1 is the canonical entry contract; other registries must use a superset of its field names. Only kind plugin is compared at session start; skill and mcp entries are accepted but not compared yet. additionalProperties is false at every level.",
+  "type": "object",
+  "required": [
+    "version",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "exhaustive": {
+      "type": "boolean",
+      "description": "true: an enabled plugin that no entry names is reported as extra. Default false."
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "plugin",
+              "skill",
+              "mcp"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+          },
+          "marketplace": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+            "description": "Optional. Without it, an enabled plugin of the same name from any marketplace matches."
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z.+-]{1,32}$",
+            "description": "Optional. Compared with the installed versions when they can be read."
+          }
+        }
+      }
+    }
+  }
+}

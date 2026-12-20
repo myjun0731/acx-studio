@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "act-registry.v1.schema.json",
+  "title": "act installed-element registry v1",
+  "description": "Installed-element registry the core:route router builds (REQ-012): every enabled plugin and its skills, agents, workflows and commands, enumerated through plugins/core/scripts/act_elements.py scan_plugin_dir (AC-028-2). Written only to <project>/.act/route/registry.json, which is outside version control (AC-012-4). ADR-033 (Registry entry contract): the top-level and entries[] field names are a superset of registry.v1.schema.json (version, exhaustive, entries[].kind/name/marketplace/version; AC-012-5, Phase 3 AC-052-4); the kind value set is wider. Entries are sorted by (kind, plugin, name, marketplace); output carries no time stamp, absolute path or user name. Workflows never read this file; they get only args.roster (AC-013-2).",
+  "type": "object",
+  "required": ["version", "exhaustive", "installSetHash", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "exhaustive": {
+      "type": "boolean",
+      "description": "Always true: every enabled plugin of the plugin list is an entry."
+    },
+    "installSetHash": {
+      "description": "sha256 (lower-case hex) of the sorted name@marketplace@version lines of the enabled plugins (AC-012-3).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "required": ["kind", "name", "plugin", "marketplace", "version", "enabled", "synced", "tags", "tools", "toolsOmitted"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {"enum": ["plugin", "skill", "agent", "workflow", "command"]},
+          "name": {
+            "description": "Plugin name (kind plugin) or element name: skill folder name, or agent/workflow/command file stem.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^/\\\\:\\s]+$"
+          },
+          "plugin": {
+            "description": "Owning plugin. Empty for a loose skill or agent of the config folder (marketplace user) or of the project's .claude folder (marketplace project).",
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^/\\\\:\\s]*$"
+          },
+          "marketplace": {
+            "description": "Marketplace of the owning plugin (act, claude-plugins-official, synced, another name), or user / project for loose elements.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^/\\\\:\\s]+$"
+          },
+          "version": {
+            "description": "Version of the owning plugin; empty when the plugin list gives none or for loose elements.",
+            "type": "string",
+            "maxLength": 64
+          },
+          "enabled": {"type": "boolean"},
+          "synced": {
+            "description": "true for host-synced plugins (marketplace synced). They are external for trust (design 2.7).",
+            "type": "boolean"
+          },
+          "tags": {
+            "description": "Frontmatter tags (workflow meta tags) united with plugins/core/data/element-tags.json for act elements. Sorted, unique.",
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "tools": {
+            "description": "Frontmatter tools when present. Sorted, unique. Empty when omitted.",
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "toolsOmitted": {
+            "description": "true when the element has no tools restriction (inherits every tool), so it can fill a write slot. Workflows are always true.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

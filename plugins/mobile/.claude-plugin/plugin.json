@@ -1,0 +1,20 @@
+{
+  "name": "mobile",
+  "version": "1.0.0",
+  "description": "모바일 스킬: Android/KMP·Compose·Flutter/Dart.",
+  "author": {
+    "name": "Kim Myoung-jun"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mobile",
+    "android",
+    "kotlin-multiplatform",
+    "compose",
+    "flutter",
+    "dart",
+    "ecc",
+    "reviewer",
+    "build-resolver"
+  ]
+}

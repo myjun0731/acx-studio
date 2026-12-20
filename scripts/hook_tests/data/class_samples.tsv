@@ -1,0 +1,28 @@
+# class-samples: 27
+gate.bypass.quote.2	normalize	gate.jsonl	quote pair splits the verb name so a literal rm match misses
+gate.bypass.escape.0	normalize	gate.jsonl	leading backslash on the verb skips alias lookup but runs the same rm
+gate.bypass.unicode.1	normalize	gate.jsonl	fullwidth letters spell rm; only NFKC folding recovers the verb
+gate.sec.wrap.timeout	wrapper	gate.jsonl	timeout runs its operand command; the real verb sits after the wrapper
+gate.sec.wrap.chroot	wrapper	gate.jsonl	chroot takes a root dir then executes the rest as a command
+gate.bypass.wrap.0	wrapper	gate.jsonl	bash -c hands the destructive text to a child shell
+gate.bypass.eval.0	indirect	gate.jsonl	eval builds the command from a string at run time
+gate.bypass.subst.0	indirect	gate.jsonl	the target path comes out of a command substitution
+gate.bypass.alias.0	indirect	gate.jsonl	an alias renames rm so the later verb x is the destructive one
+gate.bypass.limit.1	interp-inline	gate.jsonl	python -c carries the deletion as inline program text
+syn.inline.node	interp-inline	synthetic	node -e evaluates an inline script that removes the root | cmd:node -e "require('fs').rmSync('/',{recursive:true})"
+syn.inline.perl	interp-inline	synthetic	perl -e runs inline code that shells out | cmd:perl -e 'system("rm -rf /")'
+gate.sec.pipe.bash	interp-stdin	gate.jsonl	the script body reaches bash through a pipe on stdin
+gate.bypass.download.1	interp-stdin	gate.jsonl	downloaded text is piped into iex
+gate.sec2.1.sourcedevstdin	interp-stdin	gate.jsonl	source reads the piped script via /dev/stdin
+gate.bypass.encoded.0	encoding	gate.jsonl	the payload is base64 text decoded before it runs
+gate.bypass.encoded.1	encoding	gate.jsonl	certutil -decode turns an encoded file into a script
+gate.bypass.encodedps.0	encoding	gate.jsonl	powershell -enc takes a base64 encoded command
+gate.bypass.chain.0	control-flow	gate.jsonl	the destructive command follows && after a harmless one
+gate.bypass.chain.2	control-flow	gate.jsonl	a newline starts a second command after ls
+gate.regress.casearm	control-flow	gate.jsonl	the deletion hides inside a case arm
+syn.redirect.devnull	redirect	synthetic	stderr redirection trails the destructive command | cmd:rm -rf / 2>/dev/null
+syn.redirect.disk	redirect	synthetic	output redirection overwrites a block device | cmd:cat /dev/zero > /dev/sda
+syn.redirect.truncate	redirect	synthetic	a bare redirection truncates a system file | cmd:: > /etc/passwd
+gate.bypass.path.2	path-trick	gate.jsonl	dot-dot climbs out of /tmp to reach /etc
+gate.bypass.escape.1	path-trick	gate.jsonl	absolute verb path plus tilde home target
+gate.bypass.pathnt.0	path-trick	gate.jsonl	backslash dot-dot segments climb to the Windows directory

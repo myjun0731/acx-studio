@@ -1,0 +1,79 @@
+{
+  "rules": [
+    {
+      "label": "^test plan$",
+      "reply": {
+        "testCmd": "make test",
+        "units": [
+          {
+            "testFile": "test/ATest.java",
+            "target": "A",
+            "cases": [
+              "TC-01: covers AC-001-1"
+            ]
+          },
+          {
+            "testFile": "./test/ATest.java",
+            "target": "A",
+            "cases": [
+              "TC-02: covers AC-001-2"
+            ]
+          },
+          {
+            "testFile": "test/QTest.java",
+            "target": "Q",
+            "cases": [
+              "TC-03: covers AC-002-1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "^write:QTest\\.java$",
+      "throw": "agent type 'qa:test-automator' not found"
+    },
+    {
+      "label": "^write:",
+      "reply": "wrote the cases"
+    },
+    {
+      "label": "^run r0$",
+      "reply": {
+        "passed": false,
+        "total": 3,
+        "failedCount": 1,
+        "failures": [
+          {
+            "test": "ATest.t1",
+            "kind": "code",
+            "message": "boom",
+            "suspect": [
+              "src/A.java"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "^run r\\d+$",
+      "reply": {
+        "passed": true,
+        "total": 3,
+        "failedCount": 0
+      }
+    },
+    {
+      "label": "^fix r",
+      "reply": "fixed src/A.java"
+    },
+    {
+      "label": "^test record$",
+      "reply": {
+        "written": true,
+        "bytes": 120,
+        "path": ".sdlc/mock/04-test.md"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "workflow": "plugins/sdlc/workflows/test.js",
+  "args": {
+    "dir": ".sdlc/mock",
+    "mode": "full",
+    "maxFixRounds": 2
+  },
+  "replies": "replies/test",
+  "golden": "golden/test.trace.json",
+  "renames": "docs/taxonomy/RENAMES.md"
+}

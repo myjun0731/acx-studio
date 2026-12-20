@@ -1,0 +1,7 @@
+{
+  "note": "every agent() and workflow() resolves to null (agents died or the user skipped them): the degraded path",
+  "rules": [
+    {"type": "agent", "null": true},
+    {"type": "workflow", "null": true}
+  ]
+}
