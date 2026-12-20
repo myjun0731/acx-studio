@@ -32,6 +32,7 @@ class WikiTopic(unittest.TestCase):
 
     def test_cwd_fallback(self):
         self.assertEqual(wiki.topic('이 프로젝트를 릴리스',r'C:\work\acx-studio'),'acx-studio')
+        self.assertEqual(wiki.topic('이 프로젝트를 릴리스','/work/acx-studio/'),'acx-studio')
         self.assertIsNone(wiki.topic('안녕',r'C:\work\acx-studio'))
 
 if __name__=='__main__':

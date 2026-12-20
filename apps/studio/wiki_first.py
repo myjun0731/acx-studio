@@ -27,7 +27,8 @@ def topic(prompt, cwd):
     if re.search('위키|wiki',prompt,re.I):
         return 'wiki'
     if re.search('프로젝트|저장소|릴리스|배포|설치|결정|검증|project|release',prompt,re.I):
-        name = Path(cwd).name
+        # The host may pass a Windows path to a Linux or WSL worker.
+        name = Path(cwd.replace('\\', '/')).name
         if re.fullmatch(r'[\w-]{2,50}',name):
             return name
     return None
