@@ -121,3 +121,91 @@
 .doc-empty svg,.doc-empty a{color:var(--accent)}
 .doc-empty a{display:inline-block;margin-right:18px;font-weight:600}
 .doc-empty p{margin:6px 0 12px}
+
+/* Ochrelle Soft UI: one light source, raised groups and recessed controls. */
+@media (forced-colors:none) {
+ body,.app {background:#e0e5ec}
+ .app {
+  --base:#e0e5ec; --hi:rgba(255,255,255,.8); --lo:rgba(163,177,198,.7);
+  --ink:#283644; --ink2:#3d4852; --face:linear-gradient(145deg,#eef1f5,#d5dae2);
+  --raise:-6px -6px 12px var(--hi),6px 6px 12px var(--lo);
+  --raise-s:-3px -3px 6px var(--hi),3px 3px 6px var(--lo);
+  --inset:inset 4px 4px 8px var(--lo),inset -4px -4px 8px var(--hi);
+  --inset-s:inset 2px 2px 4px var(--lo),inset -2px -2px 4px var(--hi);
+  --r:24px; --r-s:15px;
+ }
+ .app .topbar {box-shadow:var(--raise-s)}
+ .app .brand {letter-spacing:-.035em}
+ .app .topbar button:not(.nav-toggle),.app .primary {border-radius:999px}
+ .app .topbar .dot {box-shadow:0 0 0 4px #14876b1f,inset 1px 1px 2px #ffffff7a}
+ .app .dash-title .eyebrow {letter-spacing:.2em;font-size:11px}
+ .app .dash-title h2 {letter-spacing:-.045em}
+ .app .server-health {margin:0 4px var(--pad);color:var(--ink2);font-size:13px}
+ .app .server-health summary {width:fit-content;cursor:pointer;font-weight:650}
+ .app .server-health[open],.app .main>details:not(.new-run)[open] {padding:var(--gap);border-radius:var(--r-s);box-shadow:var(--inset-s)}
+ .app .main>details[open] summary {margin-bottom:12px}
+ .app .attention {align-items:stretch;gap:var(--pad)}
+ .app .attention>div {padding:var(--gap);gap:10px}
+ .app .attention>div::before {display:none}
+ .app .attention h3::before {content:"";width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:var(--raise-s)}
+ .app .attention h3 {padding:2px 5px}
+ .app .attention h3 b {font-size:16px;padding:7px 12px}
+ .app .attention>div>button {border-radius:var(--r-s);min-height:38px}
+ .app .attention>div>button span:last-child {color:var(--accent)}
+ .app .main .totals {font-variant-numeric:tabular-nums}
+ .app .ring-art {padding:7%;border-radius:50%;background:var(--base);box-shadow:var(--raise-s)}
+ .app .ring-art svg {border-radius:50%;box-shadow:var(--inset)}
+ .app .ring-core {inset:25%;box-shadow:var(--raise-s)}
+ .app .ring-arc {stroke-linecap:round}
+ .app .total-list .total {box-shadow:none;padding:12px 16px;border-radius:0;border-left:1px solid var(--line)}
+ .app .total-list .stat-label {font-size:12px;font-weight:650;color:var(--ink2)}
+ .app .total-list .stat-value {letter-spacing:-.025em}
+ .app .total-list .total:is([data-metric=active],[data-metric=broken],[data-metric=done]) .stat-label::before {
+  content:"";display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;background:var(--light,var(--accent));border-radius:50%
+ }
+ .app .total[data-metric=done] {--light:var(--ok)}
+ .app .total[data-metric=broken] {--light:var(--bad)}
+ .app .tabs,.app .pins {box-shadow:none;padding:5px}
+ .app .main .totals,.app .attention>div,.app .ring-core {background:var(--face)}
+ .app :is(button,select,input,textarea) {border:1px solid #ffffffa6}
+ .app .topbar button,.app .run-header button.primary {background:var(--face);color:var(--ink);box-shadow:var(--raise-s)}
+ .app .run-header button.primary svg {color:var(--accent)}
+ .app .main .attention>div>button,.app .run-item:not(.active),.app .pins button:not([aria-current=page]),.app dialog.dash-modal .jump {
+  background:transparent;box-shadow:none;border:1px solid transparent;border-bottom-color:var(--line);border-radius:0
+ }
+ .app .main .attention>div>button:hover,.app .pins button:hover,.app dialog.dash-modal .jump:hover,.app .run-item:hover {
+  background:var(--base);border-radius:14px;box-shadow:var(--inset-s)
+ }
+ .app .topbar button:enabled:active,.app .run-header button.primary:active,.app button[aria-pressed=true] {
+  background:var(--base);box-shadow:var(--inset);transform:none
+ }
+ .app .topbar button,.app .tabs .tab,.app .pins button,.app .run-header button.primary {min-height:44px}
+ .app .main .attention>div>button {min-height:44px}
+ .app .main .attention>div>button:last-child {border-bottom-color:transparent}
+ .app .tabs .tab:not(.active) {box-shadow:none}
+
+ .app .tabs .tab.active,.app .pins button[aria-current=page] {background:var(--base);color:var(--accent);box-shadow:var(--inset);font-weight:800}
+ .app .run-item.active {background:var(--base);box-shadow:var(--inset);border-color:transparent}
+ .app .run-item.active .run-top {color:var(--accent)}
+ .app dialog.dash-modal::backdrop {background:#33496a42;backdrop-filter:blur(7px)}
+
+ .app .dash-modal .jump-grid {gap:4px 16px}
+ .app .dash-modal .jump:is(:hover,:focus-visible),.app button:enabled:active {box-shadow:var(--inset-s)}
+ .app .main :is(.ed,.dt,.toolcard,.card) {background:var(--base);border-radius:var(--r);box-shadow:var(--raise);border-color:transparent}
+ .app .main :is(.ed-side,.dt-out,.ed-stack) {background:var(--base);box-shadow:var(--inset-s)}
+ .app :is(button,summary,input,select,textarea,a):focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+ @media(min-width:1100px){
+  .app .main .total-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+  .app .main .total-list .total {min-width:0;overflow-wrap:anywhere}
+ }
+ @media(min-width:1350px){
+  .app .main .total-list {grid-template-columns:repeat(12,minmax(0,1fr))}
+  .app .main .total-list .total {grid-column:span 3}
+  .app .main .total-list .total:nth-last-child(-n+3) {grid-column:span 4}
+ }
+ @media(max-width:680px){
+  .app .attention {gap:16px}
+  .app .tabs {border-radius:var(--r)}
+  .app .total-list .total {padding:10px}
+ }
+}

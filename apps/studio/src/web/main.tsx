@@ -17,7 +17,7 @@ function HealthPanel(){
    setError(false)
   }catch{setError(true)}
  }
- return <details onToggle={e=>{if(e.currentTarget.open)void refresh()}}>
+ return <details className="server-health" onToggle={e=>{if(e.currentTarget.open)void refresh()}}>
   <summary>서버 상태</summary>
   <button onClick={refresh}>다시 측정</button>
   {error?<p role="alert">상태 조회 실패</p>:info&&<p role="status">
@@ -1015,10 +1015,7 @@ function App() {
         <div className="scrim" onClick={() => setNavOpen(false)} aria-hidden />
         <main ref={mainRef} tabIndex={0} aria-label="프로젝트 작업 영역" className="main">
           <div className="dash-title"><div><span className="eyebrow">WORKSPACE</span><h2>프로젝트 현황 {c.metrics.length>0&&<button className="metric-toggle" aria-label="현황 지표 전환" aria-expanded={!collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'펼치기 ＋':'접기 −'}</button>}</h2></div><NewRun/></div>
-          {editorEnabled && <Suspense fallback={<p>편집기 준비 중…</p>}><Editor/></Suspense>}
           {isOwner && <HealthPanel/>}
-          {devToolsEnabled && <AgentPlan/>}
-          {devToolsEnabled && <Suspense fallback={<p>개발 도구 준비 중…</p>}><DevTools/></Suspense>}
           <Attention runs={data?.runs??[]} jump={jumpIssue}/>
           {c.metrics.length>0 && data?.totals != null && typeof data.totals === 'object' && Object.keys(data.totals as object).length > 0 && (
             <div hidden={collapsed} className="totals">
@@ -1034,6 +1031,9 @@ function App() {
             </div>
           )}
 
+          {editorEnabled && <Suspense fallback={<p>편집기 준비 중…</p>}><Editor/></Suspense>}
+          {devToolsEnabled && <AgentPlan/>}
+          {devToolsEnabled && <Suspense fallback={<p>개발 도구 준비 중…</p>}><DevTools/></Suspense>}
           {run && (
             <div className="run-header">
               <h1>{run.slug}</h1>
