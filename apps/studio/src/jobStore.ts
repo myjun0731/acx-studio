@@ -44,7 +44,7 @@ export function jobFile(root:string,write:boolean){
      if($a.IdentityReference.Value -in @('S-1-1-0','S-1-5-11','S-1-5-32-545') -and $a.AccessControlType -eq 'Allow' -and ([int]$a.FileSystemRights -band 0xD0156)){exit 1}
     }
    }`
-  execFileSync(exe,['-NoProfile','-NonInteractive','-Command',check],{windowsHide:true,timeout:8000,stdio:'ignore',env:{SystemRoot:process.env.SystemRoot,ACX_CHECK_DIR:folder}})
+  execFileSync(exe,['-NoProfile','-NonInteractive','-Command',check],{windowsHide:true,timeout:20000,stdio:'ignore',env:{SystemRoot:process.env.SystemRoot,windir:process.env.SystemRoot,TEMP:os.tmpdir(),TMP:os.tmpdir(),USERPROFILE:os.homedir(),ACX_CHECK_DIR:folder}})
  }
  return path.join(folder,'analysis.sqlite')
 }

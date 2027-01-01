@@ -118,6 +118,9 @@ jobs:
           New-Item -ItemType Directory -Force $env:CLAUDE_CONFIG_DIR | Out-Null
           python -B scripts/check_windows_links.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Load Windows PowerShell before competing CPU-heavy test processes.
+          & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command '[void][System.Security.Principal.WindowsIdentity]::GetCurrent()'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node --test "tests/runner/*.test.cjs"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node apps/studio/tests/resilience.mjs
