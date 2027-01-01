@@ -14,7 +14,7 @@ export function decode(status:number|null,out:string,command:string){
  if(status===api.exit.refused)throw new RunnerFailure('refused','실행 거절 · 입력, 승인 상태와 정책을 확인하세요')
  if(status!==0&&status!==3)throw new RunnerFailure('failed','실행 오류 · 마지막 기록과 복구 상태를 확인하세요')
  if(status===3&&!out.trim()&&command==='run')return {waiting:'session'}
- 
+
  let data
  try{data=JSON.parse(out)}catch{}
  if(status===3&&data&&typeof data==='object'&&!Array.isArray(data)&&command!=='next'&&data.ok!==false&&(data.waiting||data.next?.call))return {...data,waiting:data.waiting||(data.next?.call==='approve'?'user':'session')}

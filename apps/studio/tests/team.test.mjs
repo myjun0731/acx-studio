@@ -45,6 +45,16 @@ test('team role boundaries, one-time links and revocation on real local server',
  const view=await (await call(viewer,undefined,'control/demo')).json()
  assert.equal(view.role,'viewer')
  assert.equal(view.enabled,false)
+ const preview={action:'preview',token:view.token,draft:{}}
+ for(const user of [viewer,reviewer])assert.equal((await call(user,preview,'control/demo')).status,403)
+ for(const user of [operator,owner]){
+  assert.equal((await call(user,preview,'control/demo')).status,400)
+  assert.equal((await call(user,{...preview,token:'stale'},'control/demo')).status,409)
+ }
+ const after=await (await call(owner,undefined,'control/demo')).json()
+ assert.deepEqual(after.events,view.events)
+ assert.equal(after.token,view.token)
+ assert.equal(after.plan,null)
  fs.writeFileSync(path.join(root,'.sdlc','demo','01-analysis.md'),'incomplete')
  const review=await (await call(reviewer,undefined,'control/demo')).json()
  const request={action:'approve',token:review.token,operationId:'review-1'}

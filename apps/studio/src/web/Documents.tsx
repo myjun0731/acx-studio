@@ -287,5 +287,3 @@ export function DocumentPanel({ run, kind, tc }: { run: Run; kind: DocKind;tc?:s
   if (art.status === 'error') return <ErrorBox message={art.error} onRetry={art.retry} />;
   return kind === 'trace' ? <TraceTree text={art.text} tc={tc} /> : <DocView text={art.text} />;
 }
-
-/* ---------- app ---------- */

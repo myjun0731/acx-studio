@@ -117,5 +117,3 @@ export function Sidebar(props: {
     </aside>
   );
 }
-
-/* ---------- overview ---------- */

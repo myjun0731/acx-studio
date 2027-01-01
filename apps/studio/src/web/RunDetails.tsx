@@ -192,5 +192,3 @@ export function Overview({ run, widgets }: { run: Run; widgets:number[] }) {
     </div>
   );
 }
-
-/* ---------- documents ---------- */
