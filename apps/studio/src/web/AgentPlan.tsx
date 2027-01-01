@@ -56,7 +56,7 @@ function Submit({slug,plan}:{slug:string,plan:string}){
   finally{if(action!=='stop')lock(false)}
  }
  return <div><button disabled={busy} onClick={()=>action('inspect')}>반출 정책 확인</button>
- {info&&<p>{slug} · 호출당 최대 USD {info.perCall} · 요청 동시성 {info.plan.concurrency} · 실제 {info.effectiveConcurrency}
+ {info&&<p>{slug} · 호출당 최대 USD {info.perCall} · 이번 계획 최대 USD {(info.perCall*info.plan.tasks.length).toFixed(4)} (실비 미확정) · 요청 동시성 {info.plan.concurrency} · 실제 {info.effectiveConcurrency}
  <br/>예상 최대 입력 {Math.max(...info.lengths.map((x:any)=>x.estimate))}자 · 이스케이프 포함 최악 {Math.max(...info.lengths.map((x:any)=>x.worst))}자
  <br/>실제 입력이 24,000자를 넘으면 해당 전송을 중단합니다. 이전 호출 비용은 남습니다.
  <button disabled={busy} onClick={()=>{if(confirm('표시된 요청과 선행 결과를 선택한 외부 호스트에 전송할까요?'))void action('send')}}>전송 승인</button></p>}

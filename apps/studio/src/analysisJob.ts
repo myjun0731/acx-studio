@@ -6,7 +6,7 @@ import {orchestrate} from './orchestrate.ts'
 import {mask} from './devtools.ts'
 import {DatabaseSync} from 'node:sqlite'
 import path from 'node:path'
-import os from 'node:os'
+import {jobFile,validateStore} from './jobStore.ts'
 import fs from 'node:fs'
 
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -30,6 +30,17 @@ if(!isMainThread&&workerData?.analysisJob){
  let remaining=plan.cap
  const result=await orchestrate(plan.tasks,async(task,inputs)=>{
   if(Atomics.load(flag,0)||id!==checked(root,slug,raw).id){controller.abort();throw Error('stopped')}
+  const allowed=await new Promise<boolean>(resolve=>{
+   const port=parentPort!
+   const receive=(reply:{id:string;ok:boolean})=>{
+    if(reply?.id!==task.id)return
+    port.off('message',receive)
+    resolve(reply.ok===true)
+   }
+   port.on('message',receive)
+   parentPort!.postMessage({authorize:task.id})
+  })
+  if(!allowed||Atomics.load(flag,0)){controller.abort();throw Error('Authorization expired')}
   const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
   if(prompt.length>24000){controller.abort();throw Error('Context limit')}
   if(remaining--<=0){controller.abort();throw Error('Call limit')}
@@ -42,12 +53,11 @@ if(!isMainThread&&workerData?.analysisJob){
  parentPort!.postMessage({status:result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
 }
 
-export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal){
+export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal,authorize:()=>boolean=()=>true){
  const {id}=checked(root,slug,raw)
  if(id!==approval||signal.aborted)throw Error('승인 범위가 변경됐습니다.')
- const folder=path.join(os.homedir(),'.config','act','studio',hash(root))
- fs.mkdirSync(folder,{recursive:true,mode:0o700})
- const file=path.join(folder,'analysis.sqlite')
+ if(!authorize())throw Error('권한 만료')
+ const file=jobFile(root,true)
  const stat=fs.lstatSync(file,{throwIfNoEntry:false})
  if(stat&&(!stat.isFile()||stat.nlink!==1))throw Error('invalid job store')
  const db=new DatabaseSync(file)
@@ -65,16 +75,23 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
  return new Promise<any>((resolve,reject)=>{
   const w=new Worker(new URL(import.meta.url),{workerData:{analysisJob:true,id,root,slug,raw,flag},execArgv:[]})
   let result:any
-  w.on('message',r=>{result=r})
+  w.on('message',r=>{
+   if(typeof r?.authorize==='string'){
+    let ok=false
+    try{ok=!signal.aborted&&authorize()}catch{}
+    w.postMessage({id:r.authorize,ok})
+   }else result=r
+  })
   w.on('error',()=>{result=null})
   w.once('exit',code=>{
    try{
+    validateStore(path.dirname(file))
     const end=new DatabaseSync(file)
     const ok=code===0&&result?.status==='succeeded'
     try{end.prepare('UPDATE jobs SET status=? WHERE id=?').run(ok?'done':'unknown',id)}finally{end.close()}
     if(!ok)reject(Error('결과 미확정 · 호출 원장을 대조하세요.'))
     else resolve(result)
-   }catch(e){reject(e)}
+   }catch{reject(Error('저장 경로 확인 실패 · 미확정 원장을 확인하세요.'))}
   })
  })
 }
@@ -83,7 +100,7 @@ export function jobHistory(root:string,slug:string){
  try{return readJobs(root,slug)}catch{return []}
 }
 function readJobs(root:string,slug:string){
- const file=path.join(os.homedir(),'.config','act','studio',hash(root),'analysis.sqlite')
+ const file=jobFile(root,false)
  const stat=fs.lstatSync(file,{throwIfNoEntry:false})
  if(!stat||!stat.isFile()||stat.nlink!==1)return []
  const db=new DatabaseSync(file,{readOnly:true})

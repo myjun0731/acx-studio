@@ -200,7 +200,8 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     job=new AbortController()
     const local=job
     res.once('close',()=>local.abort())
-    try{return json(await supervise(root,slug,plan,id,job.signal))}
+    try{return json(await supervise(root,slug,plan,id,job.signal,()=>
+     !local.signal.aborted&&team.authenticate(req.headers.cookie,fingerprint)===member&&team.roleIn(member,workspaceId)==='owner'&&process.env.ACX_ASSISTANT==='1'))}
     catch{return json({error:'중복 요청 또는 결과 미확정 · 원장을 확인하세요.'},409)}
     finally{job=undefined}
    }
