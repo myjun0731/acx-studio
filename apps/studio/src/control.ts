@@ -42,7 +42,7 @@ export function compile(d:any){
   bindings[n.kind]=d.roles[role]
   before[n.kind]=pending
   pending=[]
-  limits[n.kind]=stageLimit(n.retries,n.maxCalls)
+  limits[n.kind]=stageLimit(d.delegation&&n.kind==='implement'?Math.min(n.retries,2):n.retries,n.maxCalls)
  }
  ensure(!expected.length&&!pending.length,'미완성 계획')
  const window=delegation(d.delegation)

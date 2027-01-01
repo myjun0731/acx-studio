@@ -5,8 +5,7 @@ import {api} from './runner.ts'
 import {orchestrate} from './orchestrate.ts'
 import {mask} from './devtools.ts'
 import {DatabaseSync} from 'node:sqlite'
-import path from 'node:path'
-import {jobFile,validateStore} from './jobStore.ts'
+import {jobFile} from './jobStore.ts'
 import fs from 'node:fs'
 
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -85,7 +84,7 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
   w.on('error',()=>{result=null})
   w.once('exit',code=>{
    try{
-    validateStore(path.dirname(file))
+    if(jobFile(root,true)!==file)throw Error('Storage changed')
     const end=new DatabaseSync(file)
     const ok=code===0&&result?.status==='succeeded'
     try{end.prepare('UPDATE jobs SET status=? WHERE id=?').run(ok?'done':'unknown',id)}finally{end.close()}

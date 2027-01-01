@@ -38,9 +38,11 @@ if(!isMainThread){
     if(!process.argv[5])console.log(JSON.stringify(info,null,2))
     else{
       process.once('SIGINT',()=>controller.abort())
-      console.log(JSON.stringify(await supervise(root,slug,raw,process.argv[5],controller.signal)))
+      const result=await supervise(root,slug,raw,process.argv[5],controller.signal)
+      console.log(JSON.stringify(result))
+      if(result.replayed)process.exitCode=2
     }
-    process.exitCode=0
+    process.exitCode??=0
   }else{
   process.once('SIGINT',()=>controller.abort())
   const live=approval==='--send'

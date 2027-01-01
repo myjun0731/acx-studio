@@ -13,6 +13,12 @@ for(let level=0;level<5;level++)for(const host of d.hosts)for(const mode of ['va
  assert.equal(p.level>0&&permits(p.delegation,mode==='changed'?'y':'x','analysis',host,mode==='expired'?30:10),level>0&&mode==='valid')
  assert.equal(compile(JSON.parse(JSON.stringify(draft))).hash,p.hash)
 })
+test('scoped implementation allows at most two corrections and preserves stricter caps',()=>{
+ const draft={roles,nodes:nodes.map(n=>({...n,retries:3,maxCalls:8})),budgetUnits:40,globalMaxCalls:30,autonomy:3}
+ assert.equal(compile(draft).limits.implement,4)
+ assert.equal(compile({...draft,delegation:d}).limits.implement,3)
+ assert.equal(compile({...draft,delegation:d,nodes}).limits.implement,1)
+})
 test('unknown or broadened window rejected',()=>{
  for(const x of [{version:2},{steps:['run']},{extra:true},{until:86400011},{hosts:[]}])assert.throws(()=>delegation({...d,...x}))
  assert.equal(permits(d,'x','test','codex',20),false)

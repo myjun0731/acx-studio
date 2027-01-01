@@ -20,9 +20,15 @@ export function triage(input:string,current?:string){
  if(!topic||(!/(현재|지금|이 작업)/.test(text)))return ask
  return {mode:'act',localOnly,note:current+' · '+topic+' 관련 근거 확인 → 변경 전후 비교 → 누락된 근거와 다음 행동 정리'}
 }
+export function criteria(goal:string){
+ if(/실패|깨지|깨진|오류|테스트|에러/.test(goal))return ['실패 기록과 최초 변경 지점 대조','동일 조건 재현과 수정 전후 시험 비교','기존 통과 사례의 회귀 확인']
+ if(/성능|느리/.test(goal))return ['같은 입력과 환경에서 기준값 기록','변경 전후의 지연과 자원 사용 비교','정확도와 기존 동작 유지 확인']
+ if(/복습|진행|남은/.test(goal))return ['영수증과 단계 기록 대조','완료·미확정·실패 구분','다음 행동과 사람의 판단 사항 분리']
+ return ['대상 자료와 변경 범위 확인','직접 근거와 추정 구분','보존 조건과 누락 사항 확인']
+}
 export function brief(goal:string,slug:string,revision:string,stage:string,failed:number){
  const result=triage(goal,slug)
- return {...result,goal,source:slug+' · 개정 '+revision+' · '+stage+' · 실패 '+failed+'건',
+ return {...result,goal,checks:criteria(goal),source:slug+' · 개정 '+revision+' · '+stage+' · 실패 '+failed+'건',
   scope:result.mode==='ask'&&!restricted(goal)?'판단 기준 입력 후 분석 계획 검토':result.localOnly?'로컬 확인만 · 외부 분석 금지':'읽기 전용 분석 · 전송은 별도 승인',
   acceptance:result.mode==='act'?'근거와 재현 여부, 미확정 사항을 구분해 보고':'필수 정보와 허용 범위 확인 전 보류'}
 }
