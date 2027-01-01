@@ -19,13 +19,13 @@ try{
  const res=await fetch(url+'/session',{method:'POST',headers:{'X-Token':ticket}})
  const cookie=res.headers.get('set-cookie').split(';')[0]
  const times=[]
- for(let i=0;i<30;i++){
+ for(let i=-5;i<100;i++){
   const start=performance.now()
   const data=await (await fetch(url+'/v1/runs',{headers:{cookie}})).json()
   assert.equal(data.runs.length,100)
-  times.push(performance.now()-start)
+  if(i>=0)times.push(performance.now()-start)
  }
  times.sort((a,b)=>a-b)
- console.log({p95:times[28],median:times[14],max:times[29]})
- assert.ok(times[28]<3000)
+ console.log({p95:times[94],median:times[49],max:times[99]})
+ assert.ok(times[94]<3000)
 }finally{server.closeAllConnections();server.close();fs.rmSync(root,{recursive:true,force:true})}
