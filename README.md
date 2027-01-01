@@ -8,7 +8,7 @@ Claude Code와 Codex가 함께 쓰는 로컬 개발 환경입니다. 저장소�
 
 프로젝트별 원격 팀 세션과 개발 도구는 선택 기능입니다. [설정과 사용 범위](apps/studio/README.md)를 먼저 확인하세요.
 
-[4.0 업그레이드·복구 안내](docs/studio-4-upgrade.md) · [변경 기록](CHANGELOG.md)
+[5.0 비서 모드와 운영 안내](docs/studio-5.md) · [4.0 업그레이드·복구 안내](docs/studio-4-upgrade.md) · [변경 기록](CHANGELOG.md)
 
 ## 시작하기
 
