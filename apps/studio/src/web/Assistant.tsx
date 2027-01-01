@@ -21,6 +21,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
  return <section className="acx-a">
   <button className="acx-trigger" aria-expanded={open} onClick={()=>show(!open)}>{open?'비서 접기':'업무 비서 열기'} · 확인할 작업 {queue.length}</button>
   {open&&<div className="acx-surface">
+   {!run&&<p>작업을 선택하세요. 목표 입력만으로 작업이 등록되지 않습니다.</p>}
    <Preferences scope={scope} change={v=>{change(v);permit(false)}}/>
    {mode&&<p>현재 선호 · {mode}</p>}
    {live&&queue.length>0&&mode!=='다시 제안하지 않기'&&<p role="status">{mode==='먼저 물어보기'?'이 작업을 검토할까요?':'우선 확인 추천'} · {queue[0].slug} · {queue[0].reason}</p>}
@@ -94,7 +95,7 @@ function History({slug,review}:{slug:string,review:(value:string)=>void}){
    </div>:<p>해당 날짜의 원기록을 확인할 수 없습니다.</p>}
    {view.pending.length>0&&<p>미확정 {view.pending.length}건 · 실행 제어에서 먼저 중지하고 영수증을 대조하세요. 재전송하지 마세요.</p>}
    <div className="acx-list">{view.recent.map((r:any,i:number)=><div key={i}>{r.stamp||'과거 기록'} · {r.action||'동작 미상'} · {r.status}</div>)}</div>
-   {view.jobs.map((j:any)=><p key={j.id}>감독형 분석 {j.id.slice(0,12)} · {j.at} · {j.status==='done'?'완료':'영수증 대조 필요 · 자동 재전송 없음'}</p>)}
+   {view.jobs.map((j:any)=><p key={j.id}>감독형 분석 {j.id.slice(0,12)} · {j.at} · {j.status==='done'?'완료':j.status==='waiting'?'판단 대기 · 질문 확인 후 기준을 입력하고 새 계획을 검토하세요':j.status==='pending'?'처리 중 또는 중단 · 원장 확인':'미확정 · 영수증 대조 필요 · 자동 재전송 없음'}</p>)}
    {view.observations.map((o:any)=><p key={o.reason}>{o.stamp} · {o.reason}</p>)}
    {view.patterns.map((p:any)=><p key={p.action}>7일 복습 · {p.action} 실패 {p.failures}회 · 다음 시도 전 공통 원인을 검토하세요.</p>)}
    {view.notes.length>0&&<button onClick={()=>review("현재 작업의 최근 업무를 복습해줘. 확인된 사실과 원인 가설, 검증할 반례, 다음 행동을 구분하고 질문과 해설을 작성해줘. "+view.notes[0].summary)}>최근 기록으로 AI 복습 준비</button>}

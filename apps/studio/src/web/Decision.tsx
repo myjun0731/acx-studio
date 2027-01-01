@@ -82,7 +82,7 @@ export function Decision({scope,revision,use,task,goal}:{goal:string,task:string
   finally{lock(false);password('')}
  }
  return <>{suggestion&&<p>내 예시 기반 추천 · {suggestion} · 자동 적용 없음</p>}<details><summary>판단 기준 기억 · 이 작업만</summary>
- <p>이 브라우저에 90일 보관합니다. 키도 같은 브라우저에 저장됩니다. 기밀 원문이나 비밀번호를 기록하지 마세요.</p>
+ <p>포트가 바뀌면 이전 기록이 보이지 않습니다. 닫기 전에 아래 암호화 파일로 내보내고 새 창에서 가져오세요. 이 브라우저에 90일 보관합니다. 키도 같은 브라우저에 저장됩니다. 기밀 원문이나 비밀번호를 기록하지 마세요.</p>
  <label>확정한 판단<textarea disabled={busy} value={text} maxLength={500} onChange={e=>set(e.target.value)}/></label>
  <label>근거와 적용 조건<input disabled={busy} value={source} maxLength={220} onChange={e=>cite(e.target.value)}/></label>
  <button disabled={busy||!text.trim()||!source.trim()||!revision} onClick={()=>update(false)}>확인 후 저장</button>

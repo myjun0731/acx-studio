@@ -54,7 +54,7 @@ export async function openBrowser(url) {
 async function worker() {
   const [{root,control,task,base,id,editor,devTools}]=await once(process,'message')
   const {studio}=await import('./src/server.ts')
-  const {server,ticket}=studio(root,false,control,undefined,task?.slug,editor,devTools)
+  const {server,ticket,busy}=studio(root,false,control,undefined,task?.slug,editor,devTools)
   const marker=path.join(base,id+'.run')
   let last=Date.now(),connected=0
   server.on('request',(req,res)=>{
@@ -78,7 +78,11 @@ async function worker() {
   }
   process.send({url:'http://127.0.0.1:'+port+'/#'+ticket,run,port})
   setInterval(()=>{
-    if(!exists(marker)||(!connected&&Date.now()-last>15*60*1000)) process.exit(0)
+    if(!exists(marker)||(!connected&&Date.now()-last>15*60*1000)){
+      if(busy())return
+      server.close()
+      process.exit(0)
+    }
   },1000)
 }
 

@@ -1,11 +1,12 @@
 import {useState} from 'react'
 
-import {proposal} from '../agentPolicy'
+import {proposal,upgrade} from '../agentPolicy'
 import {orchestrate} from '../orchestrate'
 
 export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:boolean,slug?:string,initial?:string}){
  const [codex,c]=useState(true),[claude,a]=useState(true),[cap,b]=useState(3)
  const [paired,pair]=useState(false)
+ const [structured,structure]=useState(false)
  const [adaptive,adapt]=useState(false)
  const [dry,d]=useState('')
  const [request,setRequest]=useState(initial)
@@ -21,6 +22,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
   try{plan=JSON.stringify(proposal(request,role,codex,claude,parallel,cap,adaptive,paired&&parallel&&codex&&claude),null,2)}
   catch(e){warning=(e as Error).message;plan=''}
  }
+ const download=structured&&adaptive&&plan?JSON.stringify(upgrade(JSON.parse(plan))):plan
  return <details open={initial?true:undefined}>
   <summary>{initial?'목표 분석 · 전송 전 검토':'에이전트 작업 계획'}</summary>
   <p>입력한 요청과 선행 결과만 전달됩니다. 파일을 내려받은 뒤 내용을 검토하세요.</p>
@@ -32,15 +34,16 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
    <label><input type="checkbox" checked={claude} onChange={e=>a(e.target.checked)}/> Claude Code</label>
    {parallel&&codex&&claude&&<label><input type="checkbox" checked={paired} onChange={e=>pair(e.target.checked)}/> 감독형 동시 전송 · 첫 두 호출을 함께 승인하고 예약합니다. 중지는 다음 단계부터 적용됩니다.</label>}
    <label><input type="checkbox" checked={adaptive} onChange={e=>{adapt(e.target.checked);if(e.target.checked&&cap<4)b(4)}}/> 자동 재계획 · 종합 결과가 REVISE일 때만 Claude에 종합문을 보내 한 번 보완합니다. ASK 또는 형식 오류 시 중지합니다.</label>
+   {adaptive&&<label><input type="checkbox" checked={structured} onChange={e=>structure(e.target.checked)}/> 구조화 판정 · 6.0.1 이상 감독형 전용</label>}
    <label>호출 상한 <input type="number" min={1} max={12} value={cap} onChange={e=>b(e.target.valueAsNumber)}/></label>
    {codex&&claude&&<p>{parallel?'서로의 답변을 보지 않고 검토 후 종합합니다.':'Claude가 Codex의 초안을 읽고 검토합니다.'}</p>}
    {!(codex&&claude)&&<p>단일 호스트 분석 · 독립 교차 검증 미완료</p>}
    <p>{warning||'읽기 전용 분석 · 각 작업의 모든 선행 결과가 해당 호스트에 전달됩니다.'}</p>
-   {plan&&<><ol>{JSON.parse(plan).tasks.map((t:any)=><li key={t.id}>{t.dependsOn.join(' + ')||'시작'} → {t.id} · {t.host} · {t.role}<p>{t.prompt}</p></li>)}</ol>
-    <button onClick={async()=>{const p=JSON.parse(plan);const result=await orchestrate(p.tasks,async()=> 'dry run',{concurrency:p.concurrency});if(result.status==='succeeded')d(plan)}}>전송 없이 모의 실행</button>
-    {dry===plan&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit key={plan} slug={slug} plan={plan}/>}</>}</>}
+   {plan&&<><ol>{(JSON.parse(download).payload??JSON.parse(plan)).tasks.map((t:any)=><li key={t.id}>{t.dependsOn.join(' + ')||'시작'} → {t.id} · {t.host} · {t.role}<p>{t.prompt}</p></li>)}</ol>
+    <button onClick={async()=>{const p=JSON.parse(download).payload??JSON.parse(plan);const result=await orchestrate(p.tasks,async()=> 'dry run',{concurrency:p.concurrency});if(result.status==='succeeded')d(download)}}>전송 없이 모의 실행</button>
+    {dry===download&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit key={download} slug={slug} plan={download}/>}</>}</>}
   </div>}
-  {plan&&request.trim()&&(role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(plan)}>계획 내려받기</a>}
+  {plan&&request.trim()&&(role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(download)}>계획 내려받기</a>}
   {adaptive?<p>감독형 전용 · 터미널에서 node apps/studio/src/agents.mjs plan.json --supervised 작업명 으로 검토하고 승인 ID를 마지막에 추가해 실행하세요.</p>:<p><code>node apps/studio/src/agents.mjs plan.json</code>으로 점검 후 실제 전송하려면 <code>--send</code>를 추가하세요. 구독 사용량이 소모됩니다.</p>}
  </details>
 }

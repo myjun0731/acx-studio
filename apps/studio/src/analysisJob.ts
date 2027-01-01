@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
-import {policy,preflight,nextStep} from './agentPolicy.ts'
+import {policy,preflight,nextStep,verdict} from './agentPolicy.ts'
 import {api} from './runner.ts'
 import {orchestrate} from './orchestrate.ts'
 import {mask} from './devtools.ts'
@@ -38,7 +38,7 @@ if(!isMainThread&&workerData?.analysisJob){
  const result=await orchestrate(plan.tasks,async(task,inputs)=>{
   if(batch.has(task.id))return batch.get(task.id)!
   if(plan.adaptive&&task.id==='repair'){
-   const step=nextStep(inputs instanceof Map?inputs.get('summary'):inputs.summary)
+   const step=(plan.format===2?verdict:nextStep)(inputs instanceof Map?inputs.get('summary'):inputs.summary)
    waiting=step==='ASK'
    if(step!=='REVISE')return waiting?'판단 필요 · 추가 전송 중지':'보완 불필요 · 추가 전송 없음'
   }

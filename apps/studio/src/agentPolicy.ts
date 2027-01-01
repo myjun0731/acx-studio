@@ -1,5 +1,16 @@
 import {validateTasks} from './orchestrate.ts'
-export function policy(raw:any){
+export function unpack(input:any){
+ if(input?.schema===undefined)return input
+ if(input.schema!=='studio.analysis/2'||input.minimum!=='6.0.1'||input.level!==0||'tasks' in input||!input.payload||input.payload.schema!==undefined)throw Error('Unsupported plan')
+ return input.payload
+}
+const structured=' 답변은 JSON 객체 하나로만 작성하세요. decision은 완료 시 ACCEPT, 기존 근거로 수정 가능하면 REVISE, 자료나 판단 필요 시 ASK입니다. reason에 근거와 권고를 적으세요. 순서 고정 {"decision":"ASK","reason":"대상을 선택하세요"}'
+export function verdict(answer:string){
+ if(!/^\s*\{\s*"decision"\s*:\s*"(ACCEPT|REVISE|ASK)"\s*,\s*"reason"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}\s*$/.test(answer))return 'ASK'
+ try{const v=JSON.parse(answer);return v.reason.trim()?v.decision:'ASK'}catch{return 'ASK'}
+}
+export function policy(input:any){
+ const raw=unpack(input)
  if(!Array.isArray(raw?.tasks)||!raw.tasks.length||raw.tasks.length>12) throw Error('작업 1~12개를 지정하세요.')
  const {limit,concurrency=2,cap=raw.tasks.length}=raw
  if(!Number.isFinite(limit)||limit<=0||!Number.isInteger(concurrency)||concurrency<1||concurrency>12||
@@ -9,13 +20,13 @@ export function policy(raw:any){
  if(raw.paired!==undefined&&typeof raw.paired!=='boolean')throw Error('Invalid pairing')
  if(raw.paired&&(concurrency<2||tasks.slice(0,2).map(t=>t.host).join(',')!=='codex,claude'||
   tasks.slice(0,2).some(t=>t.dependsOn.length||t.exclusive?.length||t.needsInput)))throw Error('독립적인 Codex와 Claude 작업이 필요합니다.')
- const base={limit,concurrency,cap,tasks,...(raw.paired?{paired:true}:{})}
+ const base={...(input?.schema?{format:2}:{}),limit,concurrency,cap,tasks,...(raw.paired?{paired:true}:{})}
  if(raw.adaptive!==undefined&&typeof raw.adaptive!=='boolean')throw Error('Invalid adaptive flag')
  if(raw.adaptive){
   const [a,b,c,d]=tasks
   if(tasks.length!==4||a.host!=='codex'||b.host!=='claude'||a.id!=='design'||b.id!=='risks'||c.id!=='summary'||d.id!=='repair'||
    c.dependsOn.join()!=='design,risks'||d.dependsOn.join()!=='summary'||d.prompt!==repair||
-   !c.prompt.endsWith(route)||c.host!=='codex'||d.host!=='claude')throw Error('Invalid adaptive scope')
+   !c.prompt.endsWith(input?.schema?structured:route)||c.host!=='codex'||d.host!=='claude')throw Error('Invalid adaptive scope')
   return {...base,adaptive:true}
  }
  return {...base,adaptive:undefined}
@@ -35,6 +46,12 @@ const repair='종합 검토의 지적에 따라 분석 계획과 권고를 한 �
 export function nextStep(answer:string){
  const match=/^(ACCEPT|REVISE|ASK)\r?\n([\s\S]+)$/.exec(answer)
  return match&&match[2].trim()&&!/^(ACCEPT|REVISE|ASK)\s*$/m.test(match[2])?match[1]:'ASK'
+}
+export function upgrade(plan:ReturnType<typeof policy>){
+ const payload={...plan,tasks:plan.tasks.map(t=>plan.adaptive&&t.id==='summary'?{...t,prompt:t.prompt.slice(0,-route.length)+structured}:t)}
+ const out={schema:'studio.analysis/2',minimum:'6.0.1',level:0,payload}
+ policy(out)
+ return out
 }
 export function proposal(request:string,role:string,codex:boolean,claude:boolean,parallel:boolean,cap:number,adaptive=false,paired=false){
  const tasks=[]

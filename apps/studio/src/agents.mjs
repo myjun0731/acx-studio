@@ -22,8 +22,11 @@ if(!isMainThread){
 }else{
   const [plan,approval]=process.argv.slice(2)
   if(!plan||fs.statSync(plan).size>65536)throw Error('Expected a JSON plan up to 64 KiB')
-  if(approval==='--send'&&JSON.parse(fs.readFileSync(plan,'utf8')).adaptive)throw Error('Use --supervised for adaptive plans')
-  const {tasks,concurrency=2,limit}=JSON.parse(fs.readFileSync(plan,'utf8'))
+  const raw=JSON.parse(fs.readFileSync(plan,'utf8'))
+  const {unpack}=await import('./agentPolicy.ts')
+  if(raw?.schema&&approval!=='--supervised')throw Error('New plans require --supervised')
+  if(approval==='--send'&&raw.adaptive)throw Error('Use --supervised for adaptive plans')
+  const {tasks,concurrency=2,limit}=unpack(raw)
   if(!Array.isArray(tasks)||!tasks.length||tasks.length>12||!(limit>0&&Number.isFinite(limit))||
     tasks.some(t=>!['codex','claude'].includes(t.host)||typeof t.prompt!=='string'||t.prompt.length>8000))
     throw Error('Expected 1-12 tasks and positive per-call limit')
@@ -34,7 +37,6 @@ if(!isMainThread){
     if(git.status!==0)throw Error('Git project required')
     const root=path.resolve(git.stdout.trimEnd()),slug=process.argv[4]
     if(path.relative(fs.realpathSync.native(root),fs.realpathSync.native(process.cwd())))throw Error('Run at the project root')
-    const raw=JSON.parse(fs.readFileSync(plan,'utf8'))
     const info=checked(root,slug,raw)
     if(!process.argv[5])console.log(JSON.stringify(info,null,2))
     else{

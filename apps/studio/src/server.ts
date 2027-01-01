@@ -125,7 +125,12 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   const parsed=new URL(remote.origin)
   if(parsed.protocol!=='https:'||parsed.origin!==remote.origin)throw Error('Expected exact HTTPS origin')
  }
+ let active=0
  const handle:http.RequestListener=async(req,res)=>{
+  active++
+  try{await dispatch(req,res)}finally{active--}
+ }
+ const dispatch=async(req:http.IncomingMessage,res:http.ServerResponse)=>{
   const tracked=metrics.track(res)
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'")
@@ -429,7 +434,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   minVersion:'TLSv1.3',requestCert:true,rejectUnauthorized:true},handle):undefined
  if(secure)secure.maxConnections=64
  server.on('close',()=>{job?.abort();secure?.closeAllConnections();secure?.close();team.dispose();stop?.();supervisor.close();tools?.close()})
- return {server,secure,ticket:team.ticket}
+ return {server,secure,ticket:team.ticket,busy:()=>!!job||active>0}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const editor=process.argv.includes('--editor')
