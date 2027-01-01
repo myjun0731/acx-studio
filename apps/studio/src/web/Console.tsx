@@ -3,8 +3,11 @@ import type { CSSProperties, Ref } from "react";
 import "./ConsoleFeedback.css";
 
 type Ev = { at: string; action: string; status: string; detail: string };
-type Plan = { level: number; hash: string; remaining: number; roles: Record<string, string> };
+type Plan = { level: number; hash: string; remaining: number; units:number; revision:number;deadline:number; roles: Record<string, string> };
+type Preview={hash:string;level:number;units:number;remaining:number;host:string;limit:number}
 type State = {
+  handoff?:'none'|'blocked'|'received'|'waiting';
+  budget?:{total:number|null;perCall:number|null;localOnly:boolean};
   role?: string;
   lease?: {id:string,pid:number};
   enabled: boolean; stage: string; revision: number; token: string; documents: Record<string, string>;
@@ -145,6 +148,23 @@ export default function Console({ slug }: { slug: string }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
+  const [preview,setPreview]=useState<{key:string;data:Preview}|null>(null)
+  async function inspectDraft(){
+    if(!state||busy)return
+    setPreview(null)
+    setError(null)
+    const draft=readDraft()
+    if(!draft.ok){fail(draft.reason);return}
+    setBusy(true)
+    try{
+      const res=await fetch(url,{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},
+       body:JSON.stringify({action:'preview',token:state.token,draft:draft.draft})})
+      const data=await res.json()
+      if(!res.ok||typeof data.hash!=='string'){fail(data.error||'계획 조회 실패');return}
+      setPreview({key:url+state.token,data})
+    }catch{fail('계획을 확인하지 못했습니다. 실행 요청은 보내지 않았습니다.')}
+    finally{setBusy(false)}
+  }
   const errorRef = useRef<HTMLDivElement>(null);
 
   const fail = (text: string, kind: FeedbackKind = classify(text)) => setError({ kind, text });
@@ -245,6 +265,13 @@ export default function Console({ slug }: { slug: string }) {
     return <div className="control-view" style={S.root}><div role="alert" style={S.err}>제어 기능이 꺼져 있습니다. 서버를 <code>--control</code> 옵션으로 실행해야 합니다.</div></div>;
   }
 
+  const sample=preview?.key===url+state.token?preview.data:null
+  const handoff={none:'인계 없음',blocked:'인계 경로 확인 필요',waiting:'세션 결과 대기',received:'결과 수신 · 검증 전'}[state.handoff??'none']
+  const blocked=state.lease?'기존 요청 확인 필요':state.paused?'일시정지':state.stage==='done'?'완료':
+   !state.plan?'계획 연결 필요':state.plan.revision!==state.revision?'개정 변경 · 재연결 필요':
+   state.plan.level===0?'L0 · 실행 금지':Date.now()>state.plan.deadline?'기한 만료':
+   state.handoff==='blocked'?'경로 확인 필요':state.handoff!=='received'&&
+    (!state.plan.remaining||state.plan.units<(state.host==='claude'?3:2))?'예산 또는 횟수 확인 필요':'실행 시 정책 재검증'
   const live = busy ? "처리 중… (중복 실행 차단)" : notice ?? "";
 
   return (
@@ -268,6 +295,16 @@ export default function Console({ slug }: { slug: string }) {
           <span style={S.meta}>단계 {state.stage} · 리비전 {state.revision} · {state.host}{state.paused ? " · ⏸ 일시정지" : ""}</span>
           <button style={S.btn} disabled={busy} onClick={() => void load()}>새로고침</button>
         </div>
+        <section className="execution-summary" aria-label="실행 전 확인">
+          <div><strong>{handoff}</strong> · {blocked}</div>
+          <div>{APPROVAL_STAGES.has(state.stage)?'문서 승인 단계':'현재 단계'} · {state.host} · 남은 가상 예산 {state.plan?.units??'—'} 단위</div>
+          <div>외부 호출 한도 · {state.budget?.localOnly?'로컬 전용':
+            '회당 USD '+(state.budget?.perCall??'미설정')+' / 총 USD '+(state.budget?.total??'미설정')} · 반출 동의 별도 확인</div>
+          {state.role!=='reviewer'&&<button style={S.btn} onClick={inspectDraft} disabled={busy}>초안 미리보기</button>}
+          {sample&&<output>조회 시점 초안 {sample.hash.slice(0,12)} · L{sample.level} · {sample.host} · 전체 {sample.remaining}회 · 현 단계 최대 {sample.limit}회 · {sample.units}단위</output>}
+          {state.events.find(e=>e.status==='error')&&<details><summary>최근 오류 기록</summary>
+           {state.events.find(e=>e.status==='error')?.detail}</details>}
+        </section>
         {state.plan && (
           <div style={S.meta}>
             계획 L{state.plan.level} · {state.plan.hash.slice(0, 12)} · 남은 작업 {state.plan.remaining} ·{" "}

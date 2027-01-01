@@ -74,7 +74,10 @@ export function control(root:string,enabled:boolean,storage?:string){
   const events=db.prepare('SELECT seq,at,action,status,detail FROM events WHERE slug=? ORDER BY seq DESC LIMIT 250').all(slug)
   const lease=db.prepare('SELECT id,pid FROM leases WHERE slug=?').get(slug)
   const handoff=handoffStatus(root,slug,s.stage)
-  return {enabled,handoff,stage:s.stage,revision:s.revision,token:hash([slug,docs,plan,row?.paused,events[0]?.seq,reviewToken,lease,handoff]),documents,events,plan,paused:!!row?.paused,host:plan?.roles[s.stage]||'session',reviewToken,lease}
+  const policy=s.config?.policy
+  const cap=(n:unknown)=>typeof n==='number'&&Number.isFinite(n)&&n>0?n:null
+  const budget={total:cap(policy?.totalUSD),perCall:cap(policy?.perCallUSD),localOnly:policy?.localOnly===true}
+  return {enabled,handoff,budget,stage:s.stage,revision:s.revision,token:hash([slug,docs,plan,row?.paused,events[0]?.seq,reviewToken,lease,handoff]),documents,events,plan,paused:!!row?.paused,host:plan?.roles[s.stage]||'session',reviewToken,lease}
  }
  function checkpoint(slug:string,docs:Record<string,string>){
   const {analysis='',design='',tasks='',trace=''}=docs
