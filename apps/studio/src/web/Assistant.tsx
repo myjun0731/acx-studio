@@ -1,5 +1,6 @@
 import {useState,useRef} from 'react'
 import {outline} from '../outline'
+import {ReviewBook} from './ReviewBook'
 import {Desk} from './Desk'
 import AgentPlan from './AgentPlan'
 import {Preferences,preference} from './Preferences'
@@ -25,6 +26,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
   <button className="acx-trigger" aria-expanded={open} onClick={()=>show(!open)}>{open?'비서 접기':'업무 비서 열기'} · 확인할 작업 {queue.length}</button>
   {open&&<div className="acx-surface">
    <Desk runs={runs} jump={jump} live={live} agents={agents}/>
+   <ReviewBook runs={runs}/>
    {!run&&<p>목표 입력만으로 작업이 등록되지 않습니다.</p>}
    <Preferences scope={scope} change={v=>{change(v);permit(false)}}/>
    {mode&&<p>현재 선호 · {mode}</p>}
