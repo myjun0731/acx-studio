@@ -8,17 +8,19 @@ if(process.argv.length!==3||process.argv[2]!=='--live'){
  console.log('SKIP: --live required for four public synthetic CLI calls')
  process.exit(0)
 }
-const adapters=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/adapters.cjs')
+const adapters=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').adapters
 const sha=s=>createHash('sha256').update(s).digest('hex')
 const sessions=new Set()
 const rows=[]
 const ids={type:'array',items:{type:'string'}}
 function call(host,prompt,properties){
  const schema={type:'object',additionalProperties:false,properties,required:Object.keys(properties)}
- const r=adapters.call(host,{root:os.tmpdir(),limit:0.35,schema,prompt:'Synthetic test. Do not use tools or inspect files. Return only the requested JSON. '+prompt},
+ const r=adapters.call(host,{root:os.tmpdir(),limit:0.35,schema,prompt:'위키 제외. Synthetic test. Do not use tools or inspect files. Return only the requested JSON. '+prompt},
  (bin,args,opts)=>{
-  if(host==='codex-cli')args.splice(args.indexOf('exec')+1,0,'--ignore-user-config','--ignore-rules','-c','features.shell_tool=false','-c','features.multi_agent=false','-c','web_search="disabled"')
-  const result=spawnSync(bin,args,{...opts,timeout:60000})
+  if(host==='codex-cli')args.splice(args.indexOf('exec')+1,0,'--ignore-user-config','--ignore-rules','-c','approvals_reviewer="auto_review"','-c','features.shell_tool=false','-c','features.multi_agent=false','-c','web_search="disabled"')
+  const env={...process.env}
+  if(host==='codex-cli')delete env.CODEX_WINDOWS_REGISTERED_CORE
+  const result=spawnSync(bin,args,{...opts,env,timeout:120000})
   if(host==='codex-cli'){
    for(const line of (result.stdout||'').trim().split('\n')){
     if(!line.trim())continue

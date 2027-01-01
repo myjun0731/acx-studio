@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
 import {createHash} from 'node:crypto'
+import {handoffStatus} from './handoff.ts'
 import {api,invokeRunner,RunnerFailure} from './runner.ts'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -72,7 +73,8 @@ export function control(root:string,enabled:boolean,storage?:string){
   }
   const events=db.prepare('SELECT seq,at,action,status,detail FROM events WHERE slug=? ORDER BY seq DESC LIMIT 250').all(slug)
   const lease=db.prepare('SELECT id,pid FROM leases WHERE slug=?').get(slug)
-  return {enabled,stage:s.stage,revision:s.revision,token:hash([slug,docs,plan,row?.paused,events[0]?.seq,reviewToken,lease]),documents,events,plan,paused:!!row?.paused,host:plan?.roles[s.stage]||'session',reviewToken,lease}
+  const handoff=handoffStatus(root,slug,s.stage)
+  return {enabled,handoff,stage:s.stage,revision:s.revision,token:hash([slug,docs,plan,row?.paused,events[0]?.seq,reviewToken,lease,handoff]),documents,events,plan,paused:!!row?.paused,host:plan?.roles[s.stage]||'session',reviewToken,lease}
  }
  function checkpoint(slug:string,docs:Record<string,string>){
   const {analysis='',design='',tasks='',trace=''}=docs
@@ -166,6 +168,7 @@ export function control(root:string,enabled:boolean,storage?:string){
      const step=stage==='analysis'?'analyze':stage
      const folder=path.join(root,'.sdlc',slug,'run','handoff')
      const result=path.join(folder,step+'.result.json')
+     ensure(handoffStatus(root,slug,stage)!=='blocked','인계 파일 또는 경로 확인 필요')
      const next=await invoke(['next',slug,'--host',host])
      if(next.call==='session'&&!fs.existsSync(result)){detail='세션 작업 대기 중';break}
      if(next.call==='approve'||next.next?.call==='approve'){detail='사용자 승인 필요';break}
