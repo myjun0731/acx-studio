@@ -1,15 +1,21 @@
 import {useState,useRef} from 'react'
+import {Preferences,preference} from './Preferences'
 import {inbox,triage} from '../assistant'
 import type {Run} from './workspaceData'
 import './assistant.css'
-export default function Assistant({runs,run,jump,live}:{runs:Run[],run?:Run|null,jump:(slug:string)=>void,live:boolean}){
- const [open,show]=useState(false)
+export default function Assistant({runs,run,jump,live,workspace}:{workspace:string,runs:Run[],run?:Run|null,jump:(slug:string)=>void,live:boolean}){
+ const scope='acx.assistant.preference.'+JSON.stringify([workspace,run?.slug])
+ const [mode,change]=useState(()=>preference(scope))
+ const [open,show]=useState(mode==='다음에도 이렇게')
  const [goal,set]=useState('')
  const queue=inbox(runs)
  const result=triage(goal,run?.slug)
  return <section className="acx-a">
   <button className="acx-trigger" aria-expanded={open} onClick={()=>show(!open)}>{open?'비서 접기':'업무 비서 열기'} · 확인할 작업 {queue.length}</button>
   {open&&<div className="acx-surface">
+   <Preferences scope={scope} change={change}/>
+   {mode&&<p>현재 선호 · {mode}</p>}
+   {live&&queue.length>0&&mode!=='다시 제안하지 않기'&&<p role="status">{mode==='먼저 물어보기'?'이 작업을 검토할까요?':'우선 확인 추천'} · {queue[0].slug} · {queue[0].reason}</p>}
    <div className="acx-cols">
     <div><small>01　목표 정리</small><h3>{run?.slug||'작업을 선택하세요'}</h3>
     <textarea aria-label="업무 목표" maxLength={1500} placeholder="현재 작업의 실패 원인을 찾아줘" value={goal} onChange={e=>set(e.target.value)}/>

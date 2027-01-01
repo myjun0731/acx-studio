@@ -109,6 +109,7 @@ function StatusRing({ totals, fallback }: { totals: Record<string, unknown>; fal
 }
 
 function App() {
+  const [workspace,identify]=useState('')
   const [integration,enableIntegration]=useState(false)
   const [assistant,enableAssistant]=useState(false)
   const [isOwner,setOwner]=useState(false)
@@ -117,7 +118,7 @@ function App() {
   useEffect(()=>{
     const ac=new AbortController()
     fetch('/v1/capabilities',{signal:ac.signal}).then(res=>res.json())
-      .then(v=>{setOwner(v.role==='owner');enableAssistant(v.assistant===true);enableIntegration(v.integration===true);enableEditor(v.editor===true);enableDevTools(v.editor===true&&v.devTools===true)}).catch(()=>{})
+      .then(v=>{setOwner(v.role==='owner');identify(v.workspaceId||'');enableAssistant(v.assistant===true);enableIntegration(v.integration===true);enableEditor(v.editor===true);enableDevTools(v.editor===true&&v.devTools===true)}).catch(()=>{})
     return ()=>ac.abort()
   },[])
   const { data, error, conn, reload } = useSnapshot();
@@ -301,7 +302,7 @@ function App() {
         <main ref={mainRef} tabIndex={0} aria-label="프로젝트 작업 영역" className="main">
           <div className="dash-title"><div><span className="eyebrow">WORKSPACE</span><h2>프로젝트 현황 {c.metrics.length>0&&<button className="metric-toggle" aria-label="현황 지표 전환" aria-expanded={!collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'펼치기 ＋':'접기 −'}</button>}</h2></div><NewRun/></div>
           {isOwner && <HealthPanel/>}
-          {assistant&&isOwner&&<Assistant key={run?.slug} run={run} runs={data?.runs??[]} jump={jumpIssue} live={conn==='live'}/>}
+          {assistant&&isOwner&&<Assistant workspace={workspace} key={workspace+run?.slug} run={run} runs={data?.runs??[]} jump={jumpIssue} live={conn==='live'}/>}
           <Attention runs={data?.runs??[]} jump={jumpIssue}/>
           {c.metrics.length>0 && data?.totals != null && typeof data.totals === 'object' && Object.keys(data.totals as object).length > 0 && (
             <div hidden={collapsed} className="totals">

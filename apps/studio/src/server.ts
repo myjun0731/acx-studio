@@ -1,4 +1,5 @@
 import {Worker as OperatorWorker} from 'node:worker_threads'
+import {hostReport} from './hostReport.ts'
 import {checked,supervise} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
@@ -149,6 +150,10 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
    }
+   if(url==='/v1/assistant/hosts'){
+    if(!owner||tls||process.env.ACX_ASSISTANT!=='1'||req.headers['x-studio']!=='control'||req.method!=='GET')return denied('hosts')
+    return json(hostReport())
+   }
    if(url==='/v1/assistant/integrate'){
     if(!owner||tls||!enabled||!editor||!tools||!supervisor.log||process.env.ACX_TRUSTED_INTEGRATION!=='1'||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('integration')
     let raw=''
@@ -248,7 +253,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'Method'},405)
    }
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({...(owner&&process.env.ACX_ASSISTANT==='1'?{assistant:true,integration:!!tools&&process.env.ACX_TRUSTED_INTEGRATION==='1'}:{}),role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({...(owner&&process.env.ACX_ASSISTANT==='1'?{assistant:true,workspaceId,integration:!!tools&&process.env.ACX_TRUSTED_INTEGRATION==='1'}:{}),role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
    if(url==='/v1/dev-tools'){
     // Owner-only, local opt-in: the request names one fixed action and never a command.
     if(!owner||!tools)return denied('dev-tools')
