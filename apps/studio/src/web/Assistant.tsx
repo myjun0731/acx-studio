@@ -1,5 +1,6 @@
 import {useState,useRef} from 'react'
 import {outline} from '../outline'
+import {Issue8} from './Issue8'
 import {ReviewBook} from './ReviewBook'
 import {Desk} from './Desk'
 import AgentPlan from './AgentPlan'
@@ -32,6 +33,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
     <p>복구 파일과 암호를 분리해 보관하세요. 원래 키와 복구 수단을 모두 잃으면 복원할 수 없습니다. 작업 파일, 복습 문서와 계획 내려받기는 평문입니다.</p>
    </details>
    <ReviewBook runs={runs}/>
+   <Issue8 key={workspace}/>
    {!run&&<p>목표 입력만으로 작업이 등록되지 않습니다.</p>}
    <Preferences scope={scope} change={v=>{change(v);permit(false)}}/>
    {mode&&<p>현재 선호 · {mode}</p>}

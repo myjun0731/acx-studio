@@ -131,3 +131,15 @@ test('customer allowlist and local agenda at 10k rows',()=>{
   assert.equal(tabs['미완료'].length,n-1)
  }
 })
+import {mock8} from '../src/issue8.ts'
+test('offline comment approval is single use and invalidated by changes',()=>{
+ const mock=mock8(),raw='{"id":"x","title":"demo","revision":1}'
+ const t=mock.preview(raw,'ok')
+ assert.throws(()=>mock.consume(t.id,raw,'changed'))
+ const u=mock.preview(raw,'ok')
+ assert.match(mock.consume(u.id,raw,'ok'),/demo/)
+ assert.throws(()=>mock.consume(u.id,raw,'ok'))
+ const v=mock.preview(raw,'ok')
+ mock.cancel()
+ assert.throws(()=>mock.consume(v.id,raw,'ok'))
+})
