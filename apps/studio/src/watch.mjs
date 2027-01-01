@@ -1,3 +1,4 @@
+import {archive8} from './idle8.ts'
 import {rule8,prepare8,publish8} from './rules8.mjs'
 import fs from 'node:fs'
 import {randomUUID} from 'node:crypto'
@@ -16,6 +17,10 @@ async function tick(){
  try{
   if(!w.claim(id,Date.now()))throw Error('중지됨 또는 다른 관찰자 실행 중')
   const hour=new Date().getHours()
+  if(action==='watch'&&mode==='3'&&hour>=18&&hour<21&&process.env.ACX_IDLE_REVIEW==='1'&&process.env.ACX_REVIEW_HISTORY==='1'){
+   const snapshot=readSnapshot(root)
+   if(!snapshot.problems?.length)archive8(db,id,snapshot.runs.filter(r=>!exclude.includes(r.slug)&&!rule?.exclude.includes(r.slug)))
+  }
   if(action==='once'||hour>=8&&hour<21){
    if(mode==='4'){
     if(w.run(id,readSnapshot(root).runs))console.log(w.result().result)

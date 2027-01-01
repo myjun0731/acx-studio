@@ -1,3 +1,4 @@
+import {latest8} from './idle8.ts'
 import {diff8} from './delta8.ts'
 import {tenantProjects} from './portfolio.ts'
 import {Worker as OperatorWorker} from 'node:worker_threads'
@@ -241,6 +242,10 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      allowed()&&!local.signal.aborted&&team.authenticate(req.headers.cookie,fingerprint)===member&&team.roleIn(member,workspaceId)==='owner'&&process.env.ACX_ASSISTANT==='1',p=>relay.request(relayKey,p,local.signal)))}
     catch{return json({error:'중복 요청 또는 결과 미확정 · 원장을 확인하세요.'},409)}
     finally{job=undefined}
+   }
+   if(url==='/v1/assistant/idle'){
+    if(!owner||tls||req.method!=='GET'||req.headers['x-studio']!=='control'||process.env.ACX_IDLE_REVIEW!=='1'||process.env.ACX_ASSISTANT!=='1')return denied('idle')
+    try{return json(latest8(root)??null)}catch{return json(null)}
    }
    if(url.startsWith('/v1/assistant/projects')){
     if(!owner||tls||req.method!=='GET'||req.headers['x-studio']!=='control')return denied('portfolio')

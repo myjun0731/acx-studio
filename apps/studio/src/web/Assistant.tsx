@@ -32,7 +32,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
     <p>판단 기억은 작업별로 아래에서 관리합니다. Windows PC 사본은 사용자 키로 보호됩니다. 브라우저 사본과 별도이며 자동 동기화되지 않습니다.</p>
     <p>복구 파일과 암호를 분리해 보관하세요. 원래 키와 복구 수단을 모두 잃으면 복원할 수 없습니다. 작업 파일, 복습 문서와 계획 내려받기는 평문입니다.</p>
    </details>
-   <ReviewBook runs={runs}/>
+   <ReviewBook key={workspace} runs={runs}/>
    <Issue8 key={workspace}/>
    {!run&&<p>목표 입력만으로 작업이 등록되지 않습니다.</p>}
    <Preferences scope={scope} change={v=>{change(v);permit(false)}}/>

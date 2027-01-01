@@ -3,6 +3,14 @@ import {LessonLink} from './LessonLink'
 import {forms,journal,lessons,timeline} from '../review7'
 import type {Run} from './workspaceData'
 export function ReviewBook({runs}:{runs:Run[]}){
+ const [idle,display]=useState('')
+ async function readIdle(){
+  try{
+   const res=await fetch('/v1/assistant/idle',{headers:{'X-Studio':'control'},cache:'no-store'})
+   const value=res.ok?await res.json():null
+   display(value?.body||'인계 기록이 없거나 자동 복습이 꺼져 있습니다.')
+  }catch{display('조회 실패')}
+ }
  const [form,select]=useState(0),[idea,pick]=useState(0),[trial,set]=useState(false),[active,apply]=useState<number|null>(null)
  const [open,show]=useState(false)
  const [prior,previous]=useState(false)
@@ -10,6 +18,8 @@ export function ReviewBook({runs}:{runs:Run[]}){
  if(prior)now.setHours(0,0,0,-1)
  const report=open?prior?timeline(runs,form,now).join('\n'):journal(runs,form,now):''
  return <details onToggle={e=>show(e.currentTarget.open)}><summary>업무 복습과 교훈</summary>
+ <button onClick={readIdle}>최근 자동 인계 문서 확인</button>
+ {idle&&<><pre>{idle}</pre><button onClick={()=>display('')}>인계 닫기</button></>}
  <label>서식 <select value={form} onChange={e=>select(Number(e.target.value))}>{forms.map((f,i)=><option key={f} value={i}>{f}</option>)}</select></label>
  {runs.some(r=>r.events)&&<label><input type="checkbox" checked={prior} onChange={e=>previous(e.target.checked)}/>어제 마감 시각 기준 · 활동 근거 확인</label>}
  <p>작업 ID와 갱신 시각이 포함된 평문입니다. 저장 위치를 확인하세요.</p>
