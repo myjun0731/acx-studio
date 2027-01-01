@@ -49,6 +49,34 @@ jobs:
       - name: runner tests (state tool, test gate, contract conformance, artifact formats)
         run: node --test "tests/runner/*.test.cjs"
 
+  studio-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -B scripts/studio_baseline.py
+      - uses: actions/checkout@v7
+        with:
+          ref: d3be07c2f831fad00cee1af4cf8c1736bc7db2bc
+          path: .test-v3
+          persist-credentials: false
+      - name: Check Studio API, upgrade and browser flows
+        working-directory: apps/studio
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          node --test tests/{control,server,runner,upgrade,handoff,orchestrate,observer,reconnect,team,metrics}.test.mjs
+          node tests/roundtrip.mjs ../../.test-v3
+          node tests/browser.mjs
+          node tests/dashboard.mjs
+          node tests/browser-control.mjs
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 20

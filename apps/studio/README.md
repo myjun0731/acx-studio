@@ -1,4 +1,10 @@
-# ACX Studio · 3.0.0
+# ACX Studio · 4.0.0
+
+## 4.0 실행 전 확인
+
+실행 제어에서 **초안 미리보기**로 작업을 실행하지 않고 계획의 지문, 담당 호스트와 호출 한도를 확인합니다. 흐름을 연결한 뒤 표시된 지문과 비교하세요. 가상 예산은 달러 한도와 별개입니다. 결과 수신은 검증 완료를 뜻하지 않습니다.
+
+업데이트 전에는 실행 중인 작업을 안전하게 마치고 프로젝트와 사용자별 제어 DB를 백업하세요. 기록 보존과 되돌리기 절차는 ZIP의 docs/studio-4-upgrade.md에 있습니다.
 
 ## 편집 모드
 
@@ -34,7 +40,7 @@ UserPromptSubmit에 동기 훅을 등록한다. Codex의 훅 신뢰 확인은 �
 
 ## 자연어로 열기
 
-공식 ACX-Studio-3.0.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/3.0.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
+공식 ACX-Studio-4.0.0.zip을 풀고 루트에서 `node apps/studio/install.mjs`를 실행합니다. Codex와 Claude Code의 최신 sdlc@acx-studio 스킬은 `~/.local/share/acx-studio/4.0.0` 설치본을 공유합니다. 압축 해제 폴더는 이후 이동해도 됩니다. 기존 ACX_STUDIO_HOME 설정이 있으면 우선 적용되므로 독립 설치 시 해제하세요. 재설치 전 실행 중인 서버를 종료하세요. 이전 런타임은 같은 상위 폴더의 previous-로 시작하는 폴더에 보관됩니다.
 
 Node.js 24 이상과 빌드된 Studio가 필요합니다. 소스 설치 시 apps/studio에서 `npm ci --ignore-scripts`와 `npm run build`를 실행하고 ACX_STUDIO_HOME에 저장소의 절대 경로를 지정하세요. sdlc의 studio 스킬을 설치한 뒤 새 세션에서 요청합니다.
 

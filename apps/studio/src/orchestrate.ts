@@ -28,6 +28,7 @@ export interface TaskOutcome {
   error?: string
   /** For skipped tasks: id of the failed task that blocked this one. */
   blockedBy?: string
+  dependencies?: ReadonlyArray<{id:string,host:Host}>
   startedAt?: number
   endedAt?: number
 }
@@ -206,6 +207,7 @@ export async function orchestrate(
       outcomes[t.id].status === 'pending' && t.dependsOn.every(d => outcomes[d].status === 'succeeded')
     const start = (t: OrchestrateTask) => {
       const o = outcomes[t.id]
+      o.dependencies = t.dependsOn.map(id=>({id,host:outcomes[id].host}))
       o.status = 'running'
       o.startedAt = Date.now()
       running++
@@ -214,7 +216,10 @@ export async function orchestrate(
       for (const d of t.dependsOn) deps[d] = outcomes[d].output!
       Object.freeze(deps)
       Promise.resolve()
-        .then(() => worker(byId.get(t.id)!, deps, run.signal))
+        .then(() => {
+          run.signal.throwIfAborted()
+          return worker(byId.get(t.id)!, deps, run.signal)
+        })
         .then(
           output => {
             if (typeof output !== 'string') throw new TypeError(`worker returned ${typeof output}, expected string`)

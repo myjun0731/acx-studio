@@ -25,6 +25,17 @@ class HostSetup(unittest.TestCase):
         with patch.object(sys,'argv',['host_setup',*args]):
             h.main()
 
+    def test_preview_mixed_installations(self):
+        import contextlib, io
+        cache = self.home/'.codex/plugins/cache/acx-studio/sdlc/3.0.0/skills/studio/studio.mjs'
+        h.write(cache,b'previous')
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.cli('--host','codex')
+        self.assertIn('available launchers 3.0.0',output.getvalue())
+        self.assertEqual(cache.read_bytes(),b'previous')
+        self.assertFalse((self.home/'.claude').exists())
+
     def test_standalone_upgrade(self):
         root = self.home/'.codex'
         old = self.data/'1.0.0'

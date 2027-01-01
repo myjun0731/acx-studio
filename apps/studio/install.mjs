@@ -24,7 +24,7 @@ for(const item of ['apps/studio/host_setup.py','apps/studio/wiki_first.py','apps
   }})
 }
 fs.accessSync(path.join(temp,'apps/studio/dist/index.html'))
-execFileSync(process.execPath,['--input-type=module','-e',"await import('./apps/studio/src/server.ts');await import('./plugins/sdlc/runner/lib/state.cjs')"],{cwd:temp})
+execFileSync(process.execPath,['--input-type=module','-e',"await import('./apps/studio/src/server.ts');const {default:api}=await import('./plugins/sdlc/runner/api.cjs');if(api.version!==1||api.stages.at(-1)!=='done')throw Error('Incompatible runner')"],{cwd:temp})
 fs.writeFileSync(path.join(temp,'.studio-install'),version)
 async function rename(from,to){
   for(let i=0;;i++){

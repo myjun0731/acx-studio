@@ -58,6 +58,19 @@ stale(path.join(RUNNER, 'guard'), GUARD_FILES.concat(['README.md']))
 // 3. inline constants
 const C = JSON.parse(fs.readFileSync(path.join(schemaSrc, 'constants.json'), 'utf8'))
 const L = C.quality.levels
+// Only bundle stage names in the browser, never runner configuration.
+const stagesPath = path.join(ROOT, 'apps/studio/src/stages.ts')
+const stagesSource = [
+  '// Generated from schemas/sdlc/constants.json by sync_runner.cjs',
+  'export const timeline = ' + JSON.stringify(C.stages) + ' as const',
+  'export const executable = ' + JSON.stringify(C.stages.filter(s => s !== 'done')) + ' as const',
+  'export const approvals = [timeline[0],timeline[1]] as const',
+  ''
+].join('\n')
+if (!fs.existsSync(stagesPath) || fs.readFileSync(stagesPath,'utf8').replaceAll('\r\n','\n') !== stagesSource) {
+  if (CHECK) problems.push('DIFF Studio stages')
+  else { fs.writeFileSync(stagesPath, stagesSource); wrote++ }
+}
 const levels = `{ standard: [${L.standard.join(', ')}], high: [${L.high.join(', ')}], strict: [${L.strict.join(', ')}] }`
 const edits = {
   'review.js': [

@@ -1,0 +1,545 @@
+id,kind,input,host,evidence
+F01,scenario,"자연어 실행, 상위 프로젝트 탐색, 기본 브라우저 연결, 분석만 등록, 최근 10개 공유·제거·복구, 유휴 종료, 데모",both,"launcher.mjs, recent.test.mjs. 두 호스트에서 등록 1회와 구현 0회 확인"
+F02,key,/,both,browser/dashboard
+F02,key,ArrowDown,both,browser/dashboard
+F02,key,ArrowLeft,both,browser/dashboard
+F02,key,ArrowRight,both,browser/dashboard
+F02,key,ArrowUp,both,browser/dashboard
+F02,key,Ctrl/Meta+f,both,browser/dashboard
+F02,key,Ctrl/Meta+k,both,browser/dashboard
+F02,key,Ctrl/Meta+s,both,browser/dashboard
+F02,key,Delete,both,browser/dashboard
+F02,key,End,both,browser/dashboard
+F02,key,Enter,both,browser/dashboard
+F02,key,Escape,both,browser/dashboard
+F02,key,F3,both,browser/dashboard
+F02,key,Home,both,browser/dashboard
+F02,key,Tab,both,browser/dashboard
+F02,key,j,both,browser/dashboard
+F02,key,k,both,browser/dashboard
+F02,menu,MCP 등록,both,dashboard
+F02,menu,개요,both,dashboard
+F02,menu,근거 비교,both,dashboard
+F02,menu,맞춤 설정,both,dashboard
+F02,menu,분석,both,dashboard
+F02,menu,비용 상세,both,dashboard
+F02,menu,설계,both,dashboard
+F02,menu,스킬 추천,both,dashboard
+F02,menu,실행 기록,both,dashboard
+F02,menu,실행 제어,both,dashboard
+F02,menu,실행 통계,both,dashboard
+F02,menu,실험,both,dashboard
+F02,menu,에이전트 배정,both,dashboard
+F02,menu,요청,both,dashboard
+F02,menu,워크플로,both,dashboard
+F02,menu,원장,both,dashboard
+F02,menu,위키,both,dashboard
+F02,menu,자료 · 실험,both,dashboard
+F02,menu,작업,both,dashboard
+F02,menu,추적성,both,dashboard
+F02,menu,컨텍스트,both,dashboard
+F02,menu,키보드 도움말,both,dashboard
+F02,scenario,"현행 대시보드 디자인·상태 우선순위, Ctrl+K, 빠른 실행·색상·밀도·위젯, 실패 테스트와 누락 문서 이동",both,"dashboard.mjs, browser.mjs. 기존 주소·화면 폭·키보드 경로 비교"
+F03,SSE,snapshot,both,observer/reconnect
+F03,route,/session,both,server/browser-control
+F03,route,/v1/capabilities,both,server/browser-control
+F03,route,/v1/control/:slug,both,server/browser-control
+F03,route,/v1/dev-tools,both,server/browser-control
+F03,route,/v1/diagnostics,both,server/browser-control
+F03,route,/v1/editor,both,server/browser-control
+F03,route,/v1/events,both,server/browser-control
+F03,route,/v1/evidence/:slug,both,server/browser-control
+F03,route,/v1/health,both,server/browser-control
+F03,route,/v1/runs,both,server/browser-control
+F03,route,/v1/runs/:slug/artifacts/:kind,both,server/browser-control
+F03,route,/v1/runs/:slug/inspect,both,server/browser-control
+F03,route,/v1/team,both,server/browser-control
+F03,route,/v1/workspace,both,server/browser-control
+F03,scenario,"문서·추적·근거 비교, 체크포인트, 버전 이력, 비용·사용량, 캐시, SSE 재연결",both,"observer, reconnect, checkpoints 검사. 역순 응답과 손상된 문서에서도 나머지 작업 조회"
+F04,option,--all,both,runner
+F04,option,--cost,both,runner
+F04,option,--days,both,runner
+F04,option,--dir,both,runner
+F04,option,--grant,both,runner
+F04,option,--host,both,runner
+F04,option,--input,both,runner
+F04,option,--interval,both,runner
+F04,option,--json,both,runner
+F04,option,--limit,both,runner
+F04,option,--model,both,runner
+F04,option,--operation-id,both,runner
+F04,option,--profile,both,runner
+F04,option,--quality-analysis,both,runner
+F04,option,--quality-design,both,runner
+F04,option,--reason,both,runner
+F04,option,--record,both,runner
+F04,option,--repo,both,runner
+F04,option,--request,both,runner
+F04,option,--result,both,runner
+F04,option,--review-token,both,runner
+F04,option,--revoke,both,runner
+F04,option,--rounds,both,runner
+F04,option,--rubric,both,runner
+F04,option,--score,both,runner
+F04,option,--scoring,both,runner
+F04,option,--shell,both,runner
+F04,option,--show,both,runner
+F04,option,--slug,both,runner
+F04,option,--stage,both,runner
+F04,option,--step,both,runner
+F04,option,--strict,both,runner
+F04,option,--target,both,runner
+F04,option,--text,both,runner
+F04,option,--to,both,runner
+F04,option,--version,both,runner
+F04,option,--watch,both,runner
+F04,scenario,"분석→설계→구현→테스트→리뷰→보고→완료, 승인·반려·재검토, 반복·되감기, 품질·테스트 게이트",both,"runner의 contract, state, transitions, gate. 기존 실패도 동일하게 차단"
+F04,usage,benchmark compare --input FILE [--model NAME] [--version VERSION] [--host HOST] [--profile NAME] [--rubric ID],both,runner
+F04,usage,benchmark record --input FILE --model NAME --version VERSION --score 0..100 [--host claude|codex|cli] [--profile NAME] [--rubric ID] [--cost USD],both,runner
+F04,usage,"calls <slug>                           external calls of the run: cost, dollars left, ledger chain, cross review votes checked",both,runner
+F04,usage,"config consent --show|--grant|--revoke export consent for this repository, kept in .git/acx/consent.json (grant: terminal only)",both,runner
+F04,usage,config init|check                      create or check acx.config.json (agt fields + crossReview + roles),both,runner
+F04,usage,"dashboard [--watch] [--interval 2]      local progress, failures and costs; --json --watch streams JSON lines",both,runner
+F04,usage,"demo --dir <path>                      create the example repository (a small Node project, its request and the run steps)",both,runner
+F04,usage,"design too: draft, score, then the user gate)",both,runner
+F04,usage,detection <slug> [--limit 10]         run changed Node tests against isolated return-value mutations,both,runner
+F04,usage,"doctor [--record] [--strict]           check tools, project and export settings; --strict exits 2 on missed checks",both,runner
+F04,usage,exclude                                register .sdlc/ and .acx/ in the repository's info/exclude,both,runner
+F04,usage,"external implementer jobs: list them, or restore the files they wrote",both,runner
+F04,usage,"guard [--shell bash|pwsh] -- <command> runguard deny/ask policy for a runner command (exit 0 allow, 2 deny, 3 ask)",both,runner
+F04,usage,"impact <slug>                         changed JS/TS/Python/Java/JSP/MyBatis symbols, candidate callers and tests",both,runner
+F04,usage,job list <slug> | job rollback <slug> [<jobId>|--all],both,runner
+F04,usage,memory put KEY --text NOTE [--days 30] | memory get KEY | memory list | memory delete KEY | memory purge,both,runner
+F04,usage,"next <slug>                            the next call for this run, from state.json",both,runner
+F04,usage,request <text> [--slug NAME] [--profile NAME]  initialize and show the next step without granting approval,both,runner
+F04,usage,resume <slug>                          record run/handoff/<step>.result.json and print the next call (exit 3 while waiting),both,runner
+F04,usage,"run <slug>                             hand the next step to the session: writes run/handoff/<step>.md, exit 3 (analyze and",both,runner
+F04,usage,"skill-stats <slug>                    reported skill use, repeat attempts and successful steps",both,runner
+F04,usage,state advance <slug> --to <stage> [--reason <text>],both,runner
+F04,usage,state approve <slug> --stage analysis|design [--review-token HASH --operation-id ID] [--score N] [--target N] [--rounds N] [--scoring panel|cross|single],both,runner
+F04,usage,state init <slug> --request <text> [--profile NAME] [--quality-analysis <level>] [--quality-design <level>] [--host claude|codex|cli],both,runner
+F04,usage,state preview <slug> --stage analysis|design,both,runner
+F04,usage,state record <slug> --step implement|test|review|report --result <file|->,both,runner
+F04,usage,state recovery <slug>                  inspect interrupted work without unlocking it,both,runner
+F04,usage,state rewind <slug> --to analysis|design --reason <text>,both,runner
+F04,usage,state show <slug>,both,runner
+F04,usage,state verify <slug>                    approved files and commands unchanged?,both,runner
+F04,usage,"trace <slug>                           run the test gate now (design 4.3): counts, AC links, fail -> pass; writes trace.json",both,runner
+F04,usage,"usage: acx <command> [options]   (global: --repo <path>, --json)",both,runner
+F04,usage,validate <slug>                        check .sdlc/<slug> artifacts against schemas/sdlc,both,runner
+F05,action,approve,both,control
+F05,action,bind,both,control
+F05,action,checkpoint,both,control
+F05,action,continue,both,control
+F05,action,pause,both,control
+F05,action,reconcile,both,control
+F05,action,recovery,both,control
+F05,action,resume,both,control
+F05,action,step,both,control
+F05,action,verify,both,control
+F05,scenario,작업 생성·계획 연결·일시정지·재개·승인·검증·복구·단계 실행·계속·체크포인트·미확정 처리,both,"control, browser-control, resilience. 중복 요청·낡은 화면·동시 승인 중 한 번만 반영"
+F06,scenario,"워크플로 편집·시뮬레이션, 역할·계획 고정, L0 거부, L1/2 단일, L3 이상 계속, L4 별도 작업 트리, 24시간 한도",both,각 실행 수준의 허용·거부 쌍과 변경 후 재연결 검증
+F07,scenario,"역할별 병렬 분석·의존성·실패 전파, 세션 인계, 외부 작업 적용·롤백, 실험·프로파일·진단",both,"orchestrate, experiments, probes, runner job/cross. 병렬 순서가 달라도 결과 중복 0"
+F08,scenario,"RunGuard, 정책·마스킹·반출 동의, 가상 예산과 실제 달러 한도, 파일·링크 경계",both,"export-policy, hooks studio, controls. 거부 시 외부 호출·쓰기 0"
+F09,scenario,"소유자 선택형 편집, 파일 트리·탭 초안·검색·강조·HEAD 비교·저장 충돌",both,"browser-editor, editor. 같은 origin에서 초안 유지, 다른 사용자의 수정 덮어쓰기 0"
+F10,scenario,"별도 선택형 개발 도구, Git 상태·비교, 고정 테스트, TypeScript 진단·LSP, 출력·시간 제한",both,"dev-access, devtools, devtools-web. 종료 후 테스트용 자식 프로세스 0"
+F11,role,operator,both,team/remote
+F11,role,owner,both,team/remote
+F11,role,reviewer,both,team/remote
+F11,role,viewer,both,team/remote
+F11,scenario,"로컬·원격 프로젝트별 역할, 로컬 소유자, mTLS, 일회용 초대 24시간·세션 8시간, 권한 회수",both,"team, team-session, remote. 인증서·프로젝트 불일치 거부, 회수 즉시 스트림 종료"
+F12,scenario,"서버 상태·지연·오류·메모리·정적 캐시, 대량 프로젝트 탐색, 장애 복구",both,"metrics, load.mjs, server, writer-recovery. 동일 부하에서 기준 비교"
+F13,scenario,"선택형 개인 지식 연동의 제외 표현, 순위·부분 재시도·중복 방지, 기존 사용자 설정",both,합성 자료와 모의 응답으로만 검증. 제외 요청 시 조회 0건. 실제 볼트 사용 금지
+F14,asset,plugins/arch/agents/architect.md,claude,check_refs/test_hooks
+F14,asset,plugins/arch/workflows/README.md,claude,check_refs/test_hooks
+F14,asset,plugins/arch/workflows/design-approaches.js,claude,check_refs/test_hooks
+F14,asset,plugins/build/agents/build-error-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/build/agents/legacy-modernizer.md,claude,check_refs/test_hooks
+F14,asset,plugins/core/commands/recall.md,claude,check_refs/test_hooks
+F14,asset,plugins/core/commands/remember.md,claude,check_refs/test_hooks
+F14,asset,plugins/core/hooks/format_on_edit.py,claude,check_refs/test_hooks
+F14,asset,plugins/core/hooks/guard_secrets.py,claude,check_refs/test_hooks
+F14,asset,plugins/core/hooks/hooks.json,claude,check_refs/test_hooks
+F14,asset,plugins/core/hooks/run-py.sh,claude,check_refs/test_hooks
+F14,asset,plugins/core/hooks/session_check.py,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/agents/database-architect.md,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/agents/database-optimizer.md,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/agents/database-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/agents/sql-pro.md,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/workflows/README.md,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/workflows/db-diff.js,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/workflows/migration-readiness.js,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/workflows/migration-verify.js,claude,check_refs/test_hooks
+F14,asset,plugins/data-db/workflows/sql-db-audit.js,claude,check_refs/test_hooks
+F14,asset,plugins/docs/agents/doc-updater.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/cpp-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/cpp-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/csharp-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/django-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/django-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/fastapi-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/fsharp-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/gdscript-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/go-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/go-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/java-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/java-pro.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/java-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/kotlin-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/kotlin-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/php-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/python-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/ruby-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/rust-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/rust-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/lang-toolkit/agents/typescript-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/ml/agents/pytorch-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/mobile/agents/dart-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/mobile/agents/flutter-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/qa/agents/test-automator.md,claude,check_refs/test_hooks
+F14,asset,plugins/qa/commands/test-coverage.md,claude,check_refs/test_hooks
+F14,asset,plugins/qa/workflows/README.md,claude,check_refs/test_hooks
+F14,asset,plugins/qa/workflows/test-coverage-boost.js,claude,check_refs/test_hooks
+F14,asset,plugins/research/workflows/README.md,claude,check_refs/test_hooks
+F14,asset,plugins/research/workflows/codebase-map.js,claude,check_refs/test_hooks
+F14,asset,plugins/research/workflows/impact-analysis.js,claude,check_refs/test_hooks
+F14,asset,plugins/research/workflows/onboard-pack.js,claude,check_refs/test_hooks
+F14,asset,plugins/review/workflows/README.md,claude,check_refs/test_hooks
+F14,asset,plugins/review/workflows/pre-merge-gate.js,claude,check_refs/test_hooks
+F14,asset,plugins/review/workflows/review-changes.js,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/agents/delegation-pilot.md,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/commands/enable.md,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/commands/freeze.md,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/commands/rollback.md,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/commands/unfreeze.md,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/breaker.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/edit.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/gate.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/hooks.json,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/record.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_breaker.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_cache.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_caps.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_chain.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_claims.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_compact.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_core.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_events.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_feat.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_freeze.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_gate.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_inventory.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_log.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_mask.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_notify.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_registry.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_runs.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_scope.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_shparse.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_signals.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_store.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_tokens.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/rg_wt.py,claude,check_refs/test_hooks
+F14,asset,plugins/runguard/hooks/run-py.sh,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/README.md,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/analyze.js,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/deliver.js,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/design.js,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/implement.js,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/report.js,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/review.js,claude,check_refs/test_hooks
+F14,asset,plugins/sdlc/workflows/test.js,claude,check_refs/test_hooks
+F14,asset,plugins/security/agents/security-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/web-frontend/agents/react-build-resolver.md,claude,check_refs/test_hooks
+F14,asset,plugins/web-frontend/agents/react-reviewer.md,claude,check_refs/test_hooks
+F14,asset,plugins/web-frontend/agents/vue-reviewer.md,claude,check_refs/test_hooks
+F14,plugin,agentic,both,hosts/gen_codex
+F14,plugin,allinone,claude,hosts/gen_codex
+F14,plugin,arch,both,hosts/gen_codex
+F14,plugin,build,both,hosts/gen_codex
+F14,plugin,core,both,hosts/gen_codex
+F14,plugin,data-db,both,hosts/gen_codex
+F14,plugin,design-eng,both,hosts/gen_codex
+F14,plugin,docs,both,hosts/gen_codex
+F14,plugin,infra-devops,both,hosts/gen_codex
+F14,plugin,lang-toolkit,both,hosts/gen_codex
+F14,plugin,media-docs,both,hosts/gen_codex
+F14,plugin,ml,both,hosts/gen_codex
+F14,plugin,mobile,both,hosts/gen_codex
+F14,plugin,obsidian,claude,hosts/gen_codex
+F14,plugin,overkill,both,hosts/gen_codex
+F14,plugin,qa,both,hosts/gen_codex
+F14,plugin,recursive-research,both,hosts/gen_codex
+F14,plugin,research,both,hosts/gen_codex
+F14,plugin,review,both,hosts/gen_codex
+F14,plugin,runguard,claude,hosts/gen_codex
+F14,plugin,sdlc,both,hosts/gen_codex
+F14,plugin,security,both,hosts/gen_codex
+F14,plugin,web-frontend,both,hosts/gen_codex
+F14,plugin,web3,both,hosts/gen_codex
+F14,scenario,"원본 플러그인 24개·스킬 262개, Codex 21개·222개, 전용 훅·워크플로·오버레이·명령·에이전트",both,개수와 함께 이름·경로·호스트·호출 방법·결과 비교. 기존 전용 기능의 지원 범위 유지
+F14,skill,agentic:agent-architecture-audit,both,hosts/gen_codex
+F14,skill,agentic:agent-eval,both,hosts/gen_codex
+F14,skill,agentic:agent-harness-construction,both,hosts/gen_codex
+F14,skill,agentic:agent-introspection-debugging,both,hosts/gen_codex
+F14,skill,agentic:agent-payment-x402,claude,hosts/gen_codex
+F14,skill,agentic:agent-runtime-gateway-smoke-test,claude,hosts/gen_codex
+F14,skill,agentic:agent-self-evaluation,both,hosts/gen_codex
+F14,skill,agentic:agentic-engineering,both,hosts/gen_codex
+F14,skill,agentic:agentic-os,both,hosts/gen_codex
+F14,skill,agentic:ai-first-engineering,both,hosts/gen_codex
+F14,skill,agentic:autonomous-loops,both,hosts/gen_codex
+F14,skill,agentic:benchmark-optimization-loop,both,hosts/gen_codex
+F14,skill,agentic:blackboard-coordination,both,hosts/gen_codex
+F14,skill,agentic:blueprint,both,hosts/gen_codex
+F14,skill,agentic:context-budget,both,hosts/gen_codex
+F14,skill,agentic:continuous-agent-loop,both,hosts/gen_codex
+F14,skill,agentic:cost-aware-llm-pipeline,both,hosts/gen_codex
+F14,skill,agentic:council,both,hosts/gen_codex
+F14,skill,agentic:council-multi-model,both,hosts/gen_codex
+F14,skill,agentic:data-scraper-agent,claude,hosts/gen_codex
+F14,skill,agentic:dev-team,both,hosts/gen_codex
+F14,skill,agentic:dmux-workflows,claude,hosts/gen_codex
+F14,skill,agentic:dynamic-workflow-mode,both,hosts/gen_codex
+F14,skill,agentic:enterprise-agent-ops,both,hosts/gen_codex
+F14,skill,agentic:eval-harness,both,hosts/gen_codex
+F14,skill,agentic:gan-style-harness,both,hosts/gen_codex
+F14,skill,agentic:hookify-rules,claude,hosts/gen_codex
+F14,skill,agentic:implementation-review,both,hosts/gen_codex
+F14,skill,agentic:iterative-retrieval,both,hosts/gen_codex
+F14,skill,agentic:lats-tree-search,both,hosts/gen_codex
+F14,skill,agentic:loop-design-check,both,hosts/gen_codex
+F14,skill,agentic:mcp-builder,both,hosts/gen_codex
+F14,skill,agentic:parallel-execution-optimizer,both,hosts/gen_codex
+F14,skill,agentic:prompt-caching-strategy,both,hosts/gen_codex
+F14,skill,agentic:ralphinho-rfc-pipeline,both,hosts/gen_codex
+F14,skill,agentic:recursive-decision-ledger,both,hosts/gen_codex
+F14,skill,agentic:regex-vs-llm-structured-text,both,hosts/gen_codex
+F14,skill,agentic:rules-distill,both,hosts/gen_codex
+F14,skill,agentic:santa-method,both,hosts/gen_codex
+F14,skill,agentic:skill-comply,both,hosts/gen_codex
+F14,skill,agentic:skill-host-compat,both,hosts/gen_codex
+F14,skill,agentic:team-agent-orchestration,both,hosts/gen_codex
+F14,skill,agentic:team-builder,both,hosts/gen_codex
+F14,skill,agentic:token-budget-advisor,both,hosts/gen_codex
+F14,skill,arch:api-design,both,hosts/gen_codex
+F14,skill,arch:architecture-decision-records,both,hosts/gen_codex
+F14,skill,arch:contract-first,both,hosts/gen_codex
+F14,skill,arch:hexagonal-architecture,both,hosts/gen_codex
+F14,skill,build:api-connector-builder,both,hosts/gen_codex
+F14,skill,build:backend-patterns,both,hosts/gen_codex
+F14,skill,build:coding-standards,both,hosts/gen_codex
+F14,skill,build:content-hash-cache-pattern,both,hosts/gen_codex
+F14,skill,build:error-handling,both,hosts/gen_codex
+F14,skill,build:finishing-a-development-branch,both,hosts/gen_codex
+F14,skill,build:git-workflow,both,hosts/gen_codex
+F14,skill,build:inherit-legacy-style,both,hosts/gen_codex
+F14,skill,build:latency-critical-systems,both,hosts/gen_codex
+F14,skill,build:mailtrap-email-integration,claude,hosts/gen_codex
+F14,skill,build:systematic-debugging,both,hosts/gen_codex
+F14,skill,build:using-git-worktrees,both,hosts/gen_codex
+F14,skill,core:config-gc,both,hosts/gen_codex
+F14,skill,core:config-health,both,hosts/gen_codex
+F14,skill,core:mcp-dependency-review,both,hosts/gen_codex
+F14,skill,core:project-brief,both,hosts/gen_codex
+F14,skill,core:route,claude,hosts/gen_codex
+F14,skill,core:setup,both,hosts/gen_codex
+F14,skill,core:skill-scout,both,hosts/gen_codex
+F14,skill,core:skill-stocktake,both,hosts/gen_codex
+F14,skill,core:terminal-opener,claude,hosts/gen_codex
+F14,skill,data-db:clickhouse-io,both,hosts/gen_codex
+F14,skill,data-db:data-throughput-accelerator,both,hosts/gen_codex
+F14,skill,data-db:database-migration,both,hosts/gen_codex
+F14,skill,data-db:database-migrations,both,hosts/gen_codex
+F14,skill,data-db:mysql-patterns,both,hosts/gen_codex
+F14,skill,data-db:postgres-patterns,both,hosts/gen_codex
+F14,skill,data-db:postgresql-table-design,both,hosts/gen_codex
+F14,skill,data-db:redis-patterns,both,hosts/gen_codex
+F14,skill,data-db:sql-optimization-patterns,both,hosts/gen_codex
+F14,skill,design-eng:animation-vocabulary,both,hosts/gen_codex
+F14,skill,design-eng:apple-design,both,hosts/gen_codex
+F14,skill,design-eng:emil-design-eng,both,hosts/gen_codex
+F14,skill,design-eng:find-animation-opportunities,both,hosts/gen_codex
+F14,skill,design-eng:improve-animations,both,hosts/gen_codex
+F14,skill,design-eng:pick-ui-library,both,hosts/gen_codex
+F14,skill,design-eng:review-animations,both,hosts/gen_codex
+F14,skill,docs:code-tour,both,hosts/gen_codex
+F14,skill,docs:context-and-decisions,both,hosts/gen_codex
+F14,skill,docs:docs-governance,both,hosts/gen_codex
+F14,skill,docs:growth-log,both,hosts/gen_codex
+F14,skill,docs:knowledge-ops,both,hosts/gen_codex
+F14,skill,docs:living-docs-governance,both,hosts/gen_codex
+F14,skill,docs:module-governance,both,hosts/gen_codex
+F14,skill,docs:wiki-ask,both,hosts/gen_codex
+F14,skill,docs:wiki-ingest,both,hosts/gen_codex
+F14,skill,docs:wiki-link,both,hosts/gen_codex
+F14,skill,docs:wiki-setup,both,hosts/gen_codex
+F14,skill,infra-devops:canary-watch,both,hosts/gen_codex
+F14,skill,infra-devops:cisco-ios-patterns,both,hosts/gen_codex
+F14,skill,infra-devops:dashboard-builder,both,hosts/gen_codex
+F14,skill,infra-devops:deployment-patterns,both,hosts/gen_codex
+F14,skill,infra-devops:docker-patterns,both,hosts/gen_codex
+F14,skill,infra-devops:flox-environments,both,hosts/gen_codex
+F14,skill,infra-devops:homelab-network-readiness,both,hosts/gen_codex
+F14,skill,infra-devops:homelab-network-setup,both,hosts/gen_codex
+F14,skill,infra-devops:homelab-pihole-dns,both,hosts/gen_codex
+F14,skill,infra-devops:homelab-vlan-segmentation,both,hosts/gen_codex
+F14,skill,infra-devops:homelab-wireguard-vpn,both,hosts/gen_codex
+F14,skill,infra-devops:kubernetes-patterns,both,hosts/gen_codex
+F14,skill,infra-devops:netmiko-ssh-automation,claude,hosts/gen_codex
+F14,skill,infra-devops:network-bgp-diagnostics,claude,hosts/gen_codex
+F14,skill,infra-devops:network-config-validation,both,hosts/gen_codex
+F14,skill,infra-devops:network-interface-health,both,hosts/gen_codex
+F14,skill,infra-devops:platform-factory,both,hosts/gen_codex
+F14,skill,infra-devops:terraform-patterns,both,hosts/gen_codex
+F14,skill,infra-devops:uncloud,both,hosts/gen_codex
+F14,skill,lang-toolkit:bun-runtime,both,hosts/gen_codex
+F14,skill,lang-toolkit:cpp-coding-standards,both,hosts/gen_codex
+F14,skill,lang-toolkit:cpp-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:csharp-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:django-celery,both,hosts/gen_codex
+F14,skill,lang-toolkit:django-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:django-security,claude,hosts/gen_codex
+F14,skill,lang-toolkit:django-tdd,both,hosts/gen_codex
+F14,skill,lang-toolkit:django-verification,both,hosts/gen_codex
+F14,skill,lang-toolkit:dotnet-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:fastapi-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:fsharp-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:generating-python-installer,both,hosts/gen_codex
+F14,skill,lang-toolkit:godot-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:godot-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:golang-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:golang-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:java-coding-standards,both,hosts/gen_codex
+F14,skill,lang-toolkit:jpa-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:kotlin-exposed-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:kotlin-ktor-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:kotlin-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:kotlin-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:laravel-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:laravel-plugin-discovery,both,hosts/gen_codex
+F14,skill,lang-toolkit:laravel-security,claude,hosts/gen_codex
+F14,skill,lang-toolkit:laravel-tdd,both,hosts/gen_codex
+F14,skill,lang-toolkit:laravel-verification,both,hosts/gen_codex
+F14,skill,lang-toolkit:mybatis-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:nestjs-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:perl-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:perl-security,claude,hosts/gen_codex
+F14,skill,lang-toolkit:perl-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:prisma-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:python-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:python-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:quarkus-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:quarkus-security,claude,hosts/gen_codex
+F14,skill,lang-toolkit:quarkus-tdd,both,hosts/gen_codex
+F14,skill,lang-toolkit:quarkus-verification,both,hosts/gen_codex
+F14,skill,lang-toolkit:rails-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:rails-security,claude,hosts/gen_codex
+F14,skill,lang-toolkit:rust-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:rust-testing,both,hosts/gen_codex
+F14,skill,lang-toolkit:springboot-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:springboot-security,claude,hosts/gen_codex
+F14,skill,lang-toolkit:springboot-tdd,both,hosts/gen_codex
+F14,skill,lang-toolkit:springboot-verification,both,hosts/gen_codex
+F14,skill,lang-toolkit:tinystruct-patterns,both,hosts/gen_codex
+F14,skill,lang-toolkit:typescript-patterns,both,hosts/gen_codex
+F14,skill,media-docs:blender-motion-state-inspection,both,hosts/gen_codex
+F14,skill,media-docs:fal-ai-media,claude,hosts/gen_codex
+F14,skill,media-docs:frontend-slides,both,hosts/gen_codex
+F14,skill,media-docs:google-workspace-ops,claude,hosts/gen_codex
+F14,skill,media-docs:manim-video,both,hosts/gen_codex
+F14,skill,media-docs:nutrient-document-processing,claude,hosts/gen_codex
+F14,skill,media-docs:ui-demo,both,hosts/gen_codex
+F14,skill,media-docs:video-editing,both,hosts/gen_codex
+F14,skill,media-docs:videodb,claude,hosts/gen_codex
+F14,skill,ml:bengali-nlp,both,hosts/gen_codex
+F14,skill,ml:ml-adoption-playbook,both,hosts/gen_codex
+F14,skill,ml:mle-workflow,both,hosts/gen_codex
+F14,skill,ml:pytorch-patterns,both,hosts/gen_codex
+F14,skill,ml:recsys-pipeline-architect,both,hosts/gen_codex
+F14,skill,mobile:android-clean-architecture,both,hosts/gen_codex
+F14,skill,mobile:compose-multiplatform-patterns,both,hosts/gen_codex
+F14,skill,mobile:dart-flutter-patterns,both,hosts/gen_codex
+F14,skill,mobile:flutter-dart-code-review,both,hosts/gen_codex
+F14,skill,mobile:kotlin-coroutines-flows,both,hosts/gen_codex
+F14,skill,overkill:overkill,both,hosts/gen_codex
+F14,skill,qa:ai-regression-testing,both,hosts/gen_codex
+F14,skill,qa:benchmark,both,hosts/gen_codex
+F14,skill,qa:browser-qa,both,hosts/gen_codex
+F14,skill,qa:click-path-audit,both,hosts/gen_codex
+F14,skill,qa:e2e-testing,both,hosts/gen_codex
+F14,skill,qa:module-regression,both,hosts/gen_codex
+F14,skill,qa:pypict,both,hosts/gen_codex
+F14,skill,qa:regression-test,both,hosts/gen_codex
+F14,skill,qa:test-collaboration,both,hosts/gen_codex
+F14,skill,qa:test-driven-development,both,hosts/gen_codex
+F14,skill,qa:verification-before-completion,both,hosts/gen_codex
+F14,skill,qa:windows-desktop-e2e,both,hosts/gen_codex
+F14,skill,recursive-research:recursive-research,both,hosts/gen_codex
+F14,skill,research:change-impact,both,hosts/gen_codex
+F14,skill,research:codebase-onboarding,both,hosts/gen_codex
+F14,skill,research:documentation-lookup,both,hosts/gen_codex
+F14,skill,research:exa-search,claude,hosts/gen_codex
+F14,skill,research:intent-driven-development,both,hosts/gen_codex
+F14,skill,research:issue-review,both,hosts/gen_codex
+F14,skill,research:jira-integration,claude,hosts/gen_codex
+F14,skill,research:product-capability,both,hosts/gen_codex
+F14,skill,research:search-first,both,hosts/gen_codex
+F14,skill,research:web-research-mcp,claude,hosts/gen_codex
+F14,skill,review:codehealth-mcp,claude,hosts/gen_codex
+F14,skill,review:conventional-commit-review,both,hosts/gen_codex
+F14,skill,review:plankton-code-quality,claude,hosts/gen_codex
+F14,skill,review:production-audit,both,hosts/gen_codex
+F14,skill,sdlc:acx-doctor,both,hosts/gen_codex
+F14,skill,sdlc:acx-run,both,hosts/gen_codex
+F14,skill,sdlc:brownfield-retrospective,both,hosts/gen_codex
+F14,skill,sdlc:opensource-pipeline,both,hosts/gen_codex
+F14,skill,sdlc:orch-add-feature,claude,hosts/gen_codex
+F14,skill,sdlc:orch-build-mvp,claude,hosts/gen_codex
+F14,skill,sdlc:orch-change-feature,claude,hosts/gen_codex
+F14,skill,sdlc:orch-fix-defect,claude,hosts/gen_codex
+F14,skill,sdlc:orch-pipeline,claude,hosts/gen_codex
+F14,skill,sdlc:orch-refine-code,claude,hosts/gen_codex
+F14,skill,sdlc:pipeline,claude,hosts/gen_codex
+F14,skill,sdlc:retro,both,hosts/gen_codex
+F14,skill,sdlc:story-lifecycle,both,hosts/gen_codex
+F14,skill,sdlc:studio,both,hosts/gen_codex
+F14,skill,security:agent-security-hardening,claude,hosts/gen_codex
+F14,skill,security:leanrea,claude,hosts/gen_codex
+F14,skill,security:llm-trading-agent-security,claude,hosts/gen_codex
+F14,skill,security:redact-logs,both,hosts/gen_codex
+F14,skill,security:security-bounty-hunter,claude,hosts/gen_codex
+F14,skill,security:security-review,claude,hosts/gen_codex
+F14,skill,security:security-scan,claude,hosts/gen_codex
+F14,skill,security:web-perimeter-owasp-2025-audit,claude,hosts/gen_codex
+F14,skill,web-frontend:accessibility,both,hosts/gen_codex
+F14,skill,web-frontend:angular-developer,both,hosts/gen_codex
+F14,skill,web-frontend:design-system,both,hosts/gen_codex
+F14,skill,web-frontend:frontend-a11y,both,hosts/gen_codex
+F14,skill,web-frontend:frontend-design-direction,both,hosts/gen_codex
+F14,skill,web-frontend:frontend-patterns,both,hosts/gen_codex
+F14,skill,web-frontend:i18n-sync,both,hosts/gen_codex
+F14,skill,web-frontend:make-interfaces-feel-better,both,hosts/gen_codex
+F14,skill,web-frontend:motion-advanced,both,hosts/gen_codex
+F14,skill,web-frontend:motion-foundations,both,hosts/gen_codex
+F14,skill,web-frontend:motion-patterns,both,hosts/gen_codex
+F14,skill,web-frontend:nextjs-turbopack,both,hosts/gen_codex
+F14,skill,web-frontend:nuxt4-patterns,both,hosts/gen_codex
+F14,skill,web-frontend:react-native-patterns,both,hosts/gen_codex
+F14,skill,web-frontend:react-patterns,both,hosts/gen_codex
+F14,skill,web-frontend:react-performance,both,hosts/gen_codex
+F14,skill,web-frontend:react-testing,both,hosts/gen_codex
+F14,skill,web-frontend:seo,both,hosts/gen_codex
+F14,skill,web-frontend:ui-to-vue,both,hosts/gen_codex
+F14,skill,web-frontend:vite-patterns,both,hosts/gen_codex
+F14,skill,web-frontend:vue-patterns,both,hosts/gen_codex
+F14,skill,web-frontend:web-artifacts-builder,both,hosts/gen_codex
+F14,skill,web-frontend:yoruba-localization-testing,both,hosts/gen_codex
+F14,skill,web3:defi-amm-security,claude,hosts/gen_codex
+F14,skill,web3:evm-token-decimals,both,hosts/gen_codex
+F14,skill,web3:nodejs-keccak256,both,hosts/gen_codex
+F14,skill,web3:prediction-market-oracle-research,both,hosts/gen_codex
+F14,skill,web3:prediction-market-risk-review,both,hosts/gen_codex
+F15,scenario,"마켓·독립 실행기, Windows 시작 파일, 호스트별 진단·적용·백업·복원, 기존 설정 및 하위 경로",both,"host_setup_test.py, launcher, release_drill. 빈 홈·기존 홈·부분 갱신·사용자 수정 충돌"
+F16,scenario,"운영자 CLI의 작업 트리 격리, 체크포인트 저장·분기·복구, 통합 준비·검사·승인·정리, 작성 잠금 회수",both,"integration, operations, writer-recovery. 원래 트리 불변, 승인 지문 불일치 거부, 정리는 별도 요청"
+F17,scenario,"스킬·MCP 목록, 즐겨찾기·인계 선택·호스트 필터, 도구 탭 순서, 원장·토큰·스킬 통계",both,기존 저장 키와 링크 복원. 비용 미상은 0으로 합산하지 않음

@@ -4,17 +4,17 @@ import {createRequire} from 'node:module'
 import {spawnSync} from 'node:child_process'
 import os from 'node:os'
 if (process.argv[2] !== '--live') throw Error('Pass --live to use both CLI subscriptions')
-const adapters=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/adapters.cjs')
+const adapters=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').adapters
 const sessions=new Set()
 const number={type:'integer'}, string={type:'string'}
 function call(host,stage,task,properties){
  const schema={type:'object',additionalProperties:false,properties,required:Object.keys(properties)}
- const prompt='Public synthetic task. No tools. Return requested JSON only. '+task
+ const prompt='위키 제외. Public synthetic task. No tools. Return requested JSON only. '+task
  const result=adapters.call(host+'-cli',{root:os.tmpdir(),limit:1,schema,prompt},(bin,args,opts)=>{
   const env={...process.env}
   if(host==='codex'){
    delete env.CODEX_WINDOWS_REGISTERED_CORE
-   args.splice(args.indexOf('exec')+1,0,'--ignore-user-config','--ignore-rules','-c','features.shell_tool=false','-c','features.multi_agent=false','-c','web_search="disabled"')
+   args.splice(args.indexOf('exec')+1,0,'--ignore-user-config','--ignore-rules','-c','approvals_reviewer="auto_review"','-c','features.shell_tool=false','-c','features.multi_agent=false','-c','web_search="disabled"')
   }
   return spawnSync(bin,args,{...opts,env,timeout:120000})
  })

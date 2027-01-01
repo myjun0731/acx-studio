@@ -8,7 +8,7 @@ import {orchestrate} from './orchestrate.ts'
 
 if(!isMainThread){
   const {host,prompt,limit}=workerData
-  const adapters=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/adapters.cjs')
+  const adapters=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').adapters
   const schema={type:'object',properties:{answer:{type:'string'}},required:['answer'],additionalProperties:false}
   const result=adapters.call(host+'-cli',{root:os.tmpdir(),prompt,schema,limit},(bin,args,opts)=>{
     if(host==='codex')args.splice(args.indexOf('exec')+1,0,'--ignore-user-config','--ignore-rules','-c','features.shell_tool=false','-c','features.multi_agent=false','-c','web_search="disabled"')

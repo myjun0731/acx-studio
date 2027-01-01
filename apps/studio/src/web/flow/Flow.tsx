@@ -7,10 +7,10 @@ import './flow.css';
  * 실제 명령 실행, 네트워크 요청, 외부 데이터 전송을 절대 하지 않는다.
  * ──────────────────────────────────────────────────────────── */
 
-const STAGES = ['analysis', 'design', 'implement', 'test', 'review', 'report'] as const;
+import {executable as STAGES, approvals as GATED} from '../../stages.ts';
 type StageKind = (typeof STAGES)[number];
 type GatedStage = 'analysis' | 'design';
-const GATED: readonly GatedStage[] = ['analysis', 'design'];
+
 type InsertKind = 'diagnostic' | 'checkpoint';
 type NodeKind = StageKind | 'approval' | InsertKind;
 const NODE_KINDS: readonly NodeKind[] = [...STAGES, 'approval', 'diagnostic', 'checkpoint'];

@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {createRequire} from 'node:module'
-const guard=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/guard.cjs')
+const guard=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').guard
 const digest=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
 function git(cwd:string,...args:string[]){
  const p=spawnSync('git',args,{cwd,windowsHide:true,encoding:'utf8',timeout:60000})

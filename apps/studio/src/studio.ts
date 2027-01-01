@@ -2,9 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url)
-const {summarize}=require('../../../plugins/sdlc/runner/lib/usage.cjs')
-const ledger=require('../../../plugins/sdlc/runner/lib/ledger.cjs')
-const {clean}=require('../../../plugins/sdlc/runner/lib/dashboard.cjs')
+const {summarize}=require('../../../plugins/sdlc/runner/api.cjs').usage
+const ledger=require('../../../plugins/sdlc/runner/api.cjs').ledger
+const {clean}=require('../../../plugins/sdlc/runner/api.cjs').dashboard
 const plugins=path.resolve(import.meta.dirname,'../../../plugins')
 function files(dir:string){
  try{return fs.readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name)}catch{return []}

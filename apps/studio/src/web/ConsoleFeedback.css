@@ -28,3 +28,15 @@
 @media (forced-colors: active) {
   .cf-alert { border-color: CanvasText; }
 }
+.execution-summary {
+  display: grid;
+  gap: .45rem;
+  padding: .8rem 1rem;
+  border-inline-start: 3px solid currentColor;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  border-radius: 6px;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.execution-summary button { justify-self: start }
+.execution-summary output { font-variant-numeric: tabular-nums }

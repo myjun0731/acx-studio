@@ -13,11 +13,11 @@ import {fileURLToPath} from 'node:url'
 import {inspect,plan} from './studio.ts'
 import {probe} from './diagnostics.ts'
 import {demo} from './demo.ts'
-import {control} from './control.ts'
+import {compile,control} from './control.ts'
 import {devTools} from './devtools.ts'
 import {createMetrics} from './metrics.ts'
 
-const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/dashboard.cjs')
+const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').dashboard
 const dist=path.resolve(import.meta.dirname,'../dist')
 const artifacts:Record<string,string>={analysis:'01-analysis.md',design:'02-design.md',tasks:'02-tasks.json',trace:'trace.json',state:'state.json'}
 const slugPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/
@@ -238,6 +238,16 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      for await(const chunk of req){text+=chunk;if(text.length>65536)return json({error:'요청 한도 초과'},413)}
      const body=JSON.parse(text)
      const action=body?.action
+     if(action==='preview'){
+      if(!team.allowed(member,'bind',workspaceId))return denied('preview')
+      try{
+       const current=supervisor.view(slug,docs())
+       if(current.token!==body.token)return json({error:'작업 변경 · 새로고침 필요'},409)
+       const plan=compile(body.draft)
+       return json({hash:plan.hash,level:plan.level,units:plan.units,remaining:plan.remaining,
+        host:plan.roles[current.stage]??'—',limit:plan.limits[current.stage]??0})
+      }catch{return json({error:'계획의 승인 위치, 역할과 한도를 확인하세요.'},400)}
+     }
      if(!['pause','resume','checkpoint','approve','verify','recovery','step','continue','bind','reconcile'].includes(action))return denied('control')
      if(!team.allowed(member,action,workspaceId))return denied(action)
      try{

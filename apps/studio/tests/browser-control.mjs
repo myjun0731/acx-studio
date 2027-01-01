@@ -27,12 +27,22 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  page.on('dialog',d=>d.accept())
  await page.goto('http://127.0.0.1:'+server.address().port+'/#'+ticket)
- await page.locator('.run-header').waitFor()
+ await page.locator('.run-header').waitFor().catch(async error=>{
+  console.error(errors, (await page.locator('body').innerText()).slice(0,250))
+  throw error
+ })
  await page.locator('#tab-tools').click()
  const btn=name=>page.getByRole('button',{name,exact:true})
  await page.getByRole('tab',{name:'실행 제어',exact:true}).click()
+ const original=fs.readFileSync(path.join(dir,'state.json'),'utf8')
+ await btn('초안 미리보기').click()
+ const preview=page.locator('.execution-summary output')
+ await preview.waitFor()
+ const fingerprint=(await preview.innerText()).match(/[0-9a-f]{12}/)[0]
+ assert.equal(fs.readFileSync(path.join(dir,'state.json'),'utf8'),original)
  await btn('흐름 연결').click()
  await page.getByText(/흐름 연결 완료/).waitFor()
+ await page.getByText(new RegExp('계획 L[0-4] · '+fingerprint)).waitFor()
  assert.ok(await btn('승인').isDisabled())
  await page.getByRole('checkbox',{name:/문서를 모두 검토/}).check()
  await btn('승인').click()

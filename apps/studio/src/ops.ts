@@ -14,7 +14,8 @@ export function once(dir:string,key:string,fn:()=>unknown){
  fs.writeFileSync(receipt,'finished')
  return result
 }
-const runner=path.resolve(import.meta.dirname,'../../../plugins/sdlc/runner/acx.cjs')
+import {api} from './runner.ts'
+const runner=api.cli
 export function operate(root:string,action:string,slug:string,confirm?:string){
  root=fs.realpathSync.native(root)
  if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$/.test(slug))throw Error('Invalid task id')
