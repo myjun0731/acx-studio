@@ -14,8 +14,8 @@ export function Preferences({scope,change}:{scope:string,change:(s:string)=>void
  {['다음에도 이렇게','이번만','먼저 물어보기','다시 제안하지 않기','기억 삭제'].map(label=>
   <button key={label} onClick={()=>{
    try{
-    if(label==='이번만'||label==='기억 삭제')localStorage.removeItem(scope)
-    else localStorage.setItem(scope,JSON.stringify({label,at:Date.now()}))
+    if(label==='기억 삭제')localStorage.removeItem(scope)
+    else if(label!=='이번만')localStorage.setItem(scope,JSON.stringify({label,at:Date.now()}))
     change(label==='기억 삭제'?'':label)
     say('이 브라우저에 적용했습니다.')
    }catch{say('저장 실패')}
