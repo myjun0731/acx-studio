@@ -177,3 +177,17 @@ test('manual checkpoint restoration checks scope and missing segments',()=>{
  assert.throws(()=>checkpoint8(raw,'y'))
  assert.throws(()=>checkpoint8(raw.replace(',"two"',''),'x'))
 })
+import {diff8,apply8} from '../src/delta8.ts'
+test('compact stream over coalesced changes, deletion, reorder and restart',()=>{
+ const base={seq:1,epoch:'A',freshness:'live',runs:Array.from({length:10000},(_,i)=>({slug:String(i),stage:'test'}))}
+ const next={...base,seq:4,runs:[{slug:'new'},...base.runs.slice(1).reverse()]}
+ const delta=diff8(base,next)
+ assert.equal(delta.updates.length,1)
+ assert.deepEqual(apply8(base,delta),next)
+ assert.throws(()=>apply8(next,delta))
+ assert.equal(diff8(base,{...next,epoch:'B'}),undefined)
+ assert.equal(diff8(base,{...next,seq:15}),undefined)
+ assert.equal(diff8(base,{...next,seq:31}),undefined)
+ const same=diff8(base,{...base,seq:2})
+ assert.ok(JSON.stringify(same).length<200)
+})

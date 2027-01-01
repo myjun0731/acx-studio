@@ -60,7 +60,7 @@ async function worker() {
   let last=Date.now(),connected=0
   server.on('request',(req,res)=>{
     last=Date.now()
-    if(req.url==='/v1/events'&&res.getHeader('content-type')==='text/event-stream'){
+    if(req.url?.split('?')[0]==='/v1/events'&&res.getHeader('content-type')==='text/event-stream'){
       connected++
       if(process.connected) process.send({authenticated:true},()=>{})
       res.once('close',()=>{connected--;last=Date.now()})

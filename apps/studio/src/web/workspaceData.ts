@@ -1,3 +1,4 @@
+import {apply8} from '../delta8'
 import {useCallback,useEffect,useRef,useState} from 'react';
 export type Run = {
   events?:{at:string,kind:string,stage:string,outcome:string}[];
@@ -39,6 +40,7 @@ export function useSnapshot() {
   const [error, setError] = useState<string>('');
   const [conn, setConn] = useState<Conn>('connecting');
 
+  const [epoch,reconnect]=useState(0)
   const generation = useRef(0);
   const load = useCallback(async (signal?: AbortSignal) => {
     const id=++generation.current;
@@ -61,13 +63,29 @@ export function useSnapshot() {
     void load(ac.signal);
     let es: EventSource | null = null;
     if (typeof EventSource !== 'undefined') {
-      es = new EventSource('/v1/events');
+      let prior:any
+      es = new EventSource('/v1/events?compact=1');
+      es.addEventListener('delta',(ev)=>{
+        try{
+          const next=apply8(prior,JSON.parse((ev as MessageEvent<string>).data))
+          if(!isSnapshot(next))throw Error()
+          prior=next
+          generation.current++
+          setData(next);setError('');setConn('live')
+        }catch{
+          prior=undefined
+          setConn('connecting')
+          es?.close()
+          if(!ac.signal.aborted)reconnect(x=>x+1)
+        }
+      })
       es.onopen = () => setConn('live');
       es.onerror = () => setConn(es && es.readyState === EventSource.CLOSED ? 'offline' : 'connecting');
       es.addEventListener('snapshot', (ev) => {
         try {
           const json: unknown = JSON.parse((ev as MessageEvent<string>).data);
           if (isSnapshot(json)) {
+            prior=json
             generation.current++;
             setData(json);
             setError('');
@@ -85,7 +103,7 @@ export function useSnapshot() {
       generation.current++;
       es?.close();
     };
-  }, [load]);
+  }, [load,epoch]);
 
   return { data, error, conn, reload: () => load() };
 }

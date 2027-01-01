@@ -1,3 +1,4 @@
+import {diff8} from './delta8.ts'
 import {tenantProjects} from './portfolio.ts'
 import {Worker as OperatorWorker} from 'node:worker_threads'
 import {evidence as reviewEvidence} from './evidence.ts'
@@ -73,7 +74,8 @@ function read(file:string){
  return mask(raw)
 }
 // Retain only the latest snapshot for a slow connection, never a queue.
-export function snapshotSink(res:http.ServerResponse){
+export function snapshotSink(res:http.ServerResponse,compact=false){
+ let sent:any
  let waiting=false,closed=false,latest:any
  function flush(){
   waiting=false
@@ -85,7 +87,9 @@ export function snapshotSink(res:http.ServerResponse){
   }
   const value=latest
   latest=undefined
-  res.write('event: snapshot\ndata: '+JSON.stringify(value)+'\n\n')
+  const delta=compact?diff8(sent,value):undefined
+  res.write('event: '+(delta?'delta':'snapshot')+'\ndata: '+JSON.stringify(delta??value)+'\n\n')
+  if(compact)sent=value
  }
  res.once('close',()=>{closed=true;latest=undefined;res.off('drain',flush)})
  return (value:any)=>{
@@ -434,7 +438,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     res.setHeader('Content-Type','text/event-stream')
     res.writeHead(200)
     tracked.stream()
-    const send=snapshotSink(res)
+    const send=snapshotSink(res,req.url==='/v1/events?compact=1')
     member.streams.add(res)
     res.once('close',()=>member.streams.delete(res))
     clients.add(send)
