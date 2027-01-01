@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
-import {policy,preflight} from './agentPolicy.ts'
+import {policy,preflight,nextStep} from './agentPolicy.ts'
 import {api} from './runner.ts'
 import {orchestrate} from './orchestrate.ts'
 import {mask} from './devtools.ts'
@@ -26,8 +26,14 @@ if(!isMainThread&&workerData?.analysisJob){
  const {plan}=checked(root,slug,raw)
  const controller=new AbortController()
  // The v4 external ledger admits only one outstanding reservation per run.
+ let waiting=false
  let remaining=plan.cap
  const result=await orchestrate(plan.tasks,async(task,inputs)=>{
+  if(plan.adaptive&&task.id==='repair'){
+   const step=nextStep(inputs instanceof Map?inputs.get('summary'):inputs.summary)
+   waiting=step==='ASK'
+   if(step!=='REVISE')return waiting?'판단 필요 · 추가 전송 중지':'보완 불필요 · 추가 전송 없음'
+  }
   if(Atomics.load(flag,0)||id!==checked(root,slug,raw).id){controller.abort();throw Error('stopped')}
   const allowed=await new Promise<boolean>(resolve=>{
    const port=parentPort!
@@ -49,7 +55,7 @@ if(!isMainThread&&workerData?.analysisJob){
   if(answer.length>8000){controller.abort();throw Error('Answer exceeds reviewed scope')}
   return answer
  },{concurrency:1,signal:controller.signal})
- parentPort!.postMessage({status:result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
+ parentPort!.postMessage({waiting,status:waiting?'waiting':result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
 }
 
 export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal,authorize:()=>boolean=()=>true){
@@ -86,8 +92,8 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
    try{
     if(jobFile(root,true)!==file)throw Error('Storage changed')
     const end=new DatabaseSync(file)
-    const ok=code===0&&result?.status==='succeeded'
-    try{end.prepare('UPDATE jobs SET status=? WHERE id=?').run(ok?'done':'unknown',id)}finally{end.close()}
+    const ok=code===0&&['succeeded','waiting'].includes(result?.status)
+    try{end.prepare('UPDATE jobs SET status=? WHERE id=?').run(ok?(result.waiting?'waiting':'done'):'unknown',id)}finally{end.close()}
     if(!ok)reject(Error('결과 미확정 · 호출 원장을 대조하세요.'))
     else resolve(result)
    }catch{reject(Error('저장 경로 확인 실패 · 미확정 원장을 확인하세요.'))}

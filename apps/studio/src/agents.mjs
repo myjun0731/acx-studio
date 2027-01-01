@@ -22,6 +22,7 @@ if(!isMainThread){
 }else{
   const [plan,approval]=process.argv.slice(2)
   if(!plan||fs.statSync(plan).size>65536)throw Error('Expected a JSON plan up to 64 KiB')
+  if(approval==='--send'&&JSON.parse(fs.readFileSync(plan,'utf8')).adaptive)throw Error('Use --supervised for adaptive plans')
   const {tasks,concurrency=2,limit}=JSON.parse(fs.readFileSync(plan,'utf8'))
   if(!Array.isArray(tasks)||!tasks.length||tasks.length>12||!(limit>0&&Number.isFinite(limit))||
     tasks.some(t=>!['codex','claude'].includes(t.host)||typeof t.prompt!=='string'||t.prompt.length>8000))
@@ -41,6 +42,7 @@ if(!isMainThread){
       const result=await supervise(root,slug,raw,process.argv[5],controller.signal)
       console.log(JSON.stringify(result))
       if(result.replayed)process.exitCode=2
+      else if(result.waiting)process.exitCode=3
     }
     process.exitCode??=0
   }else{

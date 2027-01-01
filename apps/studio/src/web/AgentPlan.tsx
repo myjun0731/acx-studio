@@ -5,6 +5,7 @@ import {orchestrate} from '../orchestrate'
 
 export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:boolean,slug?:string,initial?:string}){
  const [codex,c]=useState(true),[claude,a]=useState(true),[cap,b]=useState(3)
+ const [adaptive,adapt]=useState(false)
  const [dry,d]=useState('')
  const [request,setRequest]=useState(initial)
  const [role,setRole]=useState('설계자')
@@ -16,7 +17,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  ]
  let plan=JSON.stringify({limit:1,concurrency:parallel?2:1,tasks},null,2),warning=''
  if(assistant){
-  try{plan=JSON.stringify(proposal(request,role,codex,claude,parallel,cap),null,2)}
+  try{plan=JSON.stringify(proposal(request,role,codex,claude,parallel,cap,adaptive),null,2)}
   catch(e){warning=(e as Error).message;plan=''}
  }
  return <details open={initial?true:undefined}>
@@ -28,6 +29,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
   {assistant&&<div className="acx-a">
    <label><input type="checkbox" checked={codex} onChange={e=>c(e.target.checked)}/> Codex</label>
    <label><input type="checkbox" checked={claude} onChange={e=>a(e.target.checked)}/> Claude Code</label>
+   <label><input type="checkbox" checked={adaptive} onChange={e=>{adapt(e.target.checked);if(e.target.checked&&cap<4)b(4)}}/> 자동 재계획 · 종합 결과가 REVISE일 때만 Claude에 종합문을 보내 한 번 보완합니다. ASK 또는 형식 오류 시 중지합니다.</label>
    <label>호출 상한 <input type="number" min={1} max={12} value={cap} onChange={e=>b(e.target.valueAsNumber)}/></label>
    {codex&&claude&&<p>{parallel?'서로의 답변을 보지 않고 검토 후 종합합니다.':'Claude가 Codex의 초안을 읽고 검토합니다.'}</p>}
    {!(codex&&claude)&&<p>단일 호스트 분석 · 독립 교차 검증 미완료</p>}
@@ -37,7 +39,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
     {dry===plan&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit key={plan} slug={slug} plan={plan}/>}</>}</>}
   </div>}
   {plan&&request.trim()&&(role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(plan)}>계획 내려받기</a>}
-  <p><code>node apps/studio/src/agents.mjs plan.json</code>으로 점검 후 실제 전송하려면 <code>--send</code>를 추가하세요. 구독 사용량이 소모됩니다.</p>
+  {adaptive?<p>감독형 전용 · 터미널에서 node apps/studio/src/agents.mjs plan.json --supervised 작업명 으로 검토하고 승인 ID를 마지막에 추가해 실행하세요.</p>:<p><code>node apps/studio/src/agents.mjs plan.json</code>으로 점검 후 실제 전송하려면 <code>--send</code>를 추가하세요. 구독 사용량이 소모됩니다.</p>}
  </details>
 }
 function Submit({slug,plan}:{slug:string,plan:string}){

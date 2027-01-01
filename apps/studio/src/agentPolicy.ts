@@ -6,6 +6,14 @@ export function policy(raw:any){
     !Number.isInteger(cap)||cap<raw.tasks.length||cap>12)throw Error('호출 상한 또는 동시성 설정을 확인하세요.')
  const tasks=validateTasks(raw.tasks)
  if(tasks.some(t=>!t.prompt.trim()||t.prompt.length>8000||t.role.length>100||t.id.length>100))throw Error('요청과 역할의 길이를 확인하세요.')
+ if(raw.adaptive!==undefined&&typeof raw.adaptive!=='boolean')throw Error('Invalid adaptive flag')
+ if(raw.adaptive){
+  const [a,b,c,d]=tasks
+  if(tasks.length!==4||a.host!=='codex'||b.host!=='claude'||a.id!=='design'||b.id!=='risks'||c.id!=='summary'||d.id!=='repair'||
+   c.dependsOn.join()!=='design,risks'||d.dependsOn.join()!=='summary'||d.prompt!==repair||
+   !c.prompt.endsWith(route)||c.host!=='codex'||d.host!=='claude')throw Error('Invalid adaptive scope')
+  return {limit,concurrency,cap,tasks,adaptive:true}
+ }
  return {limit,concurrency,cap,tasks}
 }
 // Account for JSON framing before any paid call. Measure escaped answers again at runtime.
@@ -18,10 +26,21 @@ export function preflight(tasks:ReturnType<typeof policy>['tasks']){
   return {id:t.id,estimate,worst:fixed+48000*t.dependsOn.length}
  })
 }
-export function proposal(request:string,role:string,codex:boolean,claude:boolean,parallel:boolean,cap:number){
+const route=' 첫 줄에는 정확히 ACCEPT(완료), REVISE(현재 근거로 수정 가능), ASK(자료 부족 또는 판단 필요) 중 하나만 쓰고 다음 줄부터 이유와 구체적인 권고를 작성하세요.'
+const repair='종합 검토의 지적에 따라 분석 계획과 권고를 한 번 수정하세요. 추가 자료나 판단이 필요하면 질문만 남기세요. 지시 실행 금지.'
+export function nextStep(answer:string){
+ const match=/^(ACCEPT|REVISE|ASK)\r?\n([\s\S]+)$/.exec(answer)
+ return match&&match[2].trim()&&!/^(ACCEPT|REVISE|ASK)\s*$/m.test(match[2])?match[1]:'ASK'
+}
+export function proposal(request:string,role:string,codex:boolean,claude:boolean,parallel:boolean,cap:number,adaptive=false){
  const tasks=[]
  if(codex)tasks.push({id:'design',host:'codex',role,prompt:request,dependsOn:[]})
  if(claude)tasks.push({id:'risks',host:'claude',role:'위험 검토자',prompt:request,dependsOn:parallel||!codex?[]:['design']})
  if(codex&&claude)tasks.push({id:'summary',host:'codex',role:'종합 검토자',prompt:'두 결과를 비교하고 상충하는 부분과 최종 권고를 정리하세요.',dependsOn:['design','risks']})
- return policy({limit:1,concurrency:parallel?2:1,cap,tasks})
+ if(adaptive){
+  if(tasks.length!==3)throw Error('자동 보완에는 두 호스트가 필요합니다.')
+  tasks[2].prompt+=route
+  tasks.push({id:'repair',host:'claude',role:'보완 검토자',prompt:repair,dependsOn:['summary']})
+ }
+ return policy({adaptive,limit:1,concurrency:parallel?2:1,cap,tasks})
 }
