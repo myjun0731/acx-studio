@@ -106,3 +106,13 @@ test('previous day evidence and distinct review sources',()=>{
  assert.doesNotMatch(timeline(rows,0,new Date(2026,5,6)).join(''),/x\/test/)
  assert.match(timeline(rows,0,now).join(''),/error/)
 })
+import {rotateLesson,decode,lessonIssue} from '../src/lesson7.ts'
+test('rotate active preference into isolated first record with new key',async()=>{
+ const pass='synthetic-key-for-tests'
+ const file=await rotateLesson(1,pass,'new','B')
+ assert.equal((await decode(file,pass,'new')).seq,1)
+ await assert.rejects(()=>decode(file,pass,'old'))
+ await assert.rejects(()=>decode(file,pass+'2','new'))
+ assert.match(lessonIssue(Error('limit')),/32/)
+ assert.match(lessonIssue(Error('duplicate')),/동시/)
+})

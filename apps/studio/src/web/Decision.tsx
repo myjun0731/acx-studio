@@ -96,7 +96,7 @@ export function Decision({scope,revision,use,task,goal}:{goal:string,task:string
    const id=JSON.stringify([pair.trim(),task])
    if(file){
     next=await openCard(file,pass,id,revision)
-    if(!confirm('같은 프로젝트와 작업인지 확인하세요. 현재 기준과 학습 예시를 교체합니다.\n'+task+' · '+revision+'\n'+next.decision+'\n'+next.source+'\n'+JSON.stringify(next.examples)))return
+    if(!confirm('같은 프로젝트와 작업인지 확인하세요. 현재 기준과 학습 예시를 교체합니다.\n현재: '+(card?.decision??'없음')+' · 예시 '+(card?.examples?.length??0)+'건\n복구: 만료 '+next.until+'\n'+task+' · '+revision+'\n'+next.decision+'\n'+next.source+'\n'+JSON.stringify(next.examples)))return
    }
    if(next){
     if(Date.parse(next.until)<=Date.now()||JSON.stringify(await read(key))!==JSON.stringify(card))throw Error()

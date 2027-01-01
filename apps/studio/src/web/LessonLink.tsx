@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {encode,decode,selectLesson,type Lesson} from '../lesson7'
+import {lessonIssue,rotateLesson,encode,decode,selectLesson,type Lesson} from '../lesson7'
 import {lessons} from '../review7'
 
 type Props={apply:(value:number|null)=>void,active:number|null}
@@ -23,14 +23,14 @@ export function LessonLink({apply,active}:Props){
    const rows:Lesson[]=[]
    for await(const [filename,h] of s.dir.entries()){
     if(!/^lesson-[a-f0-9-]{36}\.acx$/.test(filename))continue
-    if(rows.length>=32)throw Error()
+    if(rows.length>=32)throw Error('limit')
     rows.push(await decode(await h.getFile(),s.secret,s.key))
    }
    const head=selectLesson(rows)
    if(s!==session.current)return
-   if(s.head&&!rows.some(r=>JSON.stringify(r)===JSON.stringify(s.head)))throw Error()
+   if(s.head&&!rows.some(r=>JSON.stringify(r)===JSON.stringify(s.head)))throw Error('changed')
    if(JSON.stringify(head)!==JSON.stringify(s.head)){
-    if(write)throw Error()
+    if(write)throw Error('changed')
     if(head){
      if(initial&&!confirm('현재 추천을 다음 값으로 교체할까요? '+(head.value===null?'기본값':lessons[head.value])))return disconnect()
      apply(head.value)
@@ -38,7 +38,7 @@ export function LessonLink({apply,active}:Props){
     s.head=head
    }
    if(write){
-    if(rows.length>=32)throw Error()
+    if(rows.length>=32)throw Error('limit')
     const row={device,seq:(head?.seq||0)+1,previous:head?head.device+'-'+head.seq:'',value:active,at:Date.now()}
     const content=await encode(row,s.secret,s.key)
     if(s!==session.current)return
@@ -49,9 +49,22 @@ export function LessonLink({apply,active}:Props){
     s.head=row
    }
    if(alive.current)say('동기화 확인 · 기록 '+(s.head?.seq||0))
-  }catch{
-   if(alive.current){disconnect();say('동기화 보류 · 암호, 만료, 폴더 권한, 중복 및 동시 변경 확인 필요')}
+  }catch(error){
+   if(alive.current){disconnect();say('동기화 보류 · '+lessonIssue(error))}
   }finally{running.current=false;if(alive.current)lock(false)}
+ }
+ async function rotate(){
+  if(connected||busy)return
+  lock(true)
+  try{
+   const blob=await rotateLesson(active,pass,link,device)
+   const a=document.createElement('a')
+   a.download='lesson-'+crypto.randomUUID()+'.acx'
+   a.href=URL.createObjectURL(blob)
+   a.click()
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   say('검증한 새 첫 기록입니다. 빈 전용 폴더에 이 파일만 옮긴 뒤 새 이름과 암호로 다시 연결하세요.')
+  }catch(e){say(lessonIssue(e))}finally{lock(false);password('')}
  }
  async function connect(){
   try{
@@ -68,6 +81,8 @@ export function LessonLink({apply,active}:Props){
  <label>교훈 암호 <input autoComplete="off" type="password" value={pass} onChange={e=>password(e.target.value)}/></label>
  <label>기기 <select value={device} onChange={e=>set(e.target.value)}><option>A</option><option>B</option></select></label>
  <button disabled={!link.trim()||pass.trim().length<16} onClick={connect}>전용 폴더 선택 및 연결</button>
+ <p>32건 또는 만료 전에 연결 해제 후 새 이름과 새 암호를 입력하세요. 현재 추천만 이전합니다. 기존 기기의 폴더 권한은 별도 회수하세요.</p>
+ <button disabled={!link.trim()||pass.trim().length<16} onClick={rotate}>현재 추천으로 새 암호화 묶음 저장</button>
  </fieldset>
  {connected&&<><button disabled={busy} onClick={()=>sync(true)}>{active===null?'기본값 복원 공유':'현재 추천 공유'}</button>
  <button disabled={busy} onClick={disconnect}>연결 해제</button></>}
