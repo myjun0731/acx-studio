@@ -67,3 +67,17 @@ test('section boundaries, surrogate pairs, escaped lines and expired delegation'
  assert.equal(w.result().slug,'b')
  db.close()
 })
+import {bridge,claim8,revision8,validate8} from '../src/bridge8.ts'
+test('goal handoff isolates slug, pins revision and reserves one delivery budget',()=>{
+ const row={revision:2,stage:'design',problems:[],documents:{}}
+ const plan={id:'g',goal:'review',until:Date.now()+60000,batches:[[{id:'a',slug:'a',revision:revision8(row)}]]}
+ const raw=bridge(plan,{observations:[{id:'a',summary:'ok'},{id:'b',summary:'other-tenant'}]},'a','업무 보고서')
+ assert.ok(!JSON.stringify(raw).includes('other-tenant'))
+ assert.equal(validate8(raw,'a',row).id,'g')
+ assert.throws(()=>validate8(raw,'a',{...row,revision:3}))
+ const db=new DatabaseSync(':memory:')
+ claim8(db,'g','job')
+ claim8(db,'g','job')
+ assert.throws(()=>claim8(db,'g','job2'))
+ db.close()
+})

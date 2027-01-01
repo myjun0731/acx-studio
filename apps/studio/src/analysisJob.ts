@@ -1,3 +1,5 @@
+import {readSnapshot} from './observer.ts'
+import {validate8,claim8} from './bridge8.ts'
 import {needsAnswer} from './delivery.ts'
 import {createHash} from 'node:crypto'
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
@@ -21,8 +23,9 @@ export function checked(root:string,slug:string,raw:unknown){
  if(!api.state.verify(root,slug).ok||!p||p.localOnly||!(p.perCallUSD>0&&p.perCallUSD<=plan.limit)||!(p.totalUSD>0)||
    st.config.crossReview?.allowExternal!==true||process.env.OPENAI_API_KEY||process.env.ANTHROPIC_API_KEY)
    throw Error('작업 정책, 구독 또는 반출 설정 확인 필요')
- const id=hash([root,slug,st,plan])
- return {id,plan,perCall:p.perCallUSD,lengths:preflight(plan.tasks),effectiveConcurrency:plan.paired?2:1}
+ const scope=(raw as any)?.schema==='studio.handoff/8'?validate8(raw,slug,readSnapshot(root).runs.find((r:{slug:string})=>r.slug===slug)):null
+ const id=hash(scope?[root,slug,st,plan,scope]:[root,slug,st,plan])
+ return {id,plan,...(scope?{scope}:{}),perCall:p.perCallUSD,lengths:preflight(plan.tasks),effectiveConcurrency:plan.paired?2:1}
 }
 if(!isMainThread&&workerData?.analysisJob){
  const {root,slug,raw,id,flag}=workerData
@@ -103,7 +106,7 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
  const publicOnly=authorize!==undefined
  authorize??=()=>true
  if(process.env.ACX_SAVE_PROTECTED==='1'&&process.platform!=='win32')throw Error('Protected storage unavailable')
- const {id,plan}=checked(root,slug,raw)
+ const {id,plan,scope}=checked(root,slug,raw)
  if(id!==approval||signal.aborted)throw Error('승인 범위가 변경됐습니다.')
  if(!authorize())throw Error('권한 만료')
  const file=jobFile(root,true)
@@ -112,6 +115,7 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
  const db=new DatabaseSync(file)
  try{
   db.exec('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,slug TEXT,status TEXT,at TEXT)')
+  if(scope)claim8(db,scope.id,id)
   const inserted=db.prepare('INSERT INTO jobs VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING').run(id,slug,'pending',new Date().toISOString())
   if(!inserted.changes){
    const row=db.prepare('SELECT status FROM jobs WHERE id=? AND slug=?').get(id,slug)
