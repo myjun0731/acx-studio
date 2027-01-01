@@ -144,6 +144,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
   const [error, setError] = useState<Feedback | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [continuation,setContinuation]=useState('')
   const [approveChecked, setApproveChecked] = useState(false);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -232,7 +233,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
       const res = await fetch(url, {
         method: "POST",
         headers: { "X-Studio": "control", "Content-Type": "application/json" },
-        body: JSON.stringify({ action, token: before.token, operationId: crypto.randomUUID(), confirm:action==='reconcile'?before.lease?.id:undefined, ...(draft !== undefined ? { draft,previewId:preview?.data.previewId,reviewed:true } : {}) }),
+        body: JSON.stringify({ action, ...(action==='continue'&&continuation.trim()?{continuation:continuation.trim()}:{}), token: before.token, operationId: crypto.randomUUID(), confirm:action==='reconcile'?before.lease?.id:undefined, ...(draft !== undefined ? { draft,previewId:preview?.data.previewId,reviewed:true } : {}) }),
       });
       const body: unknown = await res.json();
       if (isState(body)) {
@@ -328,7 +329,8 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
             {Object.entries(state.plan.roles).map(([r, a]) => `${r}=${a}`).join(", ")}
           </div>
         )}
-        <div style={S.row} role="group" aria-label="실행 제어">
+          {state.plan&&state.plan.level>=3&&<label>감독 결과 인계 ID (선택) <input maxLength={36} value={continuation} onChange={e=>setContinuation(e.target.value)}/> 계속 실행 시 한 번 사용합니다. 모델 본문은 실행하지 않습니다. 기존 계획·승인·예산이 적용됩니다.</label>}
+          <div style={S.row} role="group" aria-label="실행 제어">
           {ACTIONS.map((a) => (
             <button key={a} style={{ ...S.btn, opacity: disabled(a) ? 0.5 : 1 }} disabled={disabled(a)} onClick={() => void run(a)}>
               {LABELS[a]}

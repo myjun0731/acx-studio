@@ -1,3 +1,4 @@
+import {allowed8,consume8} from './continue8.ts'
 import {journal} from './journal.ts'
 import {identity} from './isolation.ts'
 import {stageLimit} from './limits.ts'
@@ -214,6 +215,7 @@ export function control(root:string,enabled:boolean,storage?:string,auditOnly=fa
     ensure(p.revision===v.revision,'개정 변경 · 중지 후 계획 재연결 필요')
     if(action==='continue')ensure(p.level>=3,'L3 이상 필요')
     if(p.level===4)ensure(p.isolation&&hash(identity(root))===hash(p.isolation),'L4 작업 트리 변경 · 재검토 필요')
+    const until=input.continuation!==undefined&&action==='continue'?consume8(root,input.continuation,slug):p.deadline
     for(let i=0;i<(action==='step'?1:16);i++){
      if(config(slug)?.paused){detail='중지됨';break}
      if(p.level===4)ensure(hash(identity(root))===hash(p.isolation),'격리 상태 변경')
@@ -228,6 +230,7 @@ export function control(root:string,enabled:boolean,storage?:string,auditOnly=fa
      const folder=path.join(root,'.sdlc',slug,'run','handoff')
      const result=path.join(folder,step+'.result.json')
      ensure(handoffStatus(root,slug,stage)!=='blocked','인계 파일 또는 경로 확인 필요')
+     ensure(Date.now()<until&&allowed8(process.env.ACX_STAGE_GRANTS,stage,host,'next'),'인계 기한 또는 조회 역할 확인 필요')
      const next=await invoke(['next',slug,'--host',host])
      if(next.call==='session'&&!fs.existsSync(result)){detail='세션 작업 대기 중';break}
      if(next.call==='approve'||next.next?.call==='approve'){detail='사용자 승인 필요';break}
@@ -243,6 +246,7 @@ export function control(root:string,enabled:boolean,storage?:string,auditOnly=fa
      if(config(slug)?.paused){detail='중지됨';break}
      ensure(state.verify(root,slug).ok,'승인된 파일 또는 정책 변경 감지')
      ensure(hash(current)===hash(read()),'실행 직전 상태 변경')
+     ensure(allowed8(process.env.ACX_STAGE_GRANTS,stage,host,consuming?'resume':'run'),'역할별 실행 권한 없음')
      checkpoint(slug,current)
      if(!consuming){
       ensure(p.remaining>0&&p.units>=cost&&(p.used[stage]||0)<p.limits[stage],'예산 또는 반복 한도 소진')
@@ -250,7 +254,7 @@ export function control(root:string,enabled:boolean,storage?:string,auditOnly=fa
       db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(encodePlan(p),slug)
      }
      const command=consuming?'resume':'run'
-     if(Date.now()>=p.deadline||!permits(p.delegation,slug,stage,host)){
+     if(Date.now()>=Math.min(until,p.deadline)||!permits(p.delegation,slug,stage,host)){
       uncertain=false
       throw Error('실행 전 위임 만료')
      }
