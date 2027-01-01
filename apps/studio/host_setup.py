@@ -190,6 +190,13 @@ def setup(args):
             raise ValueError('Install host CLI first')
         installed = root / f'plugins/cache/acx-studio/sdlc/{VERSION}/skills/studio/studio.mjs'
         print('Marketplace launcher', installed.is_file())
+        cache = root / 'plugins/cache/acx-studio/sdlc'
+        versions = sorted(p.name for p in cache.glob('*') if re.fullmatch(r'\d+\.\d+\.\d+',p.name)
+                          and (p/'skills/studio/studio.mjs').is_file())
+        print('Target', VERSION, 'available launchers', ', '.join(versions) or 'none')
+        print('Installed runtime', (DATA/VERSION/'.studio-install').is_file(),
+              'standalone', (root/'skills/studio/studio.mjs').is_file())
+        print('Local setup backups', sum(1 for p in (DATA/'backups').glob('*') if p.is_dir()))
         if args.standalone and not installed.is_file():
             for target, previous, payload in standalone_changes(root):
                 plan(target,previous,payload)

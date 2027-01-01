@@ -1,3 +1,4 @@
+import {preserveStore} from './upgrade.ts'
 import { DatabaseSync } from 'node:sqlite'
 import {createHash} from 'node:crypto'
 import {handoffStatus} from './handoff.ts'
@@ -47,7 +48,10 @@ export function control(root:string,enabled:boolean,storage?:string){
  const base=storage||path.join(os.homedir(),'.config','act','studio',hash(root))
  if(enabled)fs.mkdirSync(base,{recursive:true,mode:0o700})
  const db=new DatabaseSync(enabled?path.join(base,'studio.sqlite'):':memory:')
- db.exec(`PRAGMA busy_timeout=3000;
+ try{
+ db.exec('PRAGMA busy_timeout=3000')
+ if(enabled)preserveStore(base,db)
+ db.exec(`
  CREATE TABLE IF NOT EXISTS runs(slug TEXT PRIMARY KEY,plan TEXT,paused INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,slug TEXT,at TEXT,action TEXT,status TEXT,detail TEXT);
  CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY,slug TEXT,digest TEXT,status TEXT);
@@ -55,6 +59,7 @@ export function control(root:string,enabled:boolean,storage?:string){
  CREATE TABLE IF NOT EXISTS versions(id TEXT,slug TEXT,at TEXT,body TEXT,PRIMARY KEY(slug,id));
  DELETE FROM events WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');
  DELETE FROM versions WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');`)
+ }catch(error){db.close();throw error}
  const active=new Set<string>()
  const event=(slug:string,action:string,status:string,detail:string)=>db.prepare('INSERT INTO events(slug,at,action,status,detail) VALUES(?,?,?,?,?)').run(slug,new Date().toISOString(),action,status,clean(detail,350))
  const config=(slug:string)=>db.prepare('SELECT * FROM runs WHERE slug=?').get(slug)
