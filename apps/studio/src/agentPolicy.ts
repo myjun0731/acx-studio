@@ -8,6 +8,16 @@ export function policy(raw:any){
  if(tasks.some(t=>!t.prompt.trim()||t.prompt.length>8000||t.role.length>100||t.id.length>100))throw Error('요청과 역할의 길이를 확인하세요.')
  return {limit,concurrency,cap,tasks}
 }
+// Account for JSON framing before any paid call. Measure escaped answers again at runtime.
+export function preflight(tasks:ReturnType<typeof policy>['tasks']){
+ return tasks.map(t=>{
+  const referenceData=Object.fromEntries(t.dependsOn.map(id=>[id,'']))
+  const fixed=JSON.stringify({role:t.role,request:t.prompt,referenceData}).length
+  const estimate=fixed+8000*t.dependsOn.length
+  if(estimate>24000) throw Error('선행 결과 포함 입력 한도 초과 · 요청을 줄이거나 분리하세요.')
+  return {id:t.id,estimate,worst:fixed+48000*t.dependsOn.length}
+ })
+}
 export function proposal(request:string,role:string,codex:boolean,claude:boolean,parallel:boolean,cap:number){
  const tasks=[]
  if(codex)tasks.push({id:'design',host:'codex',role,prompt:request,dependsOn:[]})

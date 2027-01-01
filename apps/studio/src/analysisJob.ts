@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
-import {policy} from './agentPolicy.ts'
+import {policy,preflight} from './agentPolicy.ts'
 import {api} from './runner.ts'
 import {orchestrate} from './orchestrate.ts'
 import {mask} from './devtools.ts'
@@ -19,20 +19,24 @@ export function checked(root:string,slug:string,raw:unknown){
    st.config.crossReview?.allowExternal!==true||process.env.OPENAI_API_KEY||process.env.ANTHROPIC_API_KEY)
    throw Error('작업 정책, 구독 또는 반출 설정 확인 필요')
  const id=hash([root,slug,st,plan])
- return {id,plan,perCall:p.perCallUSD}
+ return {id,plan,perCall:p.perCallUSD,lengths:preflight(plan.tasks),effectiveConcurrency:1}
 }
 if(!isMainThread&&workerData?.analysisJob){
  const {root,slug,raw,id,flag}=workerData
  const {plan}=checked(root,slug,raw)
  const controller=new AbortController()
  // The v4 external ledger admits only one outstanding reservation per run.
+ let remaining=plan.cap
  const result=await orchestrate(plan.tasks,async(task,inputs)=>{
   if(Atomics.load(flag,0)||id!==checked(root,slug,raw).id){controller.abort();throw Error('stopped')}
   const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
-  if(prompt.length>24000)throw Error('Context limit')
+  if(prompt.length>24000){controller.abort();throw Error('Context limit')}
+  if(remaining--<=0){controller.abort();throw Error('Call limit')}
   const response=api.state.analyze(root,slug,task.host,prompt,id,plan)
   if(!response.ok||typeof response.content?.answer!=='string'){controller.abort();throw Error('unconfirmed')}
-  return mask(response.content.answer.slice(0,8000))
+  const answer=mask(response.content.answer)
+  if(answer.length>8000){controller.abort();throw Error('Answer exceeds reviewed scope')}
+  return answer
  },{concurrency:1,signal:controller.signal})
  parentPort!.postMessage({status:result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
 }
@@ -48,7 +52,12 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
  const db=new DatabaseSync(file)
  try{
   db.exec('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,slug TEXT,status TEXT,at TEXT)')
-  db.prepare('INSERT INTO jobs VALUES(?,?,?,?)').run(id,slug,'pending',new Date().toISOString())
+  const inserted=db.prepare('INSERT INTO jobs VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING').run(id,slug,'pending',new Date().toISOString())
+  if(!inserted.changes){
+   const row=db.prepare('SELECT status FROM jobs WHERE id=? AND slug=?').get(id,slug)
+   if(!row)throw Error('작업 충돌')
+   return Promise.resolve({status:'기존 기록 · '+row.status+' · 재전송 없음 · 원장 확인 필요',replayed:true})
+  }
  }finally{db.close()}
  const flag=new Int32Array(new SharedArrayBuffer(4))
  signal.addEventListener('abort',()=>Atomics.store(flag,0,1),{once:true})

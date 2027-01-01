@@ -23,7 +23,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
   <summary>{initial?'목표 분석 · 전송 전 검토':'에이전트 작업 계획'}</summary>
   <p>입력한 요청과 선행 결과만 전달됩니다. 파일을 내려받은 뒤 내용을 검토하세요.</p>
   <label>Codex 역할 <input value={role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
-  <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> Claude와 병렬 검토</label>
+  <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토 (감독형 전송은 순차 실행)':'Claude와 병렬 검토'}</label>
   <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
   {assistant&&<div className="acx-a">
    <label><input type="checkbox" checked={codex} onChange={e=>c(e.target.checked)}/> Codex</label>
@@ -54,7 +54,9 @@ function Submit({slug,plan}:{slug:string,plan:string}){
   finally{if(action!=='stop')lock(false)}
  }
  return <div><button disabled={busy} onClick={()=>action('inspect')}>반출 정책 확인</button>
- {info&&<p>{slug} · 호출당 최대 USD {info.perCall} · 원장 보호를 위해 순차 전송
+ {info&&<p>{slug} · 호출당 최대 USD {info.perCall} · 요청 동시성 {info.plan.concurrency} · 실제 {info.effectiveConcurrency}
+ <br/>예상 최대 입력 {Math.max(...info.lengths.map((x:any)=>x.estimate))}자 · 이스케이프 포함 최악 {Math.max(...info.lengths.map((x:any)=>x.worst))}자
+ <br/>실제 입력이 24,000자를 넘으면 해당 전송을 중단합니다. 이전 호출 비용은 남습니다.
  <button disabled={busy} onClick={()=>{if(confirm('표시된 요청과 선행 결과를 선택한 외부 호스트에 전송할까요?'))void action('send')}}>전송 승인</button></p>}
  {busy&&<button onClick={()=>action('stop')}>후속 호출 중지</button>}
  <p style={{whiteSpace:'pre-wrap'}}>{message}</p></div>
