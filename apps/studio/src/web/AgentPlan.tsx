@@ -29,6 +29,8 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
    <label><input type="checkbox" checked={codex} onChange={e=>c(e.target.checked)}/> Codex</label>
    <label><input type="checkbox" checked={claude} onChange={e=>a(e.target.checked)}/> Claude Code</label>
    <label>호출 상한 <input type="number" min={1} max={12} value={cap} onChange={e=>b(e.target.valueAsNumber)}/></label>
+   {codex&&claude&&<p>{parallel?'서로의 답변을 보지 않고 검토 후 종합합니다.':'Claude가 Codex의 초안을 읽고 검토합니다.'}</p>}
+   {!(codex&&claude)&&<p>단일 호스트 분석 · 독립 교차 검증 미완료</p>}
    <p>{warning||'읽기 전용 분석 · 각 작업의 모든 선행 결과가 해당 호스트에 전달됩니다.'}</p>
    {plan&&<><ol>{JSON.parse(plan).tasks.map((t:any)=><li key={t.id}>{t.dependsOn.join(' + ')||'시작'} → {t.id} · {t.host} · {t.role}<p>{t.prompt}</p></li>)}</ol>
     <button onClick={async()=>{const p=JSON.parse(plan);const result=await orchestrate(p.tasks,async()=> 'dry run',{concurrency:p.concurrency});if(result.status==='succeeded')d(plan)}}>전송 없이 모의 실행</button>

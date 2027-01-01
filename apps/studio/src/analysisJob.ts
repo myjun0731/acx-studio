@@ -13,6 +13,7 @@ const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).d
 export function checked(root:string,slug:string,raw:unknown){
  if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$/.test(slug))throw Error('작업을 선택하세요')
  const plan=policy(raw)
+ if(plan.tasks.some(t=>t.needsInput))throw Error('미확정 분기를 분리하고 실행할 계획을 다시 검토하세요.')
  const st=api.state.load(root,slug)
  const p=st.config?.policy
  if(!api.state.verify(root,slug).ok||!p||p.localOnly||!(p.perCallUSD>0&&p.perCallUSD<=plan.limit)||!(p.totalUSD>0)||

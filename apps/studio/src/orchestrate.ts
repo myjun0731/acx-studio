@@ -9,6 +9,8 @@ export interface OrchestrateTask {
   host: Host
   prompt: string
   dependsOn: string[]
+  exclusive?: string[]
+  needsInput?: boolean
 }
 
 export type Worker = (
@@ -95,7 +97,11 @@ export function validateTasks(tasks: unknown, roles?: readonly string[]): Orches
     if (typeof t.host !== 'string' || !HOSTS.includes(t.host)) fail('INVALID_HOST', `task ${id}: host must be "codex" or "claude"`)
     if (typeof t.prompt !== 'string') fail('INVALID_TASK', `task ${id}: prompt must be a string`)
     if (!Array.isArray(t.dependsOn) || !t.dependsOn.every(isText)) fail('INVALID_TASK', `task ${id}: dependsOn must be an array of ids`)
+    if(t.needsInput!==undefined&&typeof t.needsInput!=='boolean')fail('INVALID_TASK','invalid input flag')
+    if(t.exclusive!==undefined&&(!Array.isArray(t.exclusive)||!t.exclusive.every(isText)))fail('INVALID_TASK','invalid resource keys')
     byId.set(id, Object.freeze({
+      ...(t.needsInput===true?{needsInput:true}:{}),
+      ...(Array.isArray(t.exclusive)?{exclusive:Object.freeze([...new Set(t.exclusive)]) as string[]}:{}),
       id, role: t.role as string, host: t.host as Host, prompt: t.prompt as string,
       dependsOn: Object.freeze([...new Set(t.dependsOn as string[])]) as string[],
     }))
@@ -203,12 +209,16 @@ export async function orchestrate(
         stack.push(...(dependents.get(id) ?? []))
       }
     }
+    // Canonical resource keys supplied by the scheduler, local to this invocation.
+    const held=new Set<string>()
     const ready = (t: OrchestrateTask) =>
+      !(t.exclusive??[]).some(key=>held.has(key))&&
       outcomes[t.id].status === 'pending' && t.dependsOn.every(d => outcomes[d].status === 'succeeded')
     const start = (t: OrchestrateTask) => {
       const o = outcomes[t.id]
       o.dependencies = t.dependsOn.map(id=>({id,host:outcomes[id].host}))
       o.status = 'running'
+      for(const key of t.exclusive??[])held.add(key)
       o.startedAt = Date.now()
       running++
       emit({type: 'start', id: t.id})
@@ -246,6 +256,7 @@ export async function orchestrate(
           },
         )
         .finally(() => {
+          for(const key of t.exclusive??[])held.delete(key)
           running--
           if (!settled) pump()
         })
@@ -253,7 +264,7 @@ export async function orchestrate(
     const pump = () => {
       if (settled) return
       for (const t of queue) {
-        if (running >= concurrency) break
+        if (settled || running >= concurrency) break
         if (ready(t)) start(t)
       }
       if (running > 0) return
@@ -267,6 +278,15 @@ export async function orchestrate(
       finish('cancelled')
       return
     }
+    for(const t of sorted)if(t.needsInput&&outcomes[t.id].status==='pending'){
+      const o=outcomes[t.id]
+      o.status='skipped'
+      o.error='Input required'
+      o.blockedBy=t.id
+      emit({type:'skipped',id:t.id,blockedBy:t.id})
+      skipDependents(t.id)
+    }
+    if(external?.aborted){onAbort();return}
     external?.addEventListener('abort', onAbort, {once: true})
     pump()
   })
