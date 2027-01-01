@@ -81,3 +81,18 @@ test('goal handoff isolates slug, pins revision and reserves one delivery budget
  assert.throws(()=>claim8(db,'g','job2'))
  db.close()
 })
+import {rule8,prepare8,publish8} from '../src/rules8.mjs'
+test('one local digest per day with independent bounded tasks',async()=>{
+ const now=new Date(2026,0,1,9)
+ const runs=Array.from({length:18},(_,i)=>({slug:'r'+i,stage:i?'test':'done',failedSteps:1,problems:[]}))
+ const db=new DatabaseSync(':memory:'),w=watcher(db)
+ w.claim('a',+now)
+ for(const parallel of [1,2,4]){
+  const rule=rule8(JSON.stringify({days:[now.getDay()],hour:9,until:+now+3600000,skip:[],exclude:['r1'],parallel}))
+  const result=await prepare8(rule,runs,now)
+  assert.equal(result.rows.length,16)
+  assert.equal(publish8(db,'a',result,rule,now),parallel===1)
+  assert.equal(await prepare8(rule,runs,new Date(+now+3600000)),undefined)
+ }
+ db.close()
+})

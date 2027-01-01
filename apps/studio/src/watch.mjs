@@ -1,3 +1,4 @@
+import {rule8,prepare8,publish8} from './rules8.mjs'
 import fs from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
@@ -8,15 +9,19 @@ const [action,mode='1',...exclude]=process.argv.slice(2)
 if(!['once','watch','stop','reset','status','grant','revoke'].includes(action)||action!=='grant'&&!['1','2','3','4'].includes(mode)||mode==='4'&&exclude.length>0)throw Error('once|watch [1..4] [excluded slugs...] | grant slug | revoke | stop | reset | status')
 const root=fs.realpathSync(process.cwd())
 const db=new DatabaseSync(jobFile(root,true)),w=watcher(db),id=randomUUID()
+const rule=mode==='3'&&process.env.ACX_PREPARE_RULE?rule8(process.env.ACX_PREPARE_RULE):null
 let timer, failures=0
 function finish(){clearTimeout(timer);w.release(id);db.close()}
-function tick(){
+async function tick(){
  try{
   if(!w.claim(id,Date.now()))throw Error('중지됨 또는 다른 관찰자 실행 중')
   const hour=new Date().getHours()
   if(action==='once'||hour>=8&&hour<21){
    if(mode==='4'){
     if(w.run(id,readSnapshot(root).runs))console.log(w.result().result)
+   }else if(rule){
+    const data=await prepare8(rule,readSnapshot(root).runs.filter(r=>!exclude.includes(r.slug)),new Date())
+    if(action==='once'||publish8(db,id,data,rule,new Date()))console.log(JSON.stringify(data??{scheduled:false}))
    }else{
    const data=advise(readSnapshot(root).runs,Number(mode),exclude,Date.now())
    if(w.publish(id,Date.now(),data))console.log(JSON.stringify(data))
