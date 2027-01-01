@@ -29,6 +29,21 @@ export function preserveStore(base:string,db:DatabaseSync){
     throw Error('Damaged Studio backup')
   }finally{saved.close()}
  }
+ const marker=path.join(folder,'studio-4.json')
+ if(fs.lstatSync(folder,{throwIfNoEntry:false})?.isDirectory()&&fs.existsSync(marker)){
+  // Published only after a successful check. Never reopen an old backup for normal startup.
+  try{
+   const meta=fs.lstatSync(marker)
+   if(!meta.isFile()||meta.size>512)throw Error()
+   const {created,size,mtime}=JSON.parse(fs.readFileSync(marker,'utf8'))
+   if(!Number.isSafeInteger(created)||!Number.isSafeInteger(size)||!Number.isFinite(mtime))throw Error()
+   const stat=fs.lstatSync(dest,{throwIfNoEntry:false})
+   if(!stat)return // manual or scheduled expiry
+   if(!stat.isFile()||stat.nlink!==1||stat.size!==size||stat.mtimeMs!==mtime)throw Error()
+   if(Date.now()-created>=30*86400000)fs.unlinkSync(dest)
+  }catch{console.warn('Studio backup needs manual inspection. Original store unaffected.')}
+  return
+ }
  if(fs.existsSync(folder)){
   if(!fs.lstatSync(folder).isDirectory())throw Error('Invalid backup folder')
   check(dest)
@@ -40,13 +55,19 @@ export function preserveStore(base:string,db:DatabaseSync){
   db.prepare('VACUUM INTO ?').run(file)
   fs.chmodSync(file,0o600)
   check(file)
+  const {size,mtimeMs}=fs.statSync(file)
+  fs.writeFileSync(path.join(temp,'studio-4.json'),JSON.stringify({created:Date.now(),size,mtime:mtimeMs}),{flag:'wx',mode:0o600})
   // A second starter cannot replace a populated backup directory.
   try{fs.renameSync(temp,folder)}catch(error){
    if(!fs.existsSync(dest)||!fs.lstatSync(folder).isDirectory())throw error
   }
  }finally{
   if(fs.existsSync(file))fs.unlinkSync(file)
-  if(fs.existsSync(temp))fs.rmdirSync(temp)
+  if(fs.existsSync(temp)){
+   const stamp=path.join(temp,'studio-4.json')
+   if(fs.existsSync(stamp))fs.unlinkSync(stamp)
+   fs.rmdirSync(temp)
+  }
  }
  check(dest)
 }

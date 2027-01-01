@@ -23,7 +23,15 @@ test('preserve pre-cleanup events once and reject unknown versions',t=>{
  try{
   assert.equal(old.prepare('SELECT slug FROM events').get().slug,'demo')
   assert.equal(current.prepare('SELECT slug FROM events').get(),undefined)
-  current.exec('PRAGMA user_version=99')
+  const marker=path.join(root,'before-4','studio-4.json')
+  const meta=JSON.parse(fs.readFileSync(marker,'utf8'))
+  fs.writeFileSync(marker,JSON.stringify({...meta,created:Date.now()-31*86400000}))
  }finally{old.close();current.close()}
+ open().close()
+ assert.equal(fs.existsSync(backup),false)
+ open().close()
+ assert.equal(fs.existsSync(backup),false)
+ const unknown=new DatabaseSync(file)
+ try{unknown.exec('PRAGMA user_version=99')}finally{unknown.close()}
  assert.throws(open,/Unknown Studio store/)
 })
