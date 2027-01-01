@@ -48,6 +48,14 @@ if(!isMainThread&&workerData?.analysisJob){
  let remaining=plan.cap
  const result=await orchestrate(plan.tasks,async(task,inputs)=>{
   if(batch.has(task.id))return batch.get(task.id)!
+  if(workerData.resuming){
+   const saved=log.read(id,task.id)
+   if(saved!==undefined){
+    if(remaining--<=0)throw Error('Call limit')
+    if(plan.delivery&&task.id==='repair'&&needsAnswer(saved))waiting=true
+    return saved
+   }
+  }
   const dep=(key:string)=>inputs instanceof Map?inputs.get(key):inputs[key]
   if(plan.delivery&&task.id==='summary'){
    const decision=reconcile(dep('design'),dep('risks'))
@@ -112,6 +120,7 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
  const file=jobFile(root,true)
  const stat=fs.lstatSync(file,{throwIfNoEntry:false})
  if(stat&&(!stat.isFile()||stat.nlink!==1))throw Error('invalid job store')
+ let resuming=false
  const db=new DatabaseSync(file)
  try{
   db.exec('CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,slug TEXT,status TEXT,at TEXT)')
@@ -125,13 +134,15 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
     const answers=plan.tasks.filter(t=>steps.some(s=>s.step===t.id)).map(t=>({id:t.id,status:'succeeded',output:log.read(id,t.id)}))
     if(answers.length&&answers.every(a=>a.output))return Promise.resolve({status:'succeeded',replayed:true,answers})
    }
-   return Promise.resolve({steps,status:'기존 기록 · '+row.status+' · 재전송 없음 · 원장 확인 필요',replayed:true})
+   resuming=process.env.ACX_RESUME_PROTECTED==='1'&&process.env.ACX_SAVE_PROTECTED==='1'&&
+    !plan.paired&&!!review&&(publicOnly||!!(raw as any).schema)&&log.resume(id,plan.tasks.map(t=>t.id))
+   if(!resuming)return Promise.resolve({steps,status:'기존 기록 · '+row.status+' · 재전송 없음 · 원장 확인 필요',replayed:true})
   }
  }finally{db.close()}
  const flag=new Int32Array(new SharedArrayBuffer(4))
  signal.addEventListener('abort',()=>Atomics.store(flag,0,1),{once:true})
  return new Promise<any>((resolve,reject)=>{
-  const w=new Worker(new URL(import.meta.url),{workerData:{analysisJob:true,publicOnly,id,root,slug,raw,flag},execArgv:[]})
+  const w=new Worker(new URL(import.meta.url),{workerData:{analysisJob:true,resuming,publicOnly,id,root,slug,raw,flag},execArgv:[]})
   let result:any
   w.on('message',async r=>{
    if(typeof r?.authorize==='string'){
@@ -151,7 +162,14 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
     if(jobFile(root,true)!==file)throw Error('Storage changed')
     const end=new DatabaseSync(file)
     const ok=code===0&&['succeeded','waiting'].includes(result?.status)
-    try{receipts(end).closeUnknown(id);end.prepare('UPDATE jobs SET status=? WHERE id=?').run(ok?(result.waiting?'waiting':'done'):'unknown',id)}finally{end.close()}
+    try{
+     const journal=receipts(end)
+     journal.closeUnknown(id)
+     const rows=journal.summary(id)
+     const partial=process.env.ACX_SAVE_PROTECTED==='1'&&rows.length>0&&rows.every(r=>r.state==='received')
+     const status=ok?(result.waiting?'waiting':'done'):partial?'interrupted8':'unknown'
+     end.prepare('UPDATE jobs SET status=? WHERE id=?').run(status,id)
+    }finally{end.close()}
     if(!ok)reject(Error('결과 미확정 · 호출 원장을 대조하세요.'))
     else resolve(result)
    }catch{reject(Error('저장 경로 확인 실패 · 미확정 원장을 확인하세요.'))}

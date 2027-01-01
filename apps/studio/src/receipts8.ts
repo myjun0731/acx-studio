@@ -17,6 +17,12 @@ export function receipts(db:DatabaseSync){
    if(job!==j||step!==s)throw Error('Scope mismatch')
    return text as string
   },
+  resume(job:string,steps:string[]){
+   const records=db.prepare('SELECT step,state,body IS NOT NULL AS saved FROM steps8 WHERE job=?').all(job)
+   if(!records.length||records.some(r=>r.state!=='received'||!r.saved||!steps.includes(String(r.step))))return false
+   // Claim once. Never take a live, old-format or ambiguous job.
+   return db.prepare("UPDATE jobs SET status='pending' WHERE id=? AND status='interrupted8'").run(job).changes===1
+  },
   closeUnknown(job:string){
    db.prepare("UPDATE steps8 SET state='unknown' WHERE job=? AND state='inflight'").run(job)
   },

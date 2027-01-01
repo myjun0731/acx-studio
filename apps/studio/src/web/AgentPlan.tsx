@@ -90,6 +90,7 @@ function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
    const data=await res.json()
    if(!res.ok){say(data.error);set(null);return}
    if(action==='inspect'){set(data);say('')}
+   else if(data.replayed&&data.steps)say([data.status,...data.steps.map((s:any)=>s.step+' · '+s.state)].join('\n'))
    else if(action==='send'&&deliver){
     save(resultFile(data.status,data.answers))
     say((data.status==='waiting'?'판단 필요 · ':'')+(data.answers?.map((r:any)=>r.id+' · '+r.output).join('\n')||data.status))
