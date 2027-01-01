@@ -96,7 +96,7 @@ export function control(root:string,enabled:boolean,storage?:string){
   db.prepare('INSERT OR IGNORE INTO versions VALUES(?,?,?,?)').run(hash(body),slug,new Date().toISOString(),body)
  }
  const invoke=(args:string[])=>invokeRunner(root,args)
- async function apply(slug:string,input:any,read:()=>Record<string,string>){
+ async function apply(slug:string,input:any,read:()=>Record<string,string>,reviewedHead?:string|null){
   ensure(enabled,'제어 비활성')
   const {action,operationId:id,token}=input
   ensure(typeof id==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(id),'요청 ID 오류')
@@ -148,10 +148,11 @@ export function control(root:string,enabled:boolean,storage?:string){
    }else if(action==='bind'){
     ensure(!v.plan||v.paused,'계획 교체 전 중지 필요')
     const p:Plan={...compile(input.draft),revision:v.revision,isolation:input.draft?.autonomy===4?identity(root):null}
+    if(reviewedHead)ensure(p.isolation?.head===reviewedHead,'검토한 커밋이 변경되었습니다.')
     const old=v.plan
     const refresh=old&&old.level===4&&p.level===4&&old.hash===p.hash&&old.revision===v.revision&&old.deadline>Date.now()&&hash(old.isolation||null)!==hash(p.isolation)
     if(refresh&&old){
-     ensure(input.reviewed&&input.previewId,'L4 변경 후 새 미리보기 필요')
+     ensure(reviewedHead&&input.reviewed&&input.previewId,'L4 변경 후 새 미리보기 필요')
      Object.assign(p,{remaining:old.remaining,units:old.units,deadline:old.deadline,used:old.used,limits:old.limits,limitVersion:old.limitVersion})
     }
     ensure(!v.plan||refresh||v.plan.revision!==v.revision||v.plan.deadline<Date.now()||v.plan.remaining===0||v.plan.units<3||v.plan.used[v.stage]>=v.plan.limits[v.stage],'진행 중 계획은 버전 고정')

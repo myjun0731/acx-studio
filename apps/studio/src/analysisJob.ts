@@ -70,6 +70,9 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
 }
 
 export function jobHistory(root:string,slug:string){
+ try{return readJobs(root,slug)}catch{return []}
+}
+function readJobs(root:string,slug:string){
  const file=path.join(os.homedir(),'.config','act','studio',hash(root),'analysis.sqlite')
  const stat=fs.lstatSync(file,{throwIfNoEntry:false})
  if(!stat||!stat.isFile()||stat.nlink!==1)return []

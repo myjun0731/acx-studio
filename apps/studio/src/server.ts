@@ -99,7 +99,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const tools=dev?devTools(root):undefined
  const team=localTeam({onAudit:supervisor.log?.audit})
  const clients=new Set<ReturnType<typeof snapshotSink>>()
- const previews=new Map<string,{id:string,token:string,digest:string,until:number,ambiguous:boolean}>()
+ const previews=new Map<string,{id:string,token:string,digest:string,commit:string|null,until:number,ambiguous:boolean}>()
  let job:AbortController|undefined
  const jobs=new Map<string,{id:string,expires:number}>()
  const projects=process.env.ACX_ASSISTANT==='1'?registered(process.env.ACX_LOCAL_PROJECTS||'[]'):[]
@@ -337,19 +337,20 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      for(const [key,p] of previews)if(p.until<=Date.now())previews.delete(key)
      const stored=previews.get(scope)
      const prior=stored?.token===body?.token?stored:undefined
-     const fingerprint=(plan:ReturnType<typeof compile>)=>JSON.stringify([plan.hash,plan.limitVersion,plan.level===4?identity(root):null])
+     const fingerprint=(plan:ReturnType<typeof compile>,tree=plan.level===4?identity(root):null)=>JSON.stringify([plan.hash,plan.limitVersion,tree])
      if(action==='preview'){
       if(!team.allowed(member,'bind',workspaceId))return denied('preview')
       try{
        const current=supervisor.view(slug,docs())
        if(current.token!==body.token)return json({error:'작업 변경 · 새로고침 필요'},409)
        const plan=compile(body.draft)
-       const digest=fingerprint(plan)
+       const tree=plan.level===4?identity(root):null
+       const digest=fingerprint(plan,tree)
        const previewId=randomUUID()
        if(!prior&&previews.size>=4096)return json({error:'미리보기 한도'},429)
-       previews.set(scope,{id:previewId,token:current.token,digest,until:Date.now()+600000,
+       previews.set(scope,{id:previewId,token:current.token,digest,commit:tree?.head??null,until:Date.now()+600000,
         ambiguous:!!prior&&prior.token===current.token&&(prior.ambiguous||prior.digest!==digest)})
-       return json({previewId,commit:plan.level===4?identity(root).head:null,hash:plan.hash,level:plan.level,units:plan.units,remaining:plan.remaining,
+       return json({previewId,commit:tree?.head??null,hash:plan.hash,level:plan.level,units:plan.units,remaining:plan.remaining,
         host:plan.roles[current.stage]??'—',limit:plan.limits[current.stage]??0})
       }catch{return json({error:'계획의 승인 위치, 역할과 한도를 확인하세요.'},400)}
      }
@@ -362,7 +363,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
         prior.digest!==fingerprint(compile(body.draft)))
         return json({error:'계획 또는 검토 상태가 바뀌었습니다. 다시 미리보기 하세요.'},409)
       }
-      const result=await supervisor.apply(slug,body,docs)
+      const result=await supervisor.apply(slug,body,docs,prior?.commit)
       team.audit(member,action,'ok')
       return json({...result,role})
      }catch(e:any){
