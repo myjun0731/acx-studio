@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {lessonIssue,rotateLesson,encode,decode,selectLesson,type Lesson} from '../lesson7'
+import {conflict8,lessonIssue,rotateLesson,encode,decode,selectLesson,type Lesson} from '../lesson7'
 import {lessons} from '../review7'
 
 type Props={apply:(value:number|null)=>void,active:number|null}
@@ -7,6 +7,7 @@ export function LessonLink({apply,active}:Props){
  const [pass,password]=useState(''),[link,name]=useState(''),[device,set]=useState('A')
  const [note,say]=useState(''),[connected,show]=useState(false),[busy,lock]=useState(false)
  const session=useRef<{dir:any,secret:string,key:string,head?:Lesson}|undefined>(undefined)
+ const [branches,compare]=useState<Lesson[]>([])
  const alive=useRef(true)
  const running=useRef(false)
  function disconnect(){session.current=undefined;show(false);say('연결 해제 · 공유 폴더 파일은 유지됩니다.')}
@@ -25,6 +26,10 @@ export function LessonLink({apply,active}:Props){
     if(!/^lesson-[a-f0-9-]{36}\.acx$/.test(filename))continue
     if(rows.length>=32)throw Error('limit')
     rows.push(await decode(await h.getFile(),s.secret,s.key))
+   }
+   const tips=conflict8(rows)
+   if(tips.length>1&&s===session.current){
+    disconnect();compare(tips);say('동시 변경 · 원본 파일을 보존했습니다. 선택한 값을 새 이름과 암호로 내보내세요.');return
    }
    const head=selectLesson(rows)
    if(s!==session.current)return
@@ -67,6 +72,7 @@ export function LessonLink({apply,active}:Props){
   }catch(e){say(lessonIssue(e))}finally{lock(false);password('')}
  }
  async function connect(){
+  compare([])
   try{
    const dir=await (window as any).showDirectoryPicker({mode:'readwrite'})
    if(!alive.current)return
@@ -76,6 +82,12 @@ export function LessonLink({apply,active}:Props){
  }
  return <details><summary>암호화 교훈 동기화 · 시험 기능</summary>
  <p>두 기기의 전용 동기화 폴더와 같은 연결 이름·암호가 필요합니다. 신뢰한 폴더에서 추천 순서만 공유합니다. 연결 중 30초마다 새 기록을 자동 적용합니다. 두 기기의 동시 수정은 보류합니다. 최대 32개, 첫 기록 후 90일 이내 새 폴더로 교체하세요.</p>
+ {branches.length>0&&<section><h4>충돌 비교 · 자동 덮어쓰기 없음</h4>
+ {branches.map(r=><button key={r.device+'-'+r.seq} disabled={busy||Date.now()-r.at>=90*86400000} onClick={()=>{
+  if(Date.now()-r.at>=90*86400000)return
+  apply(r.value);compare([]);name('');password('');say('이 화면에 적용했습니다. 새 묶음으로 저장하세요.')
+ }}>{r.device} #{r.seq} · {new Date(r.at).toLocaleString()} · {r.value===null?'기본값 복원':lessons[r.value]}</button>)}
+ <button onClick={()=>compare([])}>보류</button></section>}
  <fieldset disabled={connected||busy}>
  <label>교훈 연결 <input value={link} onChange={e=>name(e.target.value)}/></label>
  <label>교훈 암호 <input autoComplete="off" type="password" value={pass} onChange={e=>password(e.target.value)}/></label>

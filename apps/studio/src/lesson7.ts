@@ -30,17 +30,19 @@ export async function rotateLesson(value:number|null,pass:string,link:string,dev
  if(JSON.stringify(check)!==JSON.stringify(row))throw Error('invalid')
  return sealed
 }
-export function selectLesson(rows:Lesson[]){
+export function conflict8(rows:Lesson[]){
  const map=new Map(rows.map(r=>[r.device+'-'+r.seq,r]))
- if(map.size!==rows.length)throw Error('duplicate')
+ if(map.size!==rows.length||rows.length>32)throw Error('duplicate')
  const parents=new Set<string>()
- for(const r of rows){
-  if(!r.previous)continue
-  const base=map.get(r.previous)
-  if(!base||base.seq>=r.seq)throw Error('기록 누락')
-  parents.add(r.previous)
+ for(const row of rows){
+  const prior=map.get(row.previous)
+  if(row.previous&&(!prior||prior.seq>=row.seq))throw Error('기록 누락')
+  parents.add(row.previous)
  }
- const heads=rows.filter(r=>!parents.has(r.device+'-'+r.seq))
+ return rows.filter(r=>!parents.has(r.device+'-'+r.seq))
+}
+export function selectLesson(rows:Lesson[]){
+ const heads=conflict8(rows)
  if(heads.length>1)throw Error('동시 변경 · 다른 연결 이름으로 재시작하세요')
  return heads[0] as Lesson|undefined
 }
