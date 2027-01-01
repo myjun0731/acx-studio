@@ -8,6 +8,7 @@ export function handoffStatus(root:string,slug:string,stage:string){
  const step=stage==='analysis'?'analyze':stage
  let dir=root
  try{
+  dir=fs.realpathSync(root)
   for(const part of ['.sdlc',slug,'run','handoff']){
    dir=path.join(dir,part)
    const stat=fs.lstatSync(dir,{throwIfNoEntry:false})
