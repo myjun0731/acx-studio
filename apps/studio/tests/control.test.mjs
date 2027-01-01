@@ -7,6 +7,17 @@ import path from 'node:path'
 import os from 'node:os'
 import {randomUUID} from 'node:crypto'
 const draft={roles:{analyst:'claude',architect:'claude',developer:'codex',tester:'codex',reviewer:'claude',reporter:'codex'},autonomy:3,globalMaxCalls:4,budgetUnits:15,nodes:['analysis','approval','design','approval','implement','test','review','report'].map((kind,i)=>({kind,id:String(i),guards:i===1?'analysis':'design',maxCalls:1,retries:0}))}
+test('limited plans persist as L0 for legacy readers',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'legacy-'))
+ const c=control(root,true,root)
+ const db=new DatabaseSync(path.join(root,'studio.sqlite'))
+ t.after(()=>{db.close();c.close();fs.rmSync(root,{recursive:true,force:true})})
+ const docs={state:JSON.stringify({stage:'analysis',revision:1})}
+ const starts=Date.now()
+ await c.apply('demo',{action:'bind',operationId:randomUUID(),token:c.view('demo',docs).token,draft:{...draft,delegation:{version:1,slug:'demo',hosts:['claude'],steps:['analysis'],starts,until:starts+3600000}}},()=>docs)
+ assert.equal(JSON.parse(db.prepare('SELECT plan FROM runs').get().plan).level,0)
+ assert.equal(c.view('demo',docs).plan.level,3)
+})
 test('deny bypass and unsupported external nodes',()=>{
  for(const change of [{nodes:draft.nodes.slice(1)},{nodes:[...draft.nodes,draft.nodes[0]]},{nodes:draft.nodes.map(n=>({...n,requestsExternalSend:true}))},{autonomy:5},{globalMaxCalls:201}])assert.throws(()=>compile({...draft,...change}))
 })

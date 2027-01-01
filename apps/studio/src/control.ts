@@ -49,6 +49,20 @@ export function compile(d:any){
  return {delegation:window,limitVersion:2,hash:hash(d),level:d.autonomy,roles:bindings,before,limits,remaining:d.globalMaxCalls,units:d.budgetUnits,used:{} as Record<string,number>,deadline:window?.until??Date.now()+86400000}
 }
 type Plan=ReturnType<typeof compile>&{revision:number,isolation?:ReturnType<typeof identity>|null}
+// Older controllers must see L0 if they cannot enforce the window.
+function encodePlan(p:Plan){
+ return JSON.stringify(p.delegation?{...p,windowLevel:p.level,level:0}:p)
+}
+function decodePlan(raw:string):Plan{
+ const p=JSON.parse(raw)
+ if(p.windowLevel!==undefined){
+  ensure(p.level===0&&Number.isInteger(p.windowLevel)&&p.windowLevel>=0&&p.windowLevel<=4&&
+   delegation(p.delegation)?.until===p.deadline&&!!p.delegation,'위임 저장 형식 오류')
+  p.level=p.windowLevel
+  delete p.windowLevel
+ }
+ return p
+}
 export function failureKey(executing:string,cause:unknown){
  return hash([executing,cause instanceof Error?cause.name:'error',cause instanceof RunnerFailure?'runner':'other'])
 }
@@ -82,7 +96,7 @@ export function control(root:string,enabled:boolean,storage?:string){
  function versions(slug:string){return db.prepare('SELECT id,at,body FROM versions WHERE slug=? ORDER BY rowid DESC LIMIT 12').all(slug).map(r=>({id:r.id,at:r.at,...JSON.parse(String(r.body))}))}
  function view(slug:string,docs:Record<string,string>){
   const s=JSON.parse(docs.state||'{}')
-  const row=config(slug), plan:Plan|null=row?.plan?JSON.parse(String(row.plan)):null
+  const row=config(slug), plan:Plan|null=row?.plan?decodePlan(String(row.plan)):null
   const documents:Record<string,string>={}
   if(s.stage==='analysis'&&docs.analysis)documents['01-analysis.md']=docs.analysis
   if(s.stage==='design'&&docs.design&&docs.tasks){
@@ -172,11 +186,12 @@ export function control(root:string,enabled:boolean,storage?:string){
     const old=v.plan
     const refresh=old&&old.level===4&&p.level===4&&old.hash===p.hash&&old.revision===v.revision&&old.deadline>Date.now()&&hash(old.isolation||null)!==hash(p.isolation)
     if(refresh&&old){
+     ensure(hash(old.delegation??null)===hash(p.delegation??null)&&(!p.delegation||p.delegation.until===old.deadline),'위임 변경 · 새 계획 필요')
      ensure(reviewedHead&&input.reviewed&&input.previewId,'L4 변경 후 새 미리보기 필요')
      Object.assign(p,{remaining:old.remaining,units:old.units,deadline:old.deadline,used:old.used,limits:old.limits,limitVersion:old.limitVersion})
     }
     ensure(!v.plan||refresh||v.plan.revision!==v.revision||v.plan.deadline<Date.now()||v.plan.remaining===0||v.plan.units<3||v.plan.used[v.stage]>=v.plan.limits[v.stage],'진행 중 계획은 버전 고정')
-    db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(JSON.stringify(p),slug)
+    db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(encodePlan(p),slug)
     detail=p.hash
    }else if(action==='checkpoint')checkpoint(slug,docs)
    else if(action==='approve'){
@@ -231,7 +246,7 @@ export function control(root:string,enabled:boolean,storage?:string){
      if(!consuming){
       ensure(p.remaining>0&&p.units>=cost&&(p.used[stage]||0)<p.limits[stage],'예산 또는 반복 한도 소진')
       p.remaining--;p.units-=cost;p.used[stage]=(p.used[stage]||0)+1
-      db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(JSON.stringify(p),slug)
+      db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(encodePlan(p),slug)
      }
      const command=consuming?'resume':'run'
      if(Date.now()>=p.deadline||!permits(p.delegation,slug,stage,host)){

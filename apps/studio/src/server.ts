@@ -231,6 +231,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     safe(root,['.sdlc',slug,'01-analysis.md'])
     const rows=runnerApi.cross.summary(root,slug,st)
      if(req.headers['x-evidence']==='1'){
+      if(team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('review')
       let trace=null
       try{trace=JSON.parse(read(safe(root,['.sdlc',slug,'trace.json'])))}catch{}
       if(team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('review')

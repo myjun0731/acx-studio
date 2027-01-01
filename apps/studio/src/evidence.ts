@@ -11,7 +11,7 @@ export function evidence(st:any,trace:any,reviews:any[]){
   for(const ac of req.acceptance){
    const id=typeof ac?.id==='string'&&/^AC-\d{3,}-\d+$/.test(ac.id)?ac.id:'—'
    const tests=Array.isArray(ac?.tests)?ac.tests:[]
-   const linked=id!=='—'&&!ids.has(id)&&ac.status==='met'&&tests.length>0&&
+   const linked=id!=='—'&&!ids.has(id)&&ac.status==='met'&&tests.length>0&&new Set(tests).size===tests.length&&
     Array.isArray(ac.results)&&ac.results.length===tests.length&&tests.every((tc:unknown)=>
      typeof tc==='string'&&tc.length>0&&ac.results.some((r:any)=>r?.tc===tc&&r.head==='pass'&&
       (r.kind==='preserve'?r.base==='pass':r.base==='fail')))
