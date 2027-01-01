@@ -26,6 +26,18 @@ if(!isMainThread){
     tasks.some(t=>!['codex','claude'].includes(t.host)||typeof t.prompt!=='string'||t.prompt.length>8000))
     throw Error('Expected 1-12 tasks and positive per-call limit')
   const controller=new AbortController()
+  if(approval==='--supervised'){
+    const {checked,supervise}=await import('./analysisJob.ts')
+    const root=fs.realpathSync(process.cwd()),slug=process.argv[4]
+    const raw=JSON.parse(fs.readFileSync(plan,'utf8'))
+    const info=checked(root,slug,raw)
+    if(!process.argv[5])console.log(JSON.stringify(info,null,2))
+    else{
+      process.once('SIGINT',()=>controller.abort())
+      console.log(JSON.stringify(await supervise(root,slug,raw,process.argv[5],controller.signal)))
+    }
+    process.exitCode=0
+  }else{
   process.once('SIGINT',()=>controller.abort())
   const live=approval==='--send'
   if(live&&['OPENAI_API_KEY','ANTHROPIC_API_KEY'].some(k=>process.env[k]))throw Error('Use subscription logins without API keys')
@@ -43,4 +55,5 @@ if(!isMainThread){
   },{concurrency,signal:controller.signal})
   if(result.status!=='succeeded')process.exitCode=1
   console.log(JSON.stringify({live,result},(_,v)=>v instanceof Map?Object.fromEntries(v):v,2))
+  }
 }

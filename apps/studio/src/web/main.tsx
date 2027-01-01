@@ -316,7 +316,7 @@ function App() {
           )}
 
           {editorEnabled && <Suspense fallback={<p>편집기 준비 중…</p>}><Editor/></Suspense>}
-          {devToolsEnabled && <AgentPlan assistant={assistant}/>}
+          {devToolsEnabled && <AgentPlan key={assistant?run?.slug:undefined} assistant={assistant} slug={run?.slug}/>}
           {devToolsEnabled && <Suspense fallback={<p>개발 도구 준비 중…</p>}><DevTools/></Suspense>}
           {run && (
             <div className="run-header">

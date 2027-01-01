@@ -14,7 +14,7 @@ module.exports = Object.freeze({
   cli: require.resolve('./acx.cjs'),
   stages: Object.freeze([...constants.stages]),
   exit: Object.freeze({...constants.exitCodes}),
-  state: expose('state', ['init','preview','approve','verify','load']),
+  state: expose('state', ['init','preview','approve','verify','load','analyze']),
   dashboard: expose('dashboard', ['clean','snapshot']),
   ledger: expose('ledger', ['file','rows','calls','usage','sha']),
   usage: expose('usage', ['summarize']),

@@ -3,7 +3,7 @@ import {useState} from 'react'
 import {proposal} from '../agentPolicy'
 import {orchestrate} from '../orchestrate'
 
-export default function AgentPlan({assistant=false}:{assistant?:boolean}){
+export default function AgentPlan({assistant=false,slug}:{assistant?:boolean,slug?:string}){
  const [codex,c]=useState(true),[claude,a]=useState(true),[cap,b]=useState(3)
  const [dry,d]=useState('')
  const [request,setRequest]=useState('')
@@ -32,9 +32,30 @@ export default function AgentPlan({assistant=false}:{assistant?:boolean}){
    <p>{warning||'읽기 전용 분석 · 각 작업의 모든 선행 결과가 해당 호스트에 전달됩니다.'}</p>
    {plan&&<><ol>{JSON.parse(plan).tasks.map((t:any)=><li key={t.id}>{t.dependsOn.join(' + ')||'시작'} → {t.id} · {t.host} · {t.role}<p>{t.prompt}</p></li>)}</ol>
     <button onClick={async()=>{const p=JSON.parse(plan);const result=await orchestrate(p.tasks,async()=> 'dry run',{concurrency:p.concurrency});if(result.status==='succeeded')d(plan)}}>전송 없이 모의 실행</button>
-    {dry===plan&&<p>모의 실행 통과 · 외부 전송 0건</p>}</>}
+    {dry===plan&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit key={plan} slug={slug} plan={plan}/>}</>}</>}
   </div>}
   {plan&&request.trim()&&(role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(plan)}>계획 내려받기</a>}
   <p><code>node apps/studio/src/agents.mjs plan.json</code>으로 점검 후 실제 전송하려면 <code>--send</code>를 추가하세요. 구독 사용량이 소모됩니다.</p>
  </details>
+}
+function Submit({slug,plan}:{slug:string,plan:string}){
+ const [info,set]=useState<any>()
+ const [message,say]=useState('')
+ const [busy,lock]=useState(false)
+ async function action(action:string){
+  if(action!=='stop')lock(true)
+  try{
+   const res=await fetch('/v1/assistant/analysis',{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},body:JSON.stringify({action,slug,plan:JSON.parse(plan),id:info?.id})})
+   const data=await res.json()
+   if(!res.ok){say(data.error);set(null);return}
+   if(action==='inspect'){set(data);say('')}
+   else say(data.answers?.map((r:any)=>r.id+' · '+r.output).join('\n')||data.status)
+  }catch{say('결과 미확정 · 원장 확인 필요')}
+  finally{if(action!=='stop')lock(false)}
+ }
+ return <div><button disabled={busy} onClick={()=>action('inspect')}>반출 정책 확인</button>
+ {info&&<p>{slug} · 호출당 최대 USD {info.perCall} · 원장 보호를 위해 순차 전송
+ <button disabled={busy} onClick={()=>{if(confirm('표시된 요청과 선행 결과를 선택한 외부 호스트에 전송할까요?'))void action('send')}}>전송 승인</button></p>}
+ {busy&&<button onClick={()=>action('stop')}>후속 호출 중지</button>}
+ <p style={{whiteSpace:'pre-wrap'}}>{message}</p></div>
 }

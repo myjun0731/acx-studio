@@ -1,3 +1,4 @@
+import {checked,supervise} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
 import http from 'node:http'
@@ -97,6 +98,8 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const team=localTeam({onAudit:supervisor.log?.audit})
  const clients=new Set<ReturnType<typeof snapshotSink>>()
  const previews=new Map<string,{id:string,token:string,digest:string,until:number,ambiguous:boolean}>()
+ let job:AbortController|undefined
+ const jobs=new Map<string,{id:string,expires:number}>()
  const projects=process.env.ACX_ASSISTANT==='1'?registered(process.env.ACX_LOCAL_PROJECTS||'[]'):[]
  const reading=new Map<number,ReturnType<typeof queryProject>>()
  const metrics=createMetrics()
@@ -144,6 +147,30 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    const denied=(action:string)=>{
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
+   }
+   if(url==='/v1/assistant/analysis'){
+    if(!owner||tls||!tools||!supervisor.log||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('analysis')
+    let raw=''
+    req.setEncoding('utf8')
+    for await(const chunk of req){raw+=chunk;if(raw.length>65536)return json({error:'요청 한도 초과'},413)}
+    const {action,slug,plan,id}=JSON.parse(raw)
+    if(team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('analysis')
+    if(action==='stop'){job?.abort();return json({status:'진행 중인 호출 이후 중지 요청'})}
+    if(job)return json({error:'이미 실행 중입니다.'},409)
+    const info=checked(root,slug,plan)
+    if(action==='inspect'){
+     jobs.set(member.id,{id:info.id,expires:Date.now()+300000})
+     return json(info)
+    }
+    const prev=jobs.get(member.id)
+    if(action!=='send'||!prev||prev.id!==id||prev.expires<Date.now()||id!==info.id)return denied('analysis')
+    jobs.delete(member.id)
+    job=new AbortController()
+    const local=job
+    res.once('close',()=>local.abort())
+    try{return json(await supervise(root,slug,plan,id,job.signal))}
+    catch{return json({error:'중복 요청 또는 결과 미확정 · 원장을 확인하세요.'},409)}
+    finally{job=undefined}
    }
    if(url.startsWith('/v1/assistant/projects')){
     if(!owner||tls||req.method!=='GET'||req.headers['x-studio']!=='control')return denied('portfolio')
@@ -355,7 +382,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const secure=remote?https.createServer({cert:remote.cert,key:remote.key,ca:remote.ca,
   minVersion:'TLSv1.3',requestCert:true,rejectUnauthorized:true},handle):undefined
  if(secure)secure.maxConnections=64
- server.on('close',()=>{secure?.closeAllConnections();secure?.close();team.dispose();stop?.();supervisor.close();tools?.close()})
+ server.on('close',()=>{job?.abort();secure?.closeAllConnections();secure?.close();team.dispose();stop?.();supervisor.close();tools?.close()})
  return {server,secure,ticket:team.ticket}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
