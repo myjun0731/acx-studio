@@ -51,3 +51,19 @@ test('reservations survive reopen, never store plaintext or repeat unknown',()=>
  assert.throws(()=>log.receive('first','design','again'))
  db.close()
 })
+import {sections} from '../src/sections8.ts'
+import {watcher} from '../src/watch7.mjs'
+test('section boundaries, surrogate pairs, escaped lines and expired delegation',()=>{
+ for(const n of [7999,8000,8001,23999,24000,24001]){
+  const source='😀"한\n'.repeat(n).slice(0,n-2)+'끝!'
+  const a=sections(source)
+  assert.equal(a.join(''),source)
+  assert.ok(a.every(s=>JSON.stringify(s).length<=3800))
+ }
+ const db=new DatabaseSync(':memory:'),w=watcher(db)
+ w.grant('a',1,10,1)
+ assert.throws(()=>w.grant('b',1,12,2))
+ w.grant('b',1,14,10)
+ assert.equal(w.result().slug,'b')
+ db.close()
+})

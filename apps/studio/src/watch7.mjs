@@ -2,6 +2,11 @@ import {createHash} from 'node:crypto'
 export function watcher(db){
  db.exec(`PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS watchGrant(id INTEGER PRIMARY KEY, slug TEXT, revision INTEGER, until INTEGER, result TEXT);
+ CREATE TABLE IF NOT EXISTS priorGrant8(slug TEXT,revision INTEGER,until INTEGER,result TEXT);
+ CREATE TRIGGER IF NOT EXISTS archiveGrant8 BEFORE DELETE ON watchGrant WHEN OLD.result IS NOT NULL BEGIN
+ INSERT INTO priorGrant8 VALUES(OLD.slug,OLD.revision,OLD.until,OLD.result);
+ DELETE FROM priorGrant8 WHERE rowid NOT IN (SELECT rowid FROM priorGrant8 ORDER BY rowid DESC LIMIT 32);
+ END;
  CREATE TABLE IF NOT EXISTS watch7(id INTEGER PRIMARY KEY, owner TEXT, expires INTEGER, stopped INTEGER, last TEXT);
  INSERT OR IGNORE INTO watch7 VALUES(1,'',0,0,'')`)
  const status=()=>db.prepare('SELECT * FROM watch7 WHERE id=1').get()
@@ -10,6 +15,8 @@ export function watcher(db){
   stop:()=>db.exec("BEGIN IMMEDIATE;UPDATE watch7 SET owner='',expires=0,stopped=1;DELETE FROM watchGrant;COMMIT"),
   grant(slug,revision,until,now=Date.now()){
    if(typeof slug!=='string'||!/^[a-z0-9][a-z0-9._-]{0,99}$/i.test(slug)||!Number.isSafeInteger(revision)||revision<1||!Number.isSafeInteger(until)||until<=now||until>now+86400000)throw Error('위임 범위 확인')
+   db.prepare('DELETE FROM watchGrant WHERE until<=? OR result IS NOT NULL').run(now)
+   if(this.result())throw Error('기존 활성 위임을 먼저 회수하세요.')
    if(!db.prepare('INSERT INTO watchGrant SELECT 1,?,?,?,NULL FROM watch7 WHERE stopped=0').run(slug,revision,until).changes)throw Error('중지됨')
   },
   result:()=>db.prepare('SELECT * FROM watchGrant').get(),

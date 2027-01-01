@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 
+import {sections} from '../sections8'
 import {delivery,formats,resultFile} from '../delivery'
 import {classes} from '../profile'
 import {proposal,upgrade} from '../agentPolicy'
@@ -14,6 +15,8 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  const [adaptive,adapt]=useState(false)
  const [dry,d]=useState('')
  const [request,setRequest]=useState(initial)
+ const [long,write]=useState('')
+ const chunks=sections(long)
  const [role,setRole]=useState('설계자')
  const [parallel,setParallel]=useState(true)
  const tasks=[
@@ -34,6 +37,12 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
   <datalist id="studio-specialists">{roles.map(r=><option key={r} value={r}/>)}</datalist>
   <p>역할은 분석 관점만 지정합니다. 추가 도구나 파일 권한은 부여되지 않습니다. 의견이 다르면 근거와 재현 결과를 대조하고 판단이 필요한 부분은 보류하세요.</p>
   <label><input type="checkbox" checked={!!format||parallel} disabled={!!format} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토':'Claude와 병렬 검토'}</label>
+  {assistant&&<details><summary>긴 자료 분할 · 로컬</summary>
+   <textarea aria-label="긴 자료" maxLength={120000} value={long} onChange={e=>write(e.target.value)}/>
+   <p>각 부분을 선택해 요청에 복사하세요. 승인과 비용은 계획별로 적용됩니다. 부분 간 근거와 누락을 직접 확인하세요.</p>
+   {chunks.map((chunk,i)=><button key={i} onClick={()=>{setRequest('부분 '+(i+1)+'/'+chunks.length+'\n'+chunk);d('')}}>부분 {i+1} / {chunks.length} 복사</button>)}
+   {long&&<a download="sections.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(chunks))}>분할 원본 저장 · 평문</a>}
+  </details>}
   <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
   {assistant&&<div className="acx-a">
    <label>목표 결과물 <select value={format} onChange={e=>{choose(e.target.value);d('');if(e.target.value){c(true);a(true);pair(false);setParallel(true);adapt(true);structure(true);b(Math.max(4,cap||0))}}}><option value="">일반 분석</option>{formats.map(f=><option key={f}>{f}</option>)}</select></label>

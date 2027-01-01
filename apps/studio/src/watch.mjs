@@ -8,7 +8,7 @@ const [action,mode='1',...exclude]=process.argv.slice(2)
 if(!['once','watch','stop','reset','status','grant','revoke'].includes(action)||action!=='grant'&&!['1','2','3','4'].includes(mode)||mode==='4'&&exclude.length>0)throw Error('once|watch [1..4] [excluded slugs...] | grant slug | revoke | stop | reset | status')
 const root=fs.realpathSync(process.cwd())
 const db=new DatabaseSync(jobFile(root,true)),w=watcher(db),id=randomUUID()
-let timer
+let timer, failures=0
 function finish(){clearTimeout(timer);w.release(id);db.close()}
 function tick(){
  try{
@@ -22,9 +22,17 @@ function tick(){
    if(w.publish(id,Date.now(),data))console.log(JSON.stringify(data))
    }
   }
+  failures=0
   if(action==='watch')timer=setTimeout(tick,30000)
   else finish()
- }catch(e){finish();throw e}
+ }catch(e){
+  if(action==='watch'&&(['EAGAIN','EBUSY','EMFILE','ETIMEDOUT'].includes(e.code)||e.code==='ERR_SQLITE_ERROR'&&[5,6].includes(e.errcode))&&++failures<=3){
+   console.error('관찰 일시 실패 · 재시도',failures,e.code)
+   timer=setTimeout(tick,failures*5000)
+   return
+  }
+  finish();throw e
+ }
 }
 if(['once','watch'].includes(action)){
  process.once('SIGINT',()=>{finish();process.exit()})
@@ -36,7 +44,12 @@ if(['once','watch'].includes(action)){
   if(!process.stdin.isTTY||!row?.revision||row.problems.length)throw Error('직접 승인과 유효한 작업 필요')
   const tty=(await import('node:readline/promises')).createInterface({input:process.stdin,output:process.stdout})
   try{
-   console.log(JSON.stringify({root,slug:mode,revision:row.revision}))
+   const next=new Date()
+   if(next.getHours()>=21)next.setDate(next.getDate()+1)
+   if(next.getHours()<8||next.getHours()>=21)next.setHours(8,0,0,0)
+   if(w.status().stopped)throw Error('중지 상태 · reset 필요')
+   console.log(JSON.stringify({root,slug:mode,revision:row.revision,next:next.toISOString()}))
+   if(+next>=Date.now()+3600000)console.warn('자동 관찰 전 위임 만료 · 1시간 내 once 4만 가능')
    if(await tty.question('1시간 내 로컬 실패 수와 근거 문서 유무 1회 점검 위임 (YES) ')!=='YES')throw Error('취소')
    w.grant(mode,row.revision,Date.now()+3600000)
   }finally{tty.close()}
