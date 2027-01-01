@@ -1,5 +1,6 @@
 import {useState} from 'react'
 
+import {delivery,formats,resultFile} from '../delivery'
 import {classes} from '../profile'
 import {proposal,upgrade} from '../agentPolicy'
 import {orchestrate} from '../orchestrate'
@@ -7,6 +8,7 @@ import {orchestrate} from '../orchestrate'
 export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:boolean,slug?:string,initial?:string}){
  const roles=['총괄 비서','관리자','요구 분석가','설계자','개발자','DB 전문가','UI 전문가','QA 담당자','보안 검토자','독립 검토자','문서 작성자','학습 코치']
  const [codex,c]=useState(true),[claude,a]=useState(true),[cap,b]=useState(3)
+ const [format,choose]=useState('')
  const [paired,pair]=useState(false)
  const [structured,structure]=useState(false)
  const [adaptive,adapt]=useState(false)
@@ -21,49 +23,56 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  ]
  let plan=JSON.stringify({limit:1,concurrency:parallel?2:1,tasks},null,2),warning=''
  if(assistant){
-  try{plan=JSON.stringify(proposal(request,role,codex,claude,parallel,cap,adaptive,paired&&parallel&&codex&&claude),null,2)}
+  try{plan=JSON.stringify(format?delivery(request,format,cap):proposal(request,role,codex,claude,parallel,cap,adaptive,paired&&parallel&&codex&&claude),null,2)}
   catch(e){warning=(e as Error).message;plan=''}
  }
- const download=structured&&adaptive&&plan?JSON.stringify(upgrade(JSON.parse(plan))):plan
+ const download=!format&&structured&&adaptive&&plan?JSON.stringify(upgrade(JSON.parse(plan))):plan
  return <details open={initial?true:undefined}>
   <summary>{initial?'목표 분석 · 전송 전 검토':'에이전트 작업 계획'}</summary>
   <p>입력한 요청과 선행 결과만 전달됩니다. 파일을 내려받은 뒤 내용을 검토하세요.</p>
-  <label>Codex 역할 <input list="studio-specialists" value={role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
+  <label>Codex 역할 <input list="studio-specialists" disabled={!!format} value={format?'문서 작성자':role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
   <datalist id="studio-specialists">{roles.map(r=><option key={r} value={r}/>)}</datalist>
   <p>역할은 분석 관점만 지정합니다. 추가 도구나 파일 권한은 부여되지 않습니다. 의견이 다르면 근거와 재현 결과를 대조하고 판단이 필요한 부분은 보류하세요.</p>
   <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토':'Claude와 병렬 검토'}</label>
   <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
   {assistant&&<div className="acx-a">
+   <label>목표 결과물 <select value={format} onChange={e=>{choose(e.target.value);d('');if(e.target.value){c(true);a(true);pair(false);setParallel(true);adapt(true);structure(true);b(Math.max(4,cap||0))}}}><option value="">일반 분석</option>{formats.map(f=><option key={f}>{f}</option>)}</select></label>
+   {format&&<p>초안 → 독립 검토 → 종합 → 필요시 한 번 수정합니다. 필수 판단은 보류합니다. 파일 변경이나 발송은 하지 않습니다.</p>}
+   <fieldset disabled={!!format}>
    <label><input type="checkbox" checked={codex} onChange={e=>c(e.target.checked)}/> Codex</label>
    <label><input type="checkbox" checked={claude} onChange={e=>a(e.target.checked)}/> Claude Code</label>
    {parallel&&codex&&claude&&<label><input type="checkbox" checked={paired} onChange={e=>pair(e.target.checked)}/> 감독형 동시 전송 · 첫 두 호출을 함께 승인하고 예약합니다. 중지는 다음 단계부터 적용됩니다.</label>}
    <label><input type="checkbox" checked={adaptive} onChange={e=>{adapt(e.target.checked);if(e.target.checked&&cap<4)b(4)}}/> 자동 재계획 · 종합 결과가 REVISE일 때만 Claude에 종합문을 보내 한 번 보완합니다. ASK 또는 형식 오류 시 중지합니다.</label>
    {adaptive&&<label><input type="checkbox" checked={structured} onChange={e=>structure(e.target.checked)}/> 구조화 판정 · 6.0.1 이상 감독형 전용</label>}
-   <label>호출 상한 <input type="number" min={1} max={12} value={cap} onChange={e=>b(e.target.valueAsNumber)}/></label>
+   </fieldset><label>호출 상한 <input type="number" min={1} max={12} value={cap} onChange={e=>b(e.target.valueAsNumber)}/></label>
    {codex&&claude&&<p>{parallel?'서로의 답변을 보지 않고 검토 후 종합합니다.':'Claude가 Codex의 초안을 읽고 검토합니다.'}</p>}
    {!(codex&&claude)&&<p>단일 호스트 분석 · 독립 교차 검증 미완료</p>}
    <p>{warning||'읽기 전용 분석 · 각 작업의 모든 선행 결과가 해당 호스트에 전달됩니다.'}</p>
    {plan&&<><ol>{(JSON.parse(download).payload??JSON.parse(plan)).tasks.map((t:any)=><li key={t.id}>{t.dependsOn.join(' + ')||'시작'} → {t.id} · {t.host} · {t.role}<p>{t.prompt}</p></li>)}</ol>
     <button onClick={async()=>{const p=JSON.parse(download).payload??JSON.parse(plan);const result=await orchestrate(p.tasks,async()=> 'dry run',{concurrency:p.concurrency});if(result.status==='succeeded')d(download)}}>전송 없이 모의 실행</button>
-    {dry===download&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit key={download} slug={slug} plan={download}/>}</>}</>}
+    {dry===download&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit deliver={!!format} key={slug+download} slug={slug} plan={download}/>}</>}</>}
   </div>}
-  {plan&&request.trim()&&(role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(download)}>계획 내려받기</a>}
+  {plan&&request.trim()&&(format||role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(download)}>계획 내려받기</a>}
   {adaptive?<p>감독형 전용 · 터미널에서 node apps/studio/src/agents.mjs plan.json --supervised 작업명 으로 검토하고 승인 ID를 마지막에 추가해 실행하세요.</p>:<p><code>node apps/studio/src/agents.mjs plan.json</code>으로 점검 후 실제 전송하려면 <code>--send</code>를 추가하세요. 구독 사용량이 소모됩니다.</p>}
  </details>
 }
-function Submit({slug,plan}:{slug:string,plan:string}){
+function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
+ const [file,save]=useState<ReturnType<typeof resultFile>>()
  const [classification,classify]=useState<string>('미분류')
  const [info,set]=useState<any>()
  const [message,say]=useState('')
  const [busy,lock]=useState(false)
  async function action(action:string){
-  if(action!=='stop')lock(true)
+  if(action!=='stop'){lock(true);save(undefined)}
   try{
    const res=await fetch('/v1/assistant/analysis',{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},body:JSON.stringify({action,slug,classification,plan:JSON.parse(plan),id:info?.id})})
    const data=await res.json()
    if(!res.ok){say(data.error);set(null);return}
    if(action==='inspect'){set(data);say('')}
-   else say(data.answers?.map((r:any)=>r.id+' · '+r.output).join('\n')||data.status)
+   else if(action==='send'&&deliver){
+    save(resultFile(data.status,data.answers))
+    say((data.status==='waiting'?'판단 필요 · ':'')+(data.answers?.map((r:any)=>r.id+' · '+r.output).join('\n')||data.status))
+   }else say(data.answers?.map((r:any)=>r.id+' · '+r.output).join('\n')||data.status)
   }catch{say('결과 미확정 · 원장 확인 필요')}
   finally{if(action!=='stop')lock(false)}
  }
@@ -78,5 +87,6 @@ function Submit({slug,plan}:{slug:string,plan:string}){
  <br/>실제 입력이 24,000자를 넘으면 해당 전송을 중단합니다. 이전 호출 비용은 남습니다.
  <button disabled={busy} onClick={()=>{if(confirm('표시된 요청과 선행 결과를 선택한 외부 호스트에 전송할까요?'))void action('send')}}>전송 승인</button></p>}
  {busy&&<button onClick={()=>action('stop')}>후속 호출 중지</button>}
+ {file&&<a download="deliverable.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(file.text)}>{file.label} · 평문 저장</a>}
  <p style={{whiteSpace:'pre-wrap'}}>{message}</p></div>
 }
