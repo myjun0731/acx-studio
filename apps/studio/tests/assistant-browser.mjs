@@ -12,8 +12,9 @@ fs.writeFileSync(path.join(dir,'state.json'),JSON.stringify({stage:'design',revi
 process.env.ACX_ASSISTANT='1'
 process.env.ACX_LOCAL_PROJECTS=JSON.stringify([root])
 const {server,ticket}=studio(root,false,true,path.join(root,'store'),undefined,true,true)
-const browser=await chromium.launch({channel:'chrome',headless:true})
+let browser
 try{
+ browser=await chromium.launch({channel:'chrome',headless:true})
  server.listen(0,'127.0.0.1')
  await once(server,'listening')
  const page=await browser.newPage()
@@ -38,5 +39,5 @@ try{
  await page.getByText(/모의 실행 통과/).waitFor()
  assert.deepEqual(posts,[])
  assert.deepEqual(errors,[])
- console.log('PASS assistant triage, portfolio, preference reload, zero live sends')
-}finally{await browser.close();server.closeAllConnections();server.close();await once(server,'close');fs.rmSync(root,{recursive:true,force:true,maxRetries:5})}
+ console.log('PASS assistant triage, portfolio, preference reload, zero assistant POST requests')
+}finally{await browser?.close();server.closeAllConnections();server.close();await once(server,'close');fs.rmSync(root,{recursive:true,force:true,maxRetries:5})}
