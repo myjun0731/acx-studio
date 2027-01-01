@@ -23,6 +23,13 @@ const args = process.argv.slice(2)
 const input = fs.readFileSync(0, 'utf8')
 const log = process.env.FAKE_LOG
 if (log) fs.appendFileSync(log, JSON.stringify({ args, input }) + '\\n')
+if (process.env.PAIR_BARRIER) {
+  const end = Date.now()+10000
+  while (fs.readFileSync(log,'utf8').trim().split('\\n').length < 2) {
+    if (Date.now()>end) process.exit(1)
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,20)
+  }
+}
 const reply = JSON.parse(process.env.FAKE_REPLY || '{"verdict":"pass","summary":"ok","findings":[]}')
 if (args[0] === 'exec') {
   fs.writeFileSync(args[args.indexOf('-o') + 1], JSON.stringify(reply))
@@ -301,4 +308,31 @@ test('supervised CLI binds plan and prevents duplicate sends',()=>{
  assert.equal(JSON.parse(sent.stdout).answers[0].output,'ok')
  assert.notEqual(run(id).status,0)
  assert.equal(loggedCalls(log).length,2)
+})
+test('paired analysis overlaps hosts with a verified ledger and a conditional followup',async()=>{
+ const {proposal}=await import('../../apps/studio/src/agentPolicy.ts')
+ const ledger=require(path.join(RUNNER,'lib','ledger.cjs'))
+ for(const totalUSD of [1,0.25]){
+  const {dir,env,log}=atReview({totalUSD,reply:{answer:'REVISE\nfix'}})
+  const file=path.join(dir,'.sdlc','m','plan.json')
+  fs.writeFileSync(file,JSON.stringify(proposal('check','lead',true,true,true,4,true,true)))
+  const home=path.dirname(dir)
+  const script=path.resolve(__dirname,'../../apps/studio/src/agents.mjs')
+  const run=(...args)=>spawnSync(process.execPath,[script,file,'--supervised','m',...args],{cwd:dir,encoding:'utf8',timeout:60000,env:{...process.env,...env,PAIR_BARRIER:'1',HOME:home,USERPROFILE:home}})
+  const preview=run()
+  assert.equal(preview.status,0,preview.stderr)
+  const {id,effectiveConcurrency}=JSON.parse(preview.stdout)
+  assert.equal(effectiveConcurrency,2)
+  const sent=run(id)
+  if(totalUSD===1){
+   assert.equal(sent.status,0,sent.stderr)
+   assert.equal(loggedCalls(log).length,4)
+   assert.deepEqual(ledger.rows(dir).map(r=>r.phase),['reserve','reserve','done','done','reserve','done','reserve','done'])
+  }else{
+   assert.notEqual(sent.status,0)
+   assert.equal(fs.existsSync(log),false)
+   assert.equal(ledger.rows(dir).length,0)
+  }
+  assert.deepEqual(ledger.verify(dir,'m').problems,[])
+ }
 })

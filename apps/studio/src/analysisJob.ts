@@ -19,16 +19,24 @@ export function checked(root:string,slug:string,raw:unknown){
    st.config.crossReview?.allowExternal!==true||process.env.OPENAI_API_KEY||process.env.ANTHROPIC_API_KEY)
    throw Error('작업 정책, 구독 또는 반출 설정 확인 필요')
  const id=hash([root,slug,st,plan])
- return {id,plan,perCall:p.perCallUSD,lengths:preflight(plan.tasks),effectiveConcurrency:1}
+ return {id,plan,perCall:p.perCallUSD,lengths:preflight(plan.tasks),effectiveConcurrency:plan.paired?2:1}
 }
 if(!isMainThread&&workerData?.analysisJob){
  const {root,slug,raw,id,flag}=workerData
  const {plan}=checked(root,slug,raw)
  const controller=new AbortController()
- // The v4 external ledger admits only one outstanding reservation per run.
+ // Dispatch the pair as one authorized batch, then deliver both outputs in DAG order.
+ const batch=new Map<string,string>()
+ function verified(response:any){
+  if(!response.ok||typeof response.content?.answer!=='string'){controller.abort();throw Error('unconfirmed')}
+  const answer=mask(response.content.answer)
+  if(answer.length>8000){controller.abort();throw Error('Answer exceeds reviewed scope')}
+  return answer
+ }
  let waiting=false
  let remaining=plan.cap
  const result=await orchestrate(plan.tasks,async(task,inputs)=>{
+  if(batch.has(task.id))return batch.get(task.id)!
   if(plan.adaptive&&task.id==='repair'){
    const step=nextStep(inputs instanceof Map?inputs.get('summary'):inputs.summary)
    waiting=step==='ASK'
@@ -48,12 +56,17 @@ if(!isMainThread&&workerData?.analysisJob){
   if(!allowed||Atomics.load(flag,0)){controller.abort();throw Error('Authorization expired')}
   const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
   if(prompt.length>24000){controller.abort();throw Error('Context limit')}
+  if(plan.paired&&plan.tasks.slice(0,2).some(t=>t.id===task.id)){
+   try{
+    remaining-=2
+    if(remaining<0)throw Error('Call limit')
+    const pair=await api.state.analyze(root,slug,'pair','',id,plan)
+    for(const i of [0,1])batch.set(plan.tasks[i].id,verified(pair[i]))
+    return batch.get(task.id)!
+   }catch(e){controller.abort();throw e}
+  }
   if(remaining--<=0){controller.abort();throw Error('Call limit')}
-  const response=api.state.analyze(root,slug,task.host,prompt,id,plan)
-  if(!response.ok||typeof response.content?.answer!=='string'){controller.abort();throw Error('unconfirmed')}
-  const answer=mask(response.content.answer)
-  if(answer.length>8000){controller.abort();throw Error('Answer exceeds reviewed scope')}
-  return answer
+  return verified(api.state.analyze(root,slug,task.host,prompt,id,plan))
  },{concurrency:1,signal:controller.signal})
  parentPort!.postMessage({waiting,status:waiting?'waiting':result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
 }

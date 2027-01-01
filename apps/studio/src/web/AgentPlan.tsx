@@ -5,6 +5,7 @@ import {orchestrate} from '../orchestrate'
 
 export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:boolean,slug?:string,initial?:string}){
  const [codex,c]=useState(true),[claude,a]=useState(true),[cap,b]=useState(3)
+ const [paired,pair]=useState(false)
  const [adaptive,adapt]=useState(false)
  const [dry,d]=useState('')
  const [request,setRequest]=useState(initial)
@@ -17,18 +18,19 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  ]
  let plan=JSON.stringify({limit:1,concurrency:parallel?2:1,tasks},null,2),warning=''
  if(assistant){
-  try{plan=JSON.stringify(proposal(request,role,codex,claude,parallel,cap,adaptive),null,2)}
+  try{plan=JSON.stringify(proposal(request,role,codex,claude,parallel,cap,adaptive,paired&&parallel&&codex&&claude),null,2)}
   catch(e){warning=(e as Error).message;plan=''}
  }
  return <details open={initial?true:undefined}>
   <summary>{initial?'목표 분석 · 전송 전 검토':'에이전트 작업 계획'}</summary>
   <p>입력한 요청과 선행 결과만 전달됩니다. 파일을 내려받은 뒤 내용을 검토하세요.</p>
   <label>Codex 역할 <input value={role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
-  <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토 (감독형 전송은 순차 실행)':'Claude와 병렬 검토'}</label>
+  <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토':'Claude와 병렬 검토'}</label>
   <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
   {assistant&&<div className="acx-a">
    <label><input type="checkbox" checked={codex} onChange={e=>c(e.target.checked)}/> Codex</label>
    <label><input type="checkbox" checked={claude} onChange={e=>a(e.target.checked)}/> Claude Code</label>
+   {parallel&&codex&&claude&&<label><input type="checkbox" checked={paired} onChange={e=>pair(e.target.checked)}/> 감독형 동시 전송 · 첫 두 호출을 함께 승인하고 예약합니다. 중지는 다음 단계부터 적용됩니다.</label>}
    <label><input type="checkbox" checked={adaptive} onChange={e=>{adapt(e.target.checked);if(e.target.checked&&cap<4)b(4)}}/> 자동 재계획 · 종합 결과가 REVISE일 때만 Claude에 종합문을 보내 한 번 보완합니다. ASK 또는 형식 오류 시 중지합니다.</label>
    <label>호출 상한 <input type="number" min={1} max={12} value={cap} onChange={e=>b(e.target.valueAsNumber)}/></label>
    {codex&&claude&&<p>{parallel?'서로의 답변을 보지 않고 검토 후 종합합니다.':'Claude가 Codex의 초안을 읽고 검토합니다.'}</p>}

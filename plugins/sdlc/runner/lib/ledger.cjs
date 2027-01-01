@@ -73,7 +73,18 @@ function balance(all, slug, policy) {
   return Math.max(0, left) / 1e6
 }
 
-function reserve(root, o) {
+function reserve(root, o) { return reserveOne(root, o) }
+
+function reservePair(root, pair) {
+  const [a,b] = pair
+  if (pair.length !== 2 || a.slug !== b.slug || a.policy !== b.policy || a.adapter === b.adapter) throw Error('Invalid pair')
+  const cost = Math.ceil(a.policy.perCallUSD * 1e6 - 1e-8)
+  if (!(cost > 0) || balance(rows(root), a.slug, a.policy) < cost * 2 / 1e6) throw Error('Insufficient pair budget')
+  const first = reserveOne(root, a)
+  return [first, reserveOne(root, b, first.callId)]
+}
+
+function reserveOne(root, o, partner) {
   const pol = o.policy || {}
   if (!(pol.perCallUSD > 0) || !(pol.totalUSD > 0)) throw new AcxError('no dollar limit: no external call', 2)
   let all = rows(root)
@@ -81,6 +92,7 @@ function reserve(root, o) {
   // ABANDONED (charged at its full limit, like any call without a reported cost); a younger one may still be running.
   const pending = [...calls(all, o.slug).values()].filter((c) => c.reserve && !c.done)
   for (const c of pending) {
+    if (partner && partner === c.reserve.callId) continue
     if (Date.now() - Date.parse(c.reserve.at) > STALE_MS) complete(root, c.reserve, { ok: false, failure: 'ABANDONED' })
     else throw new AcxError(`an earlier external call is still running (${c.reserve.callId}, started ${c.reserve.at})`, 2)
   }
@@ -139,4 +151,4 @@ function usage(all, slug) {
   return [...groups.values()]
 }
 
-module.exports = { file, rows, append, reserve, complete, calls, balance, verify, sha, writeCopy, usage }
+module.exports = { file, rows, append, reservePair, reserve, complete, calls, balance, verify, sha, writeCopy, usage }

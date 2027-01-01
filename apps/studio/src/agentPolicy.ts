@@ -6,15 +6,19 @@ export function policy(raw:any){
     !Number.isInteger(cap)||cap<raw.tasks.length||cap>12)throw Error('호출 상한 또는 동시성 설정을 확인하세요.')
  const tasks=validateTasks(raw.tasks)
  if(tasks.some(t=>!t.prompt.trim()||t.prompt.length>8000||t.role.length>100||t.id.length>100))throw Error('요청과 역할의 길이를 확인하세요.')
+ if(raw.paired!==undefined&&typeof raw.paired!=='boolean')throw Error('Invalid pairing')
+ if(raw.paired&&(concurrency<2||tasks.slice(0,2).map(t=>t.host).join(',')!=='codex,claude'||
+  tasks.slice(0,2).some(t=>t.dependsOn.length||t.exclusive?.length||t.needsInput)))throw Error('독립적인 Codex와 Claude 작업이 필요합니다.')
+ const base={limit,concurrency,cap,tasks,...(raw.paired?{paired:true}:{})}
  if(raw.adaptive!==undefined&&typeof raw.adaptive!=='boolean')throw Error('Invalid adaptive flag')
  if(raw.adaptive){
   const [a,b,c,d]=tasks
   if(tasks.length!==4||a.host!=='codex'||b.host!=='claude'||a.id!=='design'||b.id!=='risks'||c.id!=='summary'||d.id!=='repair'||
    c.dependsOn.join()!=='design,risks'||d.dependsOn.join()!=='summary'||d.prompt!==repair||
    !c.prompt.endsWith(route)||c.host!=='codex'||d.host!=='claude')throw Error('Invalid adaptive scope')
-  return {limit,concurrency,cap,tasks,adaptive:true}
+  return {...base,adaptive:true}
  }
- return {limit,concurrency,cap,tasks}
+ return {...base,adaptive:undefined}
 }
 // Account for JSON framing before any paid call. Measure escaped answers again at runtime.
 export function preflight(tasks:ReturnType<typeof policy>['tasks']){
@@ -32,7 +36,7 @@ export function nextStep(answer:string){
  const match=/^(ACCEPT|REVISE|ASK)\r?\n([\s\S]+)$/.exec(answer)
  return match&&match[2].trim()&&!/^(ACCEPT|REVISE|ASK)\s*$/m.test(match[2])?match[1]:'ASK'
 }
-export function proposal(request:string,role:string,codex:boolean,claude:boolean,parallel:boolean,cap:number,adaptive=false){
+export function proposal(request:string,role:string,codex:boolean,claude:boolean,parallel:boolean,cap:number,adaptive=false,paired=false){
  const tasks=[]
  if(codex)tasks.push({id:'design',host:'codex',role,prompt:request,dependsOn:[]})
  if(claude)tasks.push({id:'risks',host:'claude',role:'위험 검토자',prompt:request,dependsOn:parallel||!codex?[]:['design']})
@@ -42,5 +46,5 @@ export function proposal(request:string,role:string,codex:boolean,claude:boolean
   tasks[2].prompt+=route
   tasks.push({id:'repair',host:'claude',role:'보완 검토자',prompt:repair,dependsOn:['summary']})
  }
- return policy({adaptive,limit:1,concurrency:parallel?2:1,cap,tasks})
+ return policy({adaptive,paired,limit:1,concurrency:parallel?2:1,cap,tasks})
 }
