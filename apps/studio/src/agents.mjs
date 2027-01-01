@@ -41,7 +41,15 @@ if(!isMainThread){
     if(!process.argv[5])console.log(JSON.stringify(info,null,2))
     else{
       process.once('SIGINT',()=>controller.abort())
-      const result=await supervise(root,slug,raw,process.argv[5],controller.signal)
+      const result=await supervise(root,slug,raw,process.argv[5],controller.signal,undefined,async p=>{
+       if(!process.stdin.isTTY||controller.signal.aborted)return false
+       const tty=(await import('node:readline/promises')).createInterface({input:process.stdin,output:process.stderr})
+       tty.once('SIGINT',()=>controller.abort())
+       try{
+        console.error(JSON.stringify(p))
+        return await tty.question('선행 결과 공유 승인 (YES) ',{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(180000)])})==='YES'
+       }finally{tty.close()}
+      })
       console.log(JSON.stringify(result))
       if(result.replayed)process.exitCode=2
       else if(result.waiting)process.exitCode=3

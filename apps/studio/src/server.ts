@@ -4,6 +4,7 @@ import {hostReport} from './hostReport.ts'
 import {checked,supervise,jobHistory} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
+import {relayGate} from './relay7.ts'
 import {memoryExchange} from './vault7.ts'
 import {mask as previewMask} from './devtools.ts'
 import {eligible} from './profile.ts'
@@ -107,6 +108,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const clients=new Set<ReturnType<typeof snapshotSink>>()
  const previews=new Map<string,{id:string,token:string,digest:string,commit:string|null,until:number,ambiguous:boolean}>()
  let job:AbortController|undefined
+ const relay=relayGate()
  const jobs=new Map<string,{id:string,expires:number}>()
  const projects=process.env.ACX_ASSISTANT==='1'?registered(process.env.ACX_LOCAL_PROJECTS||'[]'):[]
  const reading=new Map<number,ReturnType<typeof queryProject>>()
@@ -204,8 +206,15 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     let raw=''
     req.setEncoding('utf8')
     for await(const chunk of req){raw+=chunk;if(raw.length>65536)return json({error:'요청 한도 초과'},413)}
-    const {action,slug,plan,id,classification}=JSON.parse(raw)
+    const {action,slug,plan,id,classification,nonce,allow}=JSON.parse(raw)
     if(team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('analysis')
+    const relayKey=JSON.stringify([member.id,slug,id])
+    if(action==='pending')return json({preview:relay.view(relayKey)})
+    if(action==='relay'){
+     if(!relay.view(relayKey)||relay.view(relayKey)?.nonce!==nonce)return denied('analysis')
+     supervisor.log!.audit(member.id,'analysis',allow===true?'relay-approved':'relay-denied')
+     return json({accepted:relay.decide(relayKey,nonce,allow)})
+    }
     if(action==='stop'){job?.abort();return json({status:'진행 중인 호출 이후 중지 요청'})}
     if(job)return json({error:'이미 실행 중입니다.'},409)
     const info=checked(root,slug,plan)
@@ -223,7 +232,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     const local=job
     res.once('close',()=>local.abort())
     try{return json(await supervise(root,slug,plan,id,job.signal,()=>
-     allowed()&&!local.signal.aborted&&team.authenticate(req.headers.cookie,fingerprint)===member&&team.roleIn(member,workspaceId)==='owner'&&process.env.ACX_ASSISTANT==='1'))}
+     allowed()&&!local.signal.aborted&&team.authenticate(req.headers.cookie,fingerprint)===member&&team.roleIn(member,workspaceId)==='owner'&&process.env.ACX_ASSISTANT==='1',p=>relay.request(relayKey,p,local.signal)))}
     catch{return json({error:'중복 요청 또는 결과 미확정 · 원장을 확인하세요.'},409)}
     finally{job=undefined}
    }

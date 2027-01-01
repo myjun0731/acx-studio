@@ -49,6 +49,7 @@ if(!isMainThread&&workerData?.analysisJob){
    if(step!=='REVISE')return waiting?'판단 필요 · 추가 전송 중지':'보완 불필요 · 추가 전송 없음'
   }
   if(Atomics.load(flag,0)||id!==checked(root,slug,raw).id){controller.abort();throw Error('stopped')}
+  const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
   const allowed=await new Promise<boolean>(resolve=>{
    const port=parentPort!
    const receive=(reply:{id:string;ok:boolean})=>{
@@ -57,10 +58,10 @@ if(!isMainThread&&workerData?.analysisJob){
     resolve(reply.ok===true)
    }
    port.on('message',receive)
-   parentPort!.postMessage({authorize:task.id})
+   parentPort!.postMessage({authorize:task.id,relay:task.dependsOn.length?{task:task.id,host:task.host,prompt}:null})
   })
-  if(!allowed||Atomics.load(flag,0)){controller.abort();throw Error('Authorization expired')}
-  const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
+  if(!allowed||Atomics.load(flag,0)||id!==checked(root,slug,raw).id){controller.abort();throw Error('Authorization expired')}
+
   if(workerData.publicOnly&&!eligible('공개',[{host:task.host,role:task.role,prompt}],process.env.ACX_ANALYSIS_HOSTS??'codex,claude')){
    controller.abort();throw Error('Data classification required')
   }
@@ -84,7 +85,7 @@ if(!isMainThread&&workerData?.analysisJob){
  parentPort!.postMessage({waiting,status:waiting?'waiting':result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
 }
 
-export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal,authorize?:()=>boolean){
+export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal,authorize?:()=>boolean,review?:(p:import('./relay7.ts').Preview)=>Promise<boolean>){
  const publicOnly=authorize!==undefined
  authorize??=()=>true
  const {id}=checked(root,slug,raw)
@@ -108,10 +109,15 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
  return new Promise<any>((resolve,reject)=>{
   const w=new Worker(new URL(import.meta.url),{workerData:{analysisJob:true,publicOnly,id,root,slug,raw,flag},execArgv:[]})
   let result:any
-  w.on('message',r=>{
+  w.on('message',async r=>{
    if(typeof r?.authorize==='string'){
     let ok=false
-    try{ok=!signal.aborted&&authorize()}catch{}
+    try{
+     ok=!signal.aborted&&authorize()
+     if(ok&&r.relay){
+      ok=!!review&&await review(r.relay)&&!signal.aborted&&authorize()
+     }
+    }catch{ok=false}
     w.postMessage({id:r.authorize,ok})
    }else result=r
   })

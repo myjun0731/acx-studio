@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 
 import {delivery,formats,resultFile} from '../delivery'
 import {classes} from '../profile'
@@ -62,6 +62,18 @@ function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
  const [info,set]=useState<any>()
  const [message,say]=useState('')
  const [busy,lock]=useState(false)
+ const [pending,preview]=useState<any>()
+ async function relay(action:string,allow?:boolean){
+  const res=await fetch('/v1/assistant/analysis',{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},body:JSON.stringify({action,slug,id:info.id,nonce:pending?.nonce,allow})})
+  if(!res.ok)throw Error()
+  return res.json()
+ }
+ useEffect(()=>{
+  if(!busy||!info)return
+  let alive=true
+  const timer=setInterval(()=>relay('pending').then(data=>{if(alive)preview(data.preview)}).catch(()=>{if(alive)preview(null)}),1200)
+  return ()=>{alive=false;clearInterval(timer)}
+ },[busy,info])
  async function action(action:string){
   if(action!=='stop'){lock(true);save(undefined)}
   try{
@@ -74,10 +86,10 @@ function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
     say((data.status==='waiting'?'판단 필요 · ':'')+(data.answers?.map((r:any)=>r.id+' · '+r.output).join('\n')||data.status))
    }else say(data.answers?.map((r:any)=>r.id+' · '+r.output).join('\n')||data.status)
   }catch{say('결과 미확정 · 원장 확인 필요')}
-  finally{if(action!=='stop')lock(false)}
+  finally{if(action!=='stop'){preview(null);lock(false)}}
  }
  return <div><label>요청과 후속 공유 자료의 등급 <select disabled={busy} value={classification} onChange={e=>{classify(e.target.value);set(null);say('')}}>{classes.map(c=><option key={c}>{c}</option>)}</select></label>
- <p>공개 자료인지 직접 확인하세요. 패턴 검사는 모든 민감정보를 판별하지 못합니다. 선행 답변은 생성 후 지정된 후속 호스트와 공유됩니다.</p><button disabled={busy||classification!=='공개'} onClick={()=>action('inspect')}>반출 정책 확인</button>
+ <p>공개 자료인지 직접 확인하세요. 패턴 검사는 모든 민감정보를 판별하지 못합니다. 감독형 분석에서 선행 답변은 생성 후 다시 승인해야 공유됩니다.</p><button disabled={busy||classification!=='공개'} onClick={()=>action('inspect')}>반출 정책 확인</button>
  {info&&<section aria-label="반출 미리보기"><h4>전송 경로와 마스킹된 요청</h4>
  <p>미리보기에서 가린 값도 실제 요청에 남을 수 있습니다. 원본에서 제거하세요. 선행 결과는 생성 전이므로 아래에 ID로 표시됩니다.</p>
  {info.preview.map((t:any)=><details key={t.id} open><summary>{t.host} · {t.role} · {t.id}</summary><pre>{t.request}</pre>공유할 선행 결과 · {t.references.join(', ')||'없음'}</details>)}
@@ -86,6 +98,10 @@ function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
  <br/>예상 최대 입력 {Math.max(...info.lengths.map((x:any)=>x.estimate))}자 · 이스케이프 포함 최악 {Math.max(...info.lengths.map((x:any)=>x.worst))}자
  <br/>실제 입력이 24,000자를 넘으면 해당 전송을 중단합니다. 이전 호출 비용은 남습니다.
  <button disabled={busy} onClick={()=>{if(confirm('표시된 요청과 선행 결과를 선택한 외부 호스트에 전송할까요?'))void action('send')}}>전송 승인</button></p>}
+ {busy&&pending&&<section><h4>선행 결과 공유 승인 · {pending.host} / {pending.task}</h4>
+ <p>아래 요청 본문을 확인하세요. 3분 안에 승인하지 않으면 후속 전송을 중지합니다.</p>
+ <pre style={{whiteSpace:'pre-wrap'}}>{pending.prompt}</pre>
+ {[true,false].map(ok=><button key={String(ok)} onClick={()=>relay('relay',ok).then(()=>preview(null)).catch(()=>say('승인 만료 또는 변경'))}>{ok?'이번 전송만 승인':'공유 거절'}</button>)}</section>}
  {busy&&<button onClick={()=>action('stop')}>후속 호출 중지</button>}
  {file&&<a download="deliverable.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(file.text)}>{file.label} · 평문 저장</a>}
  <p style={{whiteSpace:'pre-wrap'}}>{message}</p></div>
