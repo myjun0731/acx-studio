@@ -5,6 +5,7 @@ import {proposal,upgrade} from '../agentPolicy'
 import {orchestrate} from '../orchestrate'
 
 export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:boolean,slug?:string,initial?:string}){
+ const roles=['총괄 비서','관리자','요구 분석가','설계자','개발자','DB 전문가','UI 전문가','QA 담당자','보안 검토자','독립 검토자','문서 작성자','학습 코치']
  const [codex,c]=useState(true),[claude,a]=useState(true),[cap,b]=useState(3)
  const [paired,pair]=useState(false)
  const [structured,structure]=useState(false)
@@ -27,7 +28,9 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  return <details open={initial?true:undefined}>
   <summary>{initial?'목표 분석 · 전송 전 검토':'에이전트 작업 계획'}</summary>
   <p>입력한 요청과 선행 결과만 전달됩니다. 파일을 내려받은 뒤 내용을 검토하세요.</p>
-  <label>Codex 역할 <input value={role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
+  <label>Codex 역할 <input list="studio-specialists" value={role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
+  <datalist id="studio-specialists">{roles.map(r=><option key={r} value={r}/>)}</datalist>
+  <p>역할은 분석 관점만 지정합니다. 추가 도구나 파일 권한은 부여되지 않습니다. 의견이 다르면 근거와 재현 결과를 대조하고 판단이 필요한 부분은 보류하세요.</p>
   <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토':'Claude와 병렬 검토'}</label>
   <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
   {assistant&&<div className="acx-a">

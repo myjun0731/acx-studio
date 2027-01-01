@@ -151,4 +151,22 @@ function usage(all, slug) {
   return [...groups.values()]
 }
 
-module.exports = { file, rows, append, reservePair, reserve, complete, calls, balance, verify, sha, writeCopy, usage }
+// Acquire once per public mutation, including budget checks and both reservations.
+// Never guess that a crashed owner's lock is safe to steal.
+function serialized(fn) {
+  return function (root, ...args) {
+    const lock = file(root) + '.writer'
+    fs.mkdirSync(path.dirname(lock), { recursive: true })
+    const wait = new Int32Array(new SharedArrayBuffer(4))
+    for (let retry = 0; ; retry++) {
+      try { fs.mkdirSync(lock); break } catch (err) {
+        if (err.code !== 'EEXIST' || retry >= 500) throw err
+        Atomics.wait(wait, 0, 0, 20)
+      }
+    }
+    try { return fn(root, ...args) } finally { fs.rmdirSync(lock) }
+  }
+}
+module.exports = { file, rows, calls, balance, verify, sha, usage,
+  append: serialized(append), reservePair: serialized(reservePair), reserve: serialized(reserve),
+  complete: serialized(complete), writeCopy: serialized(writeCopy) }
