@@ -25,7 +25,7 @@ let rootSaved;async function machine(){
  await page.locator('.acx-trigger').click()
  await page.getByText('판단 기준 기억 · 이 작업만').click()
  await page.getByPlaceholder('연결 이름').fill('test-group')
- await page.getByPlaceholder('암호 16자 이상').fill('synthetic-only-for-tests')
+ // Saving or training clears the passphrase. Fill only immediately before use.
  return page
 }
 try{
@@ -47,6 +47,7 @@ try{
  await a.close()
  const b=await machine()
  assert.equal(await b.getByLabel('확정한 판단').inputValue(),'')
+ await b.getByPlaceholder('암호 16자 이상').fill('synthetic-only-for-tests')
  b.once('dialog',d=>d.accept())
  await b.getByText('암호로 PC 사본 열기').click()
  await b.getByText('예시 삭제').waitFor()

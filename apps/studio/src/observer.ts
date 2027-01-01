@@ -11,7 +11,7 @@ const limit=16*1024*1024
 function directory(p:string){
  const st=fs.lstatSync(p,{throwIfNoEntry:false})
  if(!st)return false
- if(!st.isDirectory()||st.isSymbolicLink()||path.relative(p,fs.realpathSync.native(p)))throw Error('Unsafe directory')
+ if(!st.isDirectory()||st.isSymbolicLink()||path.relative(p,fs.realpathSync(p)))throw Error('Unsafe directory')
  return true
 }
 
@@ -32,7 +32,7 @@ export function readSnapshot(root:string){
    const p=path.join(base,run.slug,name)
    try{
     const stat=fs.lstatSync(p,{throwIfNoEntry:false})
-    if(stat?.isFile()&&stat.nlink===1&&!path.relative(p,fs.realpathSync.native(p)))return [kind,stat.mtimeMs+'-'+stat.size]
+    if(stat?.isFile()&&stat.nlink===1&&!path.relative(p,fs.realpathSync(p)))return [kind,stat.mtimeMs+'-'+stat.size]
    }catch{}
    return [kind,null]
   }))
