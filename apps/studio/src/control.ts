@@ -1,15 +1,11 @@
 import { DatabaseSync } from 'node:sqlite'
 import {createHash} from 'node:crypto'
-import {execFile} from 'node:child_process'
-import {createRequire} from 'node:module'
+import {api,invokeRunner,RunnerFailure} from './runner.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 
-const require=createRequire(import.meta.url)
-const state=require('../../../plugins/sdlc/runner/lib/state.cjs')
-const {clean}=require('../../../plugins/sdlc/runner/lib/dashboard.cjs')
-const runner=path.resolve(import.meta.dirname,'../../../plugins/sdlc/runner/acx.cjs')
+const {state,dashboard:{clean}}=api
 import {executable as stages} from './stages.ts'
 const roles=['analyst','architect','developer','tester','reviewer','reporter']
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex')
@@ -84,14 +80,7 @@ export function control(root:string,enabled:boolean,storage?:string){
   ensure(Buffer.byteLength(body)<4194304,'기록 크기 한도 초과')
   db.prepare('INSERT OR IGNORE INTO versions VALUES(?,?,?,?)').run(hash(body),slug,new Date().toISOString(),body)
  }
- function invoke(args:string[]){
-  return new Promise<any>((resolve,reject)=>{
-   execFile(process.execPath,[runner,...args,'--repo',root,'--json'],{cwd:root,timeout:300000,maxBuffer:4194304,windowsHide:true},(err,out)=>{
-    if(err&&err.code!==3)return reject(Error('실행기 거절 또는 오류 · recovery 확인'))
-    try{resolve(JSON.parse(out))}catch{reject(Error('응답 확인 필요'))}
-   })
-  })
- }
+ const invoke=(args:string[])=>invokeRunner(root,args)
  async function apply(slug:string,input:any,read:()=>Record<string,string>){
   ensure(enabled,'제어 비활성')
   const {action,operationId:id,token}=input
@@ -127,9 +116,16 @@ export function control(root:string,enabled:boolean,storage?:string){
      try{process.kill(Number(v.lease.pid),0)}catch(e:any){gone=e.code==='ESRCH'}
      ensure(gone,'다른 실행 세션이 살아 있거나 상태 미확인')
     }
+    const dir=path.join(root,'.sdlc',slug)
+    ensure(!fs.existsSync(path.join(root,'.sdlc','.'+slug+'.writer'))&&
+     !fs.existsSync(path.join(dir,'.execution-r'+v.revision+'.json')),'작성 잠금 또는 실행 기록 확인 필요')
     ensure(input.confirm===v.lease.id,'요청 확인 필요')
-    db.prepare('UPDATE receipts SET status=? WHERE id=?').run('inspected',v.lease.id)
-    db.prepare('DELETE FROM leases WHERE slug=? AND id=?').run(slug,v.lease.id)
+    db.exec('BEGIN IMMEDIATE')
+    try{
+     ensure(db.prepare('DELETE FROM leases WHERE slug=? AND id=? AND pid=?').run(slug,v.lease.id,v.lease.pid).changes===1,'실행 상태 변경')
+     db.prepare('UPDATE receipts SET status=? WHERE id=?').run('inspected',v.lease.id)
+     db.exec('COMMIT')
+    }catch(error){db.exec('ROLLBACK');throw error}
     detail='사용자가 결과 확인 · 자동 재실행 없음'
    }else if(action==='pause'||action==='resume'){
     db.prepare('UPDATE runs SET paused=? WHERE slug=?').run(action==='pause'?1:0,slug)
@@ -172,6 +168,7 @@ export function control(root:string,enabled:boolean,storage?:string){
      const folder=path.join(root,'.sdlc',slug,'run','handoff')
      const result=path.join(folder,step+'.result.json')
      const next=await invoke(['next',slug,'--host',host])
+     if(next.call==='session'&&!fs.existsSync(result)){detail='세션 작업 대기 중';break}
      if(next.call==='approve'||next.next?.call==='approve'){detail='사용자 승인 필요';break}
      const consuming=fs.existsSync(result)
      if(fs.existsSync(folder))ensure(!path.relative(folder,fs.realpathSync(folder)),'연결된 인계 경로 거절')
@@ -209,8 +206,9 @@ export function control(root:string,enabled:boolean,storage?:string){
    const rejected=action==='approve'&&err instanceof Error&&'approvalRejected' in err&&err.approvalRejected===true
    if(rejected) uncertain=false
    db.prepare('UPDATE receipts SET status=? WHERE id=?').run(rejected?'rejected':uncertain?'unknown':'failed',id)
-   if(owns)db.prepare(uncertain?'UPDATE leases SET pid=0 WHERE slug=? AND id=?':'DELETE FROM leases WHERE slug=? AND id=?').run(slug,id)
-   event(slug,action,'error',rejected?'승인 거절 · 문서 수정 후 새 요청 필요':'실행 중단 · 상태 확인 필요')
+   if(owns&&uncertain)db.prepare('UPDATE leases SET pid=? WHERE slug=? AND id=?').run(err instanceof RunnerFailure?err.pid:0,slug,id)
+   else if(owns)db.prepare('DELETE FROM leases WHERE slug=? AND id=?').run(slug,id)
+   event(slug,action,'error',err instanceof RunnerFailure?err.message:rejected?'승인 거절 · 문서 수정 후 새 요청 필요':'실행 중단 · 상태 확인 필요')
    throw err
   }finally{if(action!=='pause')active.delete(slug)}
  }
