@@ -8,5 +8,5 @@ export function profile(args:string[]){
 }
 export function eligible(label:unknown,tasks:{host:string,prompt:string,role:string}[],allowed:string){
  const hosts=allowed.split(',').map(x=>x.trim())
- return label==='공개'&&tasks.length>0&&tasks.every(t=>hosts.includes(t.host)&&!/(?:BEGIN [A-Z ]*PRIVATE KEY|비밀번호|기밀|외부\s*(?:전송\s*)?금지|password\s*[:=]|api[_-]?key\s*[:=])/i.test(t.role+' '+t.prompt.normalize('NFKC')))
+ return label==='공개'&&tasks.length>0&&tasks.every(t=>hosts.includes(t.host)&&!/(?:Bearer\s+\S+|gh[pousr]_[a-z0-9]{12,}|sk-[a-z0-9_-]{16,}|BEGIN [A-Z ]*PRIVATE KEY|비밀번호|기밀|외부\s*(?:전송\s*)?금지|password\s*[:=]|api[_-]?key\s*[:=])/i.test((t.role+' '+t.prompt).normalize('NFKC').replace(/[\u200b-\u200f\u2060\u00ad\ufeff]/g,'')))
 }

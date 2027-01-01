@@ -26,6 +26,11 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
   <button className="acx-trigger" aria-expanded={open} onClick={()=>show(!open)}>{open?'비서 접기':'업무 비서 열기'} · 확인할 작업 {queue.length}</button>
   {open&&<div className="acx-surface">
    <Desk runs={runs} jump={jump} live={live} agents={agents}/>
+   <details><summary>보호와 복구</summary>
+    <p>공개로 확인한 요청만 감독형 분석에 사용할 수 있습니다. 전송 전에 호스트와 후속 공유 대상을 확인하세요. 외부 연결과 공유는 별도로 설정해야 합니다.</p>
+    <p>판단 기억은 작업별로 아래에서 관리합니다. Windows PC 사본은 사용자 키로 보호됩니다. 브라우저 사본과 별도이며 자동 동기화되지 않습니다.</p>
+    <p>복구 파일과 암호를 분리해 보관하세요. 원래 키와 복구 수단을 모두 잃으면 복원할 수 없습니다. 작업 파일, 복습 문서와 계획 내려받기는 평문입니다.</p>
+   </details>
    <ReviewBook runs={runs}/>
    {!run&&<p>목표 입력만으로 작업이 등록되지 않습니다.</p>}
    <Preferences scope={scope} change={v=>{change(v);permit(false)}}/>

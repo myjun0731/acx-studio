@@ -5,6 +5,7 @@ import {checked,supervise,jobHistory} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
 import {memoryExchange} from './vault7.ts'
+import {mask as previewMask} from './devtools.ts'
 import {eligible} from './profile.ts'
 import http from 'node:http'
 import https from 'node:https'
@@ -212,7 +213,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     if(!allowed())return denied('classification')
     if(action==='inspect'){
      jobs.set(member.id,{id:info.id,expires:Date.now()+300000})
-     return json(info)
+     return json({...info,preview:info.plan.tasks.map(t=>({id:t.id,host:t.host,role:previewMask(t.role),request:previewMask(t.prompt),references:t.dependsOn}))})
     }
     const prev=jobs.get(member.id)
     if(action!=='send'||!prev||prev.id!==id||prev.expires<Date.now()||id!==info.id)return denied('analysis')

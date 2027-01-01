@@ -69,6 +69,10 @@ function Submit({slug,plan}:{slug:string,plan:string}){
  }
  return <div><label>요청과 후속 공유 자료의 등급 <select disabled={busy} value={classification} onChange={e=>{classify(e.target.value);set(null);say('')}}>{classes.map(c=><option key={c}>{c}</option>)}</select></label>
  <p>공개 자료인지 직접 확인하세요. 패턴 검사는 모든 민감정보를 판별하지 못합니다. 선행 답변은 생성 후 지정된 후속 호스트와 공유됩니다.</p><button disabled={busy||classification!=='공개'} onClick={()=>action('inspect')}>반출 정책 확인</button>
+ {info&&<section aria-label="반출 미리보기"><h4>전송 경로와 마스킹된 요청</h4>
+ <p>미리보기에서 가린 값도 실제 요청에 남을 수 있습니다. 원본에서 제거하세요. 선행 결과는 생성 전이므로 아래에 ID로 표시됩니다.</p>
+ {info.preview.map((t:any)=><details key={t.id} open><summary>{t.host} · {t.role} · {t.id}</summary><pre>{t.request}</pre>공유할 선행 결과 · {t.references.join(', ')||'없음'}</details>)}
+ </section>}
  {info&&<p>{slug} · 호출당 최대 USD {info.perCall} · 이번 계획 최대 USD {(info.perCall*info.plan.tasks.length).toFixed(4)} (실비 미확정) · 요청 동시성 {info.plan.concurrency} · 실제 {info.effectiveConcurrency}
  <br/>예상 최대 입력 {Math.max(...info.lengths.map((x:any)=>x.estimate))}자 · 이스케이프 포함 최악 {Math.max(...info.lengths.map((x:any)=>x.worst))}자
  <br/>실제 입력이 24,000자를 넘으면 해당 전송을 중단합니다. 이전 호출 비용은 남습니다.
