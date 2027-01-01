@@ -1,6 +1,7 @@
 import {validateTasks} from './orchestrate.ts'
 export function unpack(input:any){
  if(input?.schema===undefined)return input
+ if(input.schema==='studio.delivery/1'&&input.minimum==='7.0.0'&&input.level===0&&!('tasks' in input)&&input.payload?.adaptive===true&&!input.payload.schema)return input.payload
  if(input.schema!=='studio.analysis/2'||input.minimum!=='6.0.1'||input.level!==0||'tasks' in input||!input.payload||input.payload.schema!==undefined)throw Error('Unsupported plan')
  return input.payload
 }
@@ -20,7 +21,12 @@ export function policy(input:any){
  if(raw.paired!==undefined&&typeof raw.paired!=='boolean')throw Error('Invalid pairing')
  if(raw.paired&&(concurrency<2||tasks.slice(0,2).map(t=>t.host).join(',')!=='codex,claude'||
   tasks.slice(0,2).some(t=>t.dependsOn.length||t.exclusive?.length||t.needsInput)))throw Error('독립적인 Codex와 Claude 작업이 필요합니다.')
- const base={...(input?.schema?{format:2}:{}),limit,concurrency,cap,tasks,...(raw.paired?{paired:true}:{})}
+ const scoped=input?.schema==='studio.delivery/1'
+ if(scoped){
+  const expected=[['design','문서 작성자','codex',''],['risks','위험 검토자','claude',''],['summary','종합 검토자','codex','design,risks'],['repair','보완 검토자','claude','summary']]
+  if(raw.paired||tasks.length!==expected.length||tasks.some((t,i)=>JSON.stringify([t.id,t.role,t.host,t.dependsOn.join(',')])!==JSON.stringify(expected[i])))throw Error('역할 또는 선행 자료 범위 오류')
+ }
+ const base={...(scoped?{delivery:true}:{}),...(input?.schema?{format:2}:{}),limit,concurrency,cap,tasks,...(raw.paired?{paired:true}:{})}
  if(raw.adaptive!==undefined&&typeof raw.adaptive!=='boolean')throw Error('Invalid adaptive flag')
  if(raw.adaptive){
   const [a,b,c,d]=tasks
@@ -32,6 +38,14 @@ export function policy(input:any){
  return {...base,adaptive:undefined}
 }
 // Account for JSON framing before any paid call. Measure escaped answers again at runtime.
+export function reconcile(a:string,b:string){
+ const vote=(s:string)=>{
+  const match=/^(READY|REVISE|ASK)\r?\n([\s\S]+)$/.exec(s)
+  return match&&match[2].trim()&&!/^(READY|REVISE|ASK)\s*$/m.test(match[2])?match[1]:'ASK'
+ }
+ const pair=[vote(a),vote(b)]
+ return pair.includes('ASK')?'ASK':pair.includes('REVISE')?'REVISE':'READY'
+}
 export function preflight(tasks:ReturnType<typeof policy>['tasks']){
  return tasks.map(t=>{
   const referenceData=Object.fromEntries(t.dependsOn.map(id=>[id,'']))

@@ -6,10 +6,15 @@ export function delivery(goal:string,format:string,cap:number){
  const index=formats.indexOf(format)
  if(index<0||!goal.trim()||goal.length>4000)throw Error('목표와 결과물 확인 필요')
  const request=[format+' 작성. '+sections[index]+'.','제공된 사실만 사용하세요. 실행이나 전송은 하지 마세요. 필수 자료나 결정이 부족하면 ASK와 질문을 남기세요.','목표 및 제공 자료',goal].join('\n')
+ const vote=' 첫 줄에 READY(진행), REVISE(교정), ASK(자료 또는 결정 필요) 중 하나를 쓰고 다음 줄부터 근거와 본문을 작성하세요.'
  const plan=structuredClone(proposal(request,'문서 작성자',true,true,true,cap,true,false))
- plan.tasks[1].prompt='독립적으로 누락 자료와 오류를 점검하고 대안을 제시하세요.\n'+request
+ plan.tasks[0].prompt+=vote
+ plan.tasks[1].role='위험 검토자'
+ plan.tasks[3].host='claude'
+ plan.tasks[1].prompt='독립적으로 누락 자료와 오류를 점검하고 대안을 제시하세요.\n'+request+vote
  plan.tasks[2].prompt='결과물은 '+format+'입니다. 상충한 필수 사실이나 ASK가 있으면 ASK로 보류하세요. ACCEPT의 reason에는 완성한 본문 전체, REVISE에는 교정할 전체 초안과 수정 지시를 넣으세요. '+plan.tasks[2].prompt
- return upgrade(plan)
+ const out=upgrade(plan)
+ return {...out,schema:'studio.delivery/1',minimum:'7.0.0'}
 }
 
 type Answer={id:string,status:string,output?:string}

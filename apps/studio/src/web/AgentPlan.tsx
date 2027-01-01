@@ -37,7 +37,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
   <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
   {assistant&&<div className="acx-a">
    <label>목표 결과물 <select value={format} onChange={e=>{choose(e.target.value);d('');if(e.target.value){c(true);a(true);pair(false);setParallel(true);adapt(true);structure(true);b(Math.max(4,cap||0))}}}><option value="">일반 분석</option>{formats.map(f=><option key={f}>{f}</option>)}</select></label>
-   {format&&<p>초안 → 독립 검토 → 종합 → 필요시 한 번 수정합니다. 필수 판단은 보류합니다. 파일 변경이나 발송은 하지 않습니다.</p>}
+   {format&&<p>초안 → 독립 검토 → 종합 → 필요시 한 번 수정합니다. 첫 두 의견 중 질문이나 형식 오류가 있으면 종합 전 보류합니다. 교정 요청과 종합 승인이 충돌하면 보류합니다. 내용의 사실 여부는 직접 확인하세요. 파일 변경이나 발송은 하지 않습니다.</p>}
    <fieldset disabled={!!format}>
    <label><input type="checkbox" checked={codex} onChange={e=>c(e.target.checked)}/> Codex</label>
    <label><input type="checkbox" checked={claude} onChange={e=>a(e.target.checked)}/> Claude Code</label>
