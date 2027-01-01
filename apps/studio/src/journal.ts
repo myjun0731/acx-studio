@@ -1,3 +1,4 @@
+import {failures} from './assistant.ts'
 import {DatabaseSync} from 'node:sqlite'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -35,10 +36,10 @@ export function journal(db:DatabaseSync,base:string){
   for(const r of runs){
    if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(r.slug))continue
    if(!r.problems?.length)remove.run(r.slug,4)
-   if(!(r.failedSteps>0))remove.run(r.slug,3)
+   if(!(failures(r.failedSteps)>0))remove.run(r.slug,3)
    if(r.stage!=='design'||r.documents?.analysis)remove.run(r.slug,2)
    if(r.problems?.length)write.run(r.slug,stamp,'작업 상태 손상 · 원본과 마지막 정상 기록을 비교하세요.',4)
-   if(r.failedSteps>0)write.run(r.slug,stamp,'실패 이력 감지 · 재실행 전에 실패한 시험과 변경 범위를 대조하세요.',3)
+   if(failures(r.failedSteps)>0)write.run(r.slug,stamp,'실패 이력 감지 · 재실행 전에 실패한 시험과 변경 범위를 대조하세요.',3)
    if(r.stage==='design'&&!r.documents?.analysis)write.run(r.slug,stamp,'분석 문서 누락 · 요구사항을 먼저 복원하세요.',2)
   }
  }

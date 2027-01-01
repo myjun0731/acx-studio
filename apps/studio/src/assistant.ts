@@ -10,10 +10,12 @@ export function triage(input:string,current?:string){
  return {mode:'act',note:current+' · '+topic+' 관련 근거 확인 → 변경 전후 비교 → 누락된 근거와 다음 행동 정리'}
 }
 type Summary={slug:string;stage:string|null;problems:string[];failedSteps:unknown;updatedAt:string|null}
-export function inbox(rows:Summary[]){
+export function failures(value:unknown){return Array.isArray(value)?value.length:Number(value)||0}
+export function inbox(rows:Summary[],priority:(slug:string)=>number=()=>0){
  return rows.map(r=>{
-  const fails=Array.isArray(r.failedSteps)?r.failedSteps.length:Number(r.failedSteps)||0
+  const fails=failures(r.failedSteps)
   const score=r.problems?.length?4:fails?3:!r.stage?2:['analysis','design'].includes(r.stage)?1:0
-  return {...r,score,reason:['진행 상태','승인 요건 확인','상태 확인 필요','실패 기록','차단 원인 확인'][score]}
+  const boost=r.stage==='done'?0:priority(r.slug)
+  return {...r,score:score+boost,reason:(boost?'우선 지정 · ':'')+['진행 상태','승인 요건 확인','상태 확인 필요','실패 기록','차단 원인 확인'][score]}
  }).filter(r=>r.score).sort((a,b)=>b.score-a.score||String(b.updatedAt).localeCompare(String(a.updatedAt)))
 }

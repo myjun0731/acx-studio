@@ -1,3 +1,4 @@
+import {failures} from './assistant.ts'
 import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads'
 import {createHash} from 'node:crypto'
 import fs from 'node:fs'
@@ -17,7 +18,7 @@ export function overview(root:string){
  const {runs}=readSnapshot(root)
  return {id:createHash('sha256').update(root).digest('hex'),name:path.basename(root),
   at:new Date().toISOString(),total:runs.length,
-  issues:runs.filter((r:any)=>r.problems?.length||Number(r.failedSteps)>0).length,
+  issues:runs.filter((r:any)=>r.problems?.length||failures(r.failedSteps)>0).length,
   active:runs.filter((r:any)=>r.stage!=='done').length}
 }
 if(!isMainThread&&workerData?.portfolio){
