@@ -49,6 +49,15 @@ export function compile(d:any){
  return {delegation:window,limitVersion:2,hash:hash(d),level:d.autonomy,roles:bindings,before,limits,remaining:d.globalMaxCalls,units:d.budgetUnits,used:{} as Record<string,number>,deadline:window?.until??Date.now()+86400000}
 }
 type Plan=ReturnType<typeof compile>&{revision:number,isolation?:ReturnType<typeof identity>|null}
+export function failureKey(executing:string,cause:unknown){
+ return hash([executing,cause instanceof Error?cause.name:'error',cause instanceof RunnerFailure?'runner':'other'])
+}
+export function pauseRepeated(db:DatabaseSync,slug:string,fingerprint:string){
+ const last=db.prepare("SELECT action,detail FROM events WHERE slug=? AND (action='failure' OR (action IN ('resume','run') AND status='finished')) ORDER BY seq DESC LIMIT 3").all(slug)
+ if(last.length!==3||!last.every(r=>r.action==='failure'&&r.detail===fingerprint))return false
+ db.prepare('UPDATE runs SET paused=1 WHERE slug=?').run(slug)
+ return true
+}
 export function control(root:string,enabled:boolean,storage?:string){
  const base=storage||path.join(os.homedir(),'.config','act','studio',hash(root))
  if(enabled)fs.mkdirSync(base,{recursive:true,mode:0o700})
@@ -125,6 +134,14 @@ export function control(root:string,enabled:boolean,storage?:string){
   }catch(e){db.exec('ROLLBACK');throw e}
   if(action!=='pause')active.add(slug)
   let uncertain=false
+  let executing=''
+  function trip(cause:unknown){
+   const fingerprint=failureKey(executing,cause)
+   event(slug,'failure','error',fingerprint)
+   if(pauseRepeated(db,slug,fingerprint)){
+    event(slug,'pause','ok','동일 실행 오류 3회 · 원장과 실패 원인을 확인하고 직접 재개하세요.')
+   }
+  }
   try{
    let detail=String(v.stage)
    if(action==='reconcile'){
@@ -140,7 +157,7 @@ export function control(root:string,enabled:boolean,storage?:string){
     db.exec('BEGIN IMMEDIATE')
     try{
      ensure(db.prepare('DELETE FROM leases WHERE slug=? AND id=? AND pid=?').run(slug,v.lease.id,v.lease.pid).changes===1,'실행 상태 변경')
-     db.prepare('UPDATE receipts SET status=? WHERE id=?').run('inspected',v.lease.id)
+     db.prepare("UPDATE receipts SET status=? WHERE id=? AND status!='done'").run('inspected',v.lease.id)
      db.exec('COMMIT')
     }catch(error){db.exec('ROLLBACK');throw error}
     detail='사용자가 결과 확인 · 자동 재실행 없음'
@@ -217,14 +234,16 @@ export function control(root:string,enabled:boolean,storage?:string){
       db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(JSON.stringify(p),slug)
      }
      const command=consuming?'resume':'run'
-     event(slug,command,'started',stage+' · '+host)
-     uncertain=true
      if(Date.now()>=p.deadline||!permits(p.delegation,slug,stage,host)){
       uncertain=false
       throw Error('실행 전 위임 만료')
      }
+     event(slug,command,'started',stage+' · '+host)
+     executing=stage+'|'+host+'|'+command
+     uncertain=true
      const r=await invoke([command,slug,'--host',host])
      uncertain=false
+     executing=''
      detail=[stage,host,r.waiting||r.next?.call||r.transition||'finished'].join(' · ')
      event(slug,command,'finished',detail)
      if(r.waiting||r.done||r.next?.call==='approve'||!consuming&&fs.existsSync(path.join(folder,step+'.md')))break
@@ -240,6 +259,10 @@ export function control(root:string,enabled:boolean,storage?:string){
    db.prepare('UPDATE receipts SET status=? WHERE id=?').run(rejected?'rejected':uncertain?'unknown':'failed',id)
    if(owns&&uncertain)db.prepare('UPDATE leases SET pid=? WHERE slug=? AND id=?').run(err instanceof RunnerFailure?err.pid:0,slug,id)
    else if(owns)db.prepare('DELETE FROM leases WHERE slug=? AND id=?').run(slug,id)
+   if(executing){
+    try{db.exec('BEGIN IMMEDIATE');trip(err);db.exec('COMMIT')}
+    catch{if(db.isTransaction)db.exec('ROLLBACK');console.warn('Failure logging unavailable')}
+   }
    event(slug,action,'error',err instanceof RunnerFailure?err.message:rejected?'승인 거절 · 문서 수정 후 새 요청 필요':'실행 중단 · 상태 확인 필요')
    throw err
   }finally{if(action!=='pause')active.delete(slug)}
