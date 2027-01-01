@@ -1,4 +1,4 @@
-import {grant8} from './continue8.ts'
+import {completed8} from './continue8.ts'
 import {readSnapshot} from './observer.ts'
 import {validate8,claim8} from './bridge8.ts'
 import {needsAnswer} from './delivery.ts'
@@ -170,7 +170,7 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
      const partial=process.env.ACX_SAVE_PROTECTED==='1'&&rows.length>0&&rows.every(r=>r.state==='received')
      const status=ok?(result.waiting?'waiting':'done'):partial?'interrupted8':'unknown'
      end.prepare('UPDATE jobs SET status=? WHERE id=?').run(status,id)
-     if(scope&&status==='done')result.continuation=grant8(end,id,scope,result.answers)
+     if(scope&&status==='done')result=completed8(end,id,scope,result)
     }finally{end.close()}
     if(!ok)reject(Error('결과 미확정 · 호출 원장을 대조하세요.'))
     else resolve(result)

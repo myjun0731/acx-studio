@@ -93,7 +93,7 @@ export function LessonLink({apply,active}:Props){
  <label>교훈 암호 <input autoComplete="off" type="password" value={pass} onChange={e=>password(e.target.value)}/></label>
  <label>기기 <select value={device} onChange={e=>set(e.target.value)}><option>A</option><option>B</option></select></label>
  <button disabled={!link.trim()||pass.trim().length<16} onClick={connect}>전용 폴더 선택 및 연결</button>
- <p>32건 또는 만료 전에 연결 해제 후 새 이름과 새 암호를 입력하세요. 현재 추천만 이전합니다. 기존 기기의 폴더 권한은 별도 회수하세요.</p>
+ <p>32건 또는 만료 전에 연결 해제 후 새 이름과 새 암호를 입력하세요. 현재 추천만 이전합니다. 기존 사본은 이전 암호로 계속 열립니다. 기존 기기의 폴더 권한은 별도 회수하세요.</p>
  <button disabled={!link.trim()||pass.trim().length<16} onClick={rotate}>현재 추천으로 새 암호화 묶음 저장</button>
  </fieldset>
  {connected&&<><button disabled={busy} onClick={()=>sync(true)}>{active===null?'기본값 복원 공유':'현재 추천 공유'}</button>
