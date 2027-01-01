@@ -48,7 +48,7 @@ function send(root, st, o) {
   } catch (e) { return { ok: false, reason: e.message } }
   const started = Date.now()
   let r
-  try { r = adapters.call(o.adapter, { root, prompt, schema: o.schema, model: o.model, limit: st.config.policy.perCallUSD }, o.exec) } catch (e) { r = { ok: false, failure: 'PROCESS', detail: e.message } }
+  try { r = adapters.call(o.adapter, { root, prompt, isolated: o.purpose === 'supervised-analysis', schema: o.schema, model: o.model, limit: st.config.policy.perCallUSD }, o.exec) } catch (e) { r = { ok: false, failure: 'PROCESS', detail: e.message } }
   return finish(root, st, o, prep, reserved, started, r)
 }
 
@@ -72,7 +72,7 @@ async function sendPair(root, st, requests) {
   const reservations = ledger.reservePair(root, parts.map(p => p.reservation))
   const started = Date.now()
   const replies = await Promise.all(requests.map((o,i) => parallelCall(o.adapter, {
-    root, prompt:parts[i].prompt, schema:o.schema, model:o.model, limit:st.config.policy.perCallUSD
+    root, isolated:true, prompt:parts[i].prompt, schema:o.schema, model:o.model, limit:st.config.policy.perCallUSD
   })))
   return replies.map((r,i) => finish(root, st, requests[i], parts[i].prep, reservations[i], started, r))
 }
