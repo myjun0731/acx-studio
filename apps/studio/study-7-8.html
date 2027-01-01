@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>ACX Studio · 사용자 비교 시험</title>
+<style>
+body{max-width:680px;margin:5vh auto;padding:20px;background:#f5f6fa;color:#162942;font:17px/1.65 system-ui}
+section{background:white;padding:1.35rem;border:1px solid #dae0e9;border-radius:16px;margin-bottom:16px}
+h1,h2{line-height:1.3}button,input{font:inherit;margin:6px 0;max-width:100%}button{padding:.5em .85em;background:#14584f;color:white;border:0;border-radius:7px}button:disabled{opacity:.48}
+label{display:block}output{font-size:2rem;font-variant-numeric:tabular-nums}p{overflow-wrap:anywhere}small{color:#315371}
+</style>
+<small>ACX STUDIO　/　ACX8-pilot-1　/　오프라인</small><h1>사람이 직접 개입한 시간</h1>
+<section><h2>참여자별 측정</h2>
+<p>7.0.0과 8.0.0 탐색 비교 전용입니다. 이탈과 중단은 진행자가 별도 집계합니다. 합성 작업의 실패 지점과 보류 사유, 다음 확인 절차를 근거와 함께 정리합니다. 두 버전에서 같은 작업을 수행하세요.</p>
+<fieldset id="setup"><label>무작위 배정 번호 <input id="pid" type="number" min="1" max="9999"></label>
+<label><input id="old" type="checkbox"> 기존 사용자입니다.</label>
+<label><input id="agree" type="checkbox"> 두 버전의 개입 시간, 성공 여부, 선택 입력한 호출 수와 보고 비용, 번호를 비교 연구용으로 저장하는 데 동의합니다. 언제든 참여를 중단할 수 있습니다.</label>
+<label><input id="real" type="checkbox"> 실제 참여자가 공통 과제 T1을 수행합니다. 시뮬레이션은 입력하지 않습니다.</label><button id="prepare">순서 확인</button></fieldset>
+<h3 id="stage"></h3>
+<output id="time">0.0초</output>
+<p>읽기·입력·판단 중에만 측정합니다. 모델을 기다리거나 쉴 때는 정지하세요.</p>
+<button id="tick" disabled>개입 시작</button>
+<fieldset id="usage" disabled><legend>이 버전에서 발생한 사용량 · 선택</legend>
+<p>원장 중 결과에 기여하지 않은 중복·무효 호출만 평가자가 집계하세요. 구독·추정·미정은 비용을 비워 두세요.</p>
+<label>불필요한 AI 호출 횟수 <input id="calls" type="number" min="0" max="10000" step="1"></label>
+<label>전액 보고된 실비 USD <input id="cost" type="number" min="0" max="1000000" step="0.000001"></label></fieldset>
+<button id="ok" disabled>성공 기록</button>
+<button id="fail" disabled>실패 기록</button>
+<p id="msg" role="status"></p><a id="save" hidden>두 기록 내려받기</a>
+<p>참여 취소 시 페이지를 닫고 이미 내려받은 파일도 삭제하세요.</p></section>
+<section><h2>진행자용 일괄 비교</h2><label>동의가 유효한 JSON 파일 전체 선택<input type="file" id="input" accept=".json" multiple></label>
+<p id="report" role="status">판정 보류 · 실제 기록이 필요합니다.</p></section>
+<script>
+function evaluate(rows){
+ const seen=new Set(), values=[]
+ const sums={calls:[0,0],cost:[0,0]},missing=new Set()
+ const savings=[]
+ let paired=0,timeouts=0,absent=0,zero=0
+ let before=0,after=0,first=0
+ for(const r of rows){
+  if(r?.task!=='T1'||r?.sample!=='participant'||r?.protocol!=='ACX8-pilot-1'||r.consent!==true||r.existing!==true||!Number.isInteger(r.id)||r.id<1||r.id>9999||
+    seen.has(r.id)||!Array.isArray(r.runs)||r.runs.length!==2)throw Error('동의, 참여 번호, 중복, 기록 형식을 확인하세요.')
+  seen.add(r.id)
+  const order=r.id%2?['7.0.0','8.0.0']:['8.0.0','7.0.0']
+  first+=r.id%2
+  r.runs.forEach((run,i)=>{
+   if(run.version!==order[i]||typeof run.success!=='boolean'||!Number.isSafeInteger(run.ms)||run.ms<0||run.ms>900000||!Number.isSafeInteger(run.elapsed)||run.elapsed<run.ms||run.elapsed>900000||(run.elapsed===900000&&run.success))throw Error('순서 또는 시간 기록 오류')
+  })
+  const [a,b]=r.id%2?r.runs:[...r.runs].reverse()
+  for(const key of ['calls','cost']){
+   for(const [i,run] of [a,b].entries()){
+    const v=run[key]
+    if(v==null){missing.add(key);continue}
+    if(!Number.isFinite(v)||v<0||(key==='calls'?v>10000||!Number.isInteger(v):v>1000000))throw Error('사용량 범위 오류')
+    sums[key][i]+=v
+   }
+  }
+  if(a.success&&b.success)paired++
+  timeouts+=Number(a.elapsed===900000)+Number(b.elapsed===900000)
+  if(a.calls==null||b.calls==null)absent++
+  else if(a.calls===0)zero++
+  else savings.push(100*(a.calls-b.calls)/a.calls)
+  before+=Number(a.success)
+  after+=Number(b.success)
+  values.push(a.ms&&b.ms?100*(a.ms-b.ms)/a.ms:null)
+ }
+ const n=values.length
+ const summary=' · 양쪽 성공 '+paired+'쌍 · 시간 초과 '+timeouts+'건 · 호출 누락 '+absent+'쌍 · 기준 호출 0인 '+zero+'쌍'
+ savings.sort((x,y)=>x-y)
+ if(values.includes(null)||before!==n||after!==n)return {n,status:'미완료 또는 개입 0초 포함 · 비율 보류 · 성공 인원 '+before+' → '+after+'명'+summary}
+ if(n<5||Math.abs(2*first-n)>1)return {n,status:'판정 보류 · 최소 5명과 균형 있는 순서 필요'+summary}
+ values.sort((a,b)=>a-b)
+ const median=(values[Math.floor(n/2)]+values[Math.floor((n-1)/2)])/2
+ const reduction=key=>missing.has(key)||!sums[key][0]?null:100*(1-sums[key][1]/sums[key][0])
+ return {n,median,before,after,calls:savings.length===n?(savings[Math.floor(n/2)]+savings[Math.floor((n-1)/2)])/2:null,cost:reduction('cost'),status:'탐색 결과 · 확증 판정 보류'+summary}
+}
+</script>
+<script>
+const el=id=>document.getElementById(id)
+let data,order,started=null,total=0,begin=null
+function stage(){
+ el('stage').textContent='이번 버전 '+order[data.runs.length]+' · '+(data.runs.length+1)+'/2'
+ el('usage').disabled=false
+ el('calls').value=el('cost').value=''
+ el('tick').disabled=false
+}
+el('prepare').onclick=()=>{
+ const id=el('pid').valueAsNumber
+ if(!Number.isInteger(id)||id<1||id>9999||!el('old').checked||!el('real').checked||!el('agree').checked){el('msg').textContent='번호와 세 확인 항목을 점검하세요.';return}
+ el('setup').disabled=true
+ data={id,task:'T1',sample:'participant',protocol:'ACX8-pilot-1',existing:true,consent:true,runs:[]}
+ order=id%2?['7.0.0','8.0.0']:['8.0.0','7.0.0']
+ el('msg').textContent=order.join(' → ')
+ stage()
+}
+function elapsed(){return begin===null?0:Math.min(900000,Math.floor(performance.now()-begin))}
+setInterval(()=>{
+ if(elapsed()>=900000)finish(false,true)
+ el('time').textContent=((total+(started===null?0:performance.now()-started))/1000).toFixed(1)+'초 · 경과 '+Math.floor(elapsed()/1000)+'/900초'
+},100)
+el('tick').onclick=()=>{
+ if(begin===null)begin=performance.now()
+ if(elapsed()>=900000){finish(false,true);return}
+ if(started===null)started=performance.now()
+ else{total+=performance.now()-started;started=null}
+ el('tick').textContent=started===null?'개입 재개':'대기 · 정지'
+ el('ok').disabled=el('fail').disabled=started!==null||total<1
+}
+function finish(success,timeout=false){
+ if(!timeout&&['calls','cost'].some(id=>!el(id).validity.valid)){el('msg').textContent='사용량 범위를 확인하세요.';return}
+ el('msg').textContent=''
+ if(!timeout&&!confirm((success?'성공':'실패')+'으로 확정할까요?'))return
+ const wall=elapsed()
+ if(wall>=900000){
+  success=false
+  if(started!==null)total+=begin+900000-started
+  el('msg').textContent=order[data.runs.length]+' 시간 초과 · 실패로 기록합니다.'
+ }
+ const usage={}
+ for(const key of ['calls','cost']){
+  const field=el(key)
+  usage[key]=timeout||field.value===''?null:field.valueAsNumber
+ }
+ el('usage').disabled=true
+ data.runs.push({...usage,version:order[data.runs.length],success,ms:Math.min(wall,Math.round(total)),elapsed:wall})
+ begin=null
+ started=null
+ total=0
+ el('ok').disabled=el('fail').disabled=true
+ el('tick').textContent='개입 시작'
+ if(data.runs.length===1){stage();return}
+ el('tick').disabled=true
+ el('stage').textContent='측정 완료'
+ el('save').download='acx8-pilot-'+data.id+'.json'
+ el('save').href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ el('save').hidden=false
+}
+el('ok').onclick=()=>finish(true)
+el('fail').onclick=()=>finish(false)
+el('input').onchange=async()=>{
+ const files=[...el('input').files]
+ el('input').disabled=true
+ let position=0
+ try{
+  const rows=[],seen=new Set()
+  for(const file of files){
+   position++
+   if(file.size>4096)throw Error()
+   const row=JSON.parse(await file.text())
+   evaluate([row])
+   if(seen.has(row.id))throw Error()
+   seen.add(row.id)
+   rows.push(row)
+  }
+  const r=evaluate(rows)
+  el('report').textContent=r.n+'명 · '+r.status+(r.median===undefined?'':' · 해당 표본의 개입 시간 변화율 중앙값(감소가 양수) '+r.median.toFixed(2)+'% · 성공 인원 '+r.before+' → '+r.after+'명')
+  if(r.median!==undefined){
+   const show=v=>v===null?'보류':v.toFixed(2)+'%'
+   el('report').textContent+=' · 불필요 호출 감소율 중앙값 '+show(r.calls)+' / 합산 실비 감소율 '+show(r.cost)
+  }
+ }catch{el('report').textContent='판정 보류 · '+position+'번째 파일의 중복 번호, 동의, 형식 또는 파일 크기를 확인하고 전체 파일을 다시 선택하세요.'}
+ finally{el('input').value='';el('input').disabled=false}
+}
+</script></html>
