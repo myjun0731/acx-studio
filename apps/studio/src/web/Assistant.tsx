@@ -2,7 +2,7 @@ import {useState,useRef} from 'react'
 import AgentPlan from './AgentPlan'
 import {Preferences,preference} from './Preferences'
 import {Decision} from './Decision'
-import {failures,inbox,brief,canPlan} from '../assistant'
+import {failures,inbox,brief,canPlan,interpretation} from '../assistant'
 import type {Run} from './workspaceData'
 import './assistant.css'
 export default function Assistant({runs,run,jump,live,workspace,agents,control}:{agents:boolean,control:()=>void,workspace:string,runs:Run[],run?:Run|null,jump:(slug:string)=>void,live:boolean}){
@@ -34,6 +34,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
     <Decision scope={scope} revision={String(run.revision??'')} use={v=>{answer(v);if(!goal)set('현재 작업의 다음 행동과 검증 계획을 검토해줘')}}/></>}
     <textarea aria-label="업무 목표" maxLength={1500} placeholder="현재 작업의 실패 원인을 찾아줘" value={goal} onChange={e=>{set(e.target.value);permit(false)}}/>
     <p role="status">{goal?result.note:'로컬에서 목표를 정리합니다. 자동 등록과 전송은 하지 않습니다.'}</p>
+    {result.hint&&<p>{result.hint}</p>}
     {goal&&run&&<section aria-label="작업 명세 초안"><b>명세 초안 · 사람 확인 전</b><p>{result.source}</p><p>{result.scope}</p><p>완료 기준 · {result.acceptance}</p>
      {result.mode!=='deny'&&<details><summary>검증 계획과 복구 조건</summary>
      <ol>{result.checks.map(x=><li key={x}>{x}</li>)}</ol>
@@ -42,6 +43,11 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
     {goal&&<button onClick={()=>{set('');answer('');allow(false)}}>입력 지우기</button>}
     {goal&&result.mode!=='deny'&&run&&<>
      <p><label>기준 자료와 사람이 정한 조건<textarea value={decision} maxLength={850} onChange={e=>answer(e.target.value)} placeholder="미확정이면 비워 두세요. 민감한 원문은 제외하세요."/></label></p>
+     {agents&&!decision.trim()&&interpretation(goal,run.slug)&&<details key={JSON.stringify([goal,run.revision])}>
+      <summary>AI에게 표현 해석만 요청하기</summary>
+      <p>입력 문장만 전송 후보입니다. 반출 확인과 전송 승인이 필요합니다. 답을 검토한 뒤 위 목표를 직접 수정하세요.</p>
+      <AgentPlan assistant slug={run.slug} initial={interpretation(goal,run.slug)}/>
+     </details>}
      <label><input type="checkbox" checked={include} onChange={e=>allow(e.target.checked)}/>단계와 실패 횟수만 추가</label>
      {!canPlan(goal,decision,run.slug)?<p>현재 로컬에서만 확인합니다. 누락된 기준을 입력하거나 목표를 구체화하세요.</p>:mode==='먼저 물어보기'&&!ask?<button onClick={()=>permit(true)}>이 목표의 분석 계획 만들기</button>:agents?<AgentPlan key={JSON.stringify([goal,decision,include,run.revision,run.stage,failures(run.failedSteps)])} assistant slug={run.slug} initial={[
       '목표를 해석하고 확인된 사실과 추정을 구분하세요. 누락된 업무 기준이나 필수 자료를 지어내지 마세요.',
