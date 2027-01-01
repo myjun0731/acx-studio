@@ -33,7 +33,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
   <label>Codex 역할 <input list="studio-specialists" disabled={!!format} value={format?'문서 작성자':role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
   <datalist id="studio-specialists">{roles.map(r=><option key={r} value={r}/>)}</datalist>
   <p>역할은 분석 관점만 지정합니다. 추가 도구나 파일 권한은 부여되지 않습니다. 의견이 다르면 근거와 재현 결과를 대조하고 판단이 필요한 부분은 보류하세요.</p>
-  <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토':'Claude와 병렬 검토'}</label>
+  <label><input type="checkbox" checked={!!format||parallel} disabled={!!format} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토':'Claude와 병렬 검토'}</label>
   <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
   {assistant&&<div className="acx-a">
    <label>목표 결과물 <select value={format} onChange={e=>{choose(e.target.value);d('');if(e.target.value){c(true);a(true);pair(false);setParallel(true);adapt(true);structure(true);b(Math.max(4,cap||0))}}}><option value="">일반 분석</option>{formats.map(f=><option key={f}>{f}</option>)}</select></label>
@@ -103,6 +103,6 @@ function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
  <pre style={{whiteSpace:'pre-wrap'}}>{pending.prompt}</pre>
  {[true,false].map(ok=><button key={String(ok)} onClick={()=>relay('relay',ok).then(()=>preview(null)).catch(()=>say('승인 만료 또는 변경'))}>{ok?'이번 전송만 승인':'공유 거절'}</button>)}</section>}
  {busy&&<button onClick={()=>action('stop')}>후속 호출 중지</button>}
- {file&&<a download="deliverable.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(file.text)}>{file.label} · 평문 저장</a>}
+ {file&&<a download="deliverable.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(file.text)}>{file.label} {file.warning} · 평문 저장</a>}
  <p style={{whiteSpace:'pre-wrap'}}>{message}</p></div>
 }

@@ -43,6 +43,10 @@ export function reconcile(a:string,b:string){
   const match=/^(READY|REVISE|ASK)\r?\n([\s\S]+)$/.exec(s)
   return match&&match[2].trim()&&!/^(READY|REVISE|ASK)\s*$/m.test(match[2])?match[1]:'ASK'
  }
+ // Differing quantitative claims require reconciliation by a person.
+ const values=(s:string)=>s.normalize('NFKC').replace(/\[출처:[^\]]*\]/g,'').match(/[+-]?\d+(?:[,.]\d+)*\s*(?:만원|원|건|개|%|일|월|년|시|분|명|회)/g)?.map(v=>v.replace(/\s/g,'' )).sort()??[]
+ const left=values(a),right=values(b)
+ if(left.length&&right.length&&JSON.stringify(left)!==JSON.stringify(right))return 'ASK'
  const pair=[vote(a),vote(b)]
  return pair.includes('ASK')?'ASK':pair.includes('REVISE')?'REVISE':'READY'
 }

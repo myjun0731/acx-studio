@@ -25,3 +25,13 @@ test('target mismatch, correction and document intent',()=>{
   assert.ok(canPlan(goal,'','search'))
  }
 })
+import {reconcile} from '../src/agentPolicy.ts'
+import {resultFile} from '../src/delivery.ts'
+test('hold conflicting quantities and question-only repair',()=>{
+ assert.equal(reconcile('READY\n3건','READY\n4건'),'ASK')
+ assert.equal(reconcile('READY\n3만원','READY\n3원'),'ASK')
+ const rows=['design','risks','summary','repair'].map((id,i)=>({id,status:'succeeded',output:['READY\nx','READY\nx','{"decision":"REVISE","reason":"fix"}','ASK\n확인 필요'][i]}))
+ assert.equal(resultFile('succeeded',rows),undefined)
+ rows[3].output='READY\n수정 3건'
+ assert.match(resultFile('succeeded',rows).warning,/출처/)
+})

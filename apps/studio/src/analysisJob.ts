@@ -1,3 +1,4 @@
+import {needsAnswer} from './delivery.ts'
 import {createHash} from 'node:crypto'
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
 import {eligible} from './profile.ts'
@@ -80,6 +81,7 @@ if(!isMainThread&&workerData?.analysisJob){
   if(plan.delivery&&task.id==='summary'&&reconcile(dep('design'),dep('risks'))==='REVISE'&&verdict(answer)==='ACCEPT'){
    return JSON.stringify({decision:'ASK',reason:'교정 요청과 승인 의견 충돌 · 근거 검토 필요'})
   }
+  if(plan.delivery&&task.id==='repair'&&needsAnswer(answer))waiting=true
   return answer
  },{concurrency:1,signal:controller.signal})
  parentPort!.postMessage({waiting,status:waiting?'waiting':result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
