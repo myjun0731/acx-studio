@@ -4,6 +4,7 @@ import {hostReport} from './hostReport.ts'
 import {checked,supervise,jobHistory} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
+import {memoryExchange} from './vault7.ts'
 import {eligible} from './profile.ts'
 import http from 'node:http'
 import https from 'node:https'
@@ -167,6 +168,14 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    const denied=(action:string)=>{
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
+   }
+   if(url==='/v1/assistant/vault'){
+    if(!owner||tls||remote||process.platform!=='win32'||process.env.ACX_ASSISTANT!=='1'||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('vault')
+    let raw=''
+    req.setEncoding('utf8')
+    for await(const c of req){raw+=c;if(raw.length>100000)return json({error:'size'},413)}
+    if(team.authenticate(req.headers.cookie,fingerprint)!==member||team.roleIn(member,workspaceId)!=='owner')return denied('vault')
+    try{return json(memoryExchange(root,JSON.parse(raw)))}catch{return json({error:'저장 상태를 다시 확인하세요.'},409)}
    }
    if(url==='/v1/assistant/hosts'){
     if(!owner||tls||process.env.ACX_ASSISTANT!=='1'||req.headers['x-studio']!=='control'||req.method!=='GET')return denied('hosts')

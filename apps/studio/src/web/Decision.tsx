@@ -61,6 +61,35 @@ export function Decision({scope,revision,use,task,goal}:{goal:string,task:string
  const valid=card&&revision!==''&&card.revision===revision&&Date.parse(card.until)>Date.now()
  const examples=valid?card.examples??[]:[]
  const suggestion=valid&&train(examples)(goal)
+ async function device(action:'save'|'read'|'remove',file?:File){
+  lock(true)
+  try{
+   const call=async(data:object)=>{
+    const r=await fetch('/v1/assistant/vault',{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},body:JSON.stringify({task,...data})})
+    if(!r.ok)throw Error()
+    return r.json()
+   }
+   const {version,body}=await call({action:'read'})
+   if(action==='save'&&file&&card&&valid){
+    const recovery=await openCard(file,pass,JSON.stringify([pair.trim(),task]),revision)
+    const fields=(c:Card)=>JSON.stringify([c.revision,c.until,c.decision,c.source,c.examples??[]])
+    if(fields(recovery)!==fields(card)||fields(await read(key) as Card)!==fields(card))throw Error()
+    if(!confirm('복구 파일이 현재 기록과 일치합니다. 암호는 파일과 분리해 보관하세요. 이 PC의 이전 사본도 교체할까요?'))return
+    const blob=await seal(card,pass,key)
+    const encoded=btoa(Array.from(new Uint8Array(await blob.arrayBuffer()),x=>String.fromCharCode(x)).join(''))
+    await call({action,version,body:encoded,until:Date.parse(card.until)})
+    say('복구 시험 후 PC에 저장했습니다. 새 포트에서는 암호로 다시 열 수 있습니다.')
+   }else if(action==='remove'){
+    if(confirm('이 PC의 별도 사본을 지울까요? 브라우저 기록과 내보낸 파일은 별도로 삭제하세요.')){
+     await call({action,version});say('PC 사본을 삭제했습니다.')
+    }
+   }else if(action==='read'&&body){
+    const next=await openCard(new Blob([Uint8Array.from(atob(body),x=>x.charCodeAt(0))]),pass,key,revision)
+    if(confirm('현재 프로젝트의 브라우저 기록과 예시를 교체할까요?\n'+next.decision+' · '+next.source+'\n'+JSON.stringify(next.examples)))await transfer(undefined,next)
+   }else say('이 작업의 PC 사본이 없습니다.')
+  }catch{say('PC 저장소 접근 실패 · Windows 로컬 소유자, 암호, 개정과 최신 복구 파일을 확인하세요.')}
+  finally{lock(false);password('')}
+ }
  async function transfer(file?:File,next?:Card){
   lock(true)
   try{
@@ -100,5 +129,10 @@ export function Decision({scope,revision,use,task,goal}:{goal:string,task:string
  <input type="password" autoComplete="new-password" placeholder="암호 16자 이상" value={pass} onChange={e=>password(e.target.value)}/>
  <button disabled={!valid||!pair.trim()||pass.trim().length<16} onClick={()=>transfer()}>암호화 파일 저장</button>
  <label>가져와 비교<input type="file" accept=".acx" disabled={!pair.trim()||pass.trim().length<16||!revision} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void transfer(f)}}/></label></fieldset>
+ <fieldset disabled={busy}><legend>Windows PC 사본 · 포트 간 복원</legend>
+ <p>브라우저 기록과 별개입니다. 변경·삭제는 자동 동기화되지 않습니다. 위에서 저장한 파일과 동일한 연결 이름·암호로 복구를 확인하세요. 폴더 이동 시 수동 이전하세요.</p>
+ <label>복구 파일 확인 후 PC 저장<input type="file" accept=".acx" disabled={!valid||!pair.trim()||pass.trim().length<16} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void device('save',f)}}/></label>
+ <button disabled={!revision||pass.trim().length<16} onClick={()=>device('read')}>암호로 PC 사본 열기</button>
+ <button onClick={()=>device('remove')}>PC 사본 삭제</button></fieldset>
  <p role="status">{note}</p></details></>
 }
