@@ -4,7 +4,7 @@ import "./ConsoleFeedback.css";
 
 type Ev = { at: string; action: string; status: string; detail: string };
 type Plan = { level: number; hash: string; remaining: number; units:number; revision:number;deadline:number; roles: Record<string, string> };
-type Preview={previewId:string;hash:string;level:number;units:number;remaining:number;host:string;limit:number}
+type Preview={commit?:string;previewId:string;hash:string;level:number;units:number;remaining:number;host:string;limit:number}
 type State = {
   handoff?:'none'|'blocked'|'received'|'waiting';
   budget?:{total:number|null;perCall:number|null;localOnly:boolean};
@@ -303,7 +303,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
             '회당 USD '+(state.budget?.perCall??'미설정')+' / 총 USD '+(state.budget?.total??'미설정')} · 반출 동의 별도 확인</div>
           {state.role!=='reviewer'&&<button style={S.btn} onClick={inspectDraft} disabled={busy}>초안 미리보기</button>}
           {!sample&&state.role!=='reviewer'&&<small> 흐름 연결 전 초안을 미리보세요. 이전 공용 초안은 플로 편집기의 ‘공용 초안 가져오기’로 복사할 수 있습니다.</small>}
-          {sample&&<output>조회 시점 초안 {sample.hash.slice(0,12)} · L{sample.level} · {sample.host} · 전체 {sample.remaining}회 · 현 단계 최대 {sample.limit}회 · {sample.units}단위</output>}
+          {sample&&<output>조회 시점 초안 {sample.hash.slice(0,12)} {sample.commit&&"· 기준 "+sample.commit} · L{sample.level} · {sample.host} · 전체 {sample.remaining}회 · 현 단계 최대 {sample.limit}회 · {sample.units}단위</output>}
           {state.events.find(e=>e.status==='error')&&<details><summary>최근 오류 기록</summary>
            {state.events.find(e=>e.status==='error')?.detail}</details>}
         </section>

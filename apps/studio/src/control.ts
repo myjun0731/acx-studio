@@ -147,8 +147,14 @@ export function control(root:string,enabled:boolean,storage?:string){
     detail=action==='pause'?'신규 배정 중지 · 실행 중인 단계는 경계에서 정지':'중지 해제'
    }else if(action==='bind'){
     ensure(!v.plan||v.paused,'계획 교체 전 중지 필요')
-    const p={...compile(input.draft),revision:v.revision,isolation:input.draft?.autonomy===4?identity(root):null}
-    ensure(!v.plan||v.plan.level===4&&!v.plan.isolation||v.plan.revision!==v.revision||v.plan.deadline<Date.now()||v.plan.remaining===0||v.plan.units<3||v.plan.used[v.stage]>=v.plan.limits[v.stage],'진행 중 계획은 버전 고정')
+    const p:Plan={...compile(input.draft),revision:v.revision,isolation:input.draft?.autonomy===4?identity(root):null}
+    const old=v.plan
+    const refresh=old&&old.level===4&&p.level===4&&old.hash===p.hash&&old.revision===v.revision&&old.deadline>Date.now()&&hash(old.isolation||null)!==hash(p.isolation)
+    if(refresh&&old){
+     ensure(input.reviewed&&input.previewId,'L4 변경 후 새 미리보기 필요')
+     Object.assign(p,{remaining:old.remaining,units:old.units,deadline:old.deadline,used:old.used,limits:old.limits,limitVersion:old.limitVersion})
+    }
+    ensure(!v.plan||refresh||v.plan.revision!==v.revision||v.plan.deadline<Date.now()||v.plan.remaining===0||v.plan.units<3||v.plan.used[v.stage]>=v.plan.limits[v.stage],'진행 중 계획은 버전 고정')
     db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(JSON.stringify(p),slug)
     detail=p.hash
    }else if(action==='checkpoint')checkpoint(slug,docs)

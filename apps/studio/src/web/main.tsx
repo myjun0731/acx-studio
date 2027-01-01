@@ -302,7 +302,7 @@ function App() {
         <main ref={mainRef} tabIndex={0} aria-label="프로젝트 작업 영역" className="main">
           <div className="dash-title"><div><span className="eyebrow">WORKSPACE</span><h2>프로젝트 현황 {c.metrics.length>0&&<button className="metric-toggle" aria-label="현황 지표 전환" aria-expanded={!collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'펼치기 ＋':'접기 −'}</button>}</h2></div><NewRun/></div>
           {isOwner && <HealthPanel/>}
-          {assistant&&isOwner&&<Assistant workspace={workspace} key={workspace+run?.slug} run={run} runs={data?.runs??[]} jump={jumpIssue} live={conn==='live'}/>}
+          {assistant&&isOwner&&<Assistant agents={devToolsEnabled} control={()=>openTool(6)} workspace={workspace} key={workspace+run?.slug} run={run} runs={data?.runs??[]} jump={jumpIssue} live={conn==='live'}/>}
           <Attention runs={data?.runs??[]} jump={jumpIssue}/>
           {c.metrics.length>0 && data?.totals != null && typeof data.totals === 'object' && Object.keys(data.totals as object).length > 0 && (
             <div hidden={collapsed} className="totals">
@@ -358,7 +358,7 @@ function App() {
 
           <section id="tabpanel" tabIndex={-1} role="tabpanel" aria-labelledby={`tab-${tab}`} className="panel">
             {(visitedTools || tab==='tools') && <div hidden={tab!=='tools'}>
-              <Tools slug={run?.slug ?? ''} initialTool={tool} labJump={labJump} onToolChange={setTool}/>
+              <Tools workspace={assistant?workspace:""} slug={run?.slug ?? ''} initialTool={tool} labJump={labJump} onToolChange={setTool}/>
             </div>}
             {tab==='tools' ? null : loading ? (
               <div className="loading" aria-busy>

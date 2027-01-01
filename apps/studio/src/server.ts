@@ -1,6 +1,6 @@
 import {Worker as OperatorWorker} from 'node:worker_threads'
 import {hostReport} from './hostReport.ts'
-import {checked,supervise} from './analysisJob.ts'
+import {checked,supervise,jobHistory} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
 import http from 'node:http'
@@ -217,7 +217,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    }
    const review=url.match(/^\/v1\/assistant\/review\/([\w-]+)$/)
    if(review){
-    if(!owner||!tools||!supervisor.log||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('review')
+    if(!owner||tls||!tools||!supervisor.log||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('review')
     const slug=review[1]
     const st=JSON.parse(read(safe(root,['.sdlc',slug,'state.json'])))
     if(!st.history?.some((h:any)=>h.review))return json([])
@@ -231,8 +231,8 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    }
    const history=url.match(/^\/v1\/assistant\/history\/([\w-]+)$/)
    if(history&&req.method==='GET'){
-    if(!owner||!supervisor.log)return denied('history')
-    return json(supervisor.log.timeline(history[1]))
+    if(!owner||tls||!supervisor.log||req.headers['x-studio']!=='control')return denied('history')
+    return json({...supervisor.log.timeline(history[1]),jobs:jobHistory(root,history[1])})
    }
    if(url==='/v1/team'){
     if(req.method==='GET'){
@@ -349,7 +349,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
        if(!prior&&previews.size>=4096)return json({error:'미리보기 한도'},429)
        previews.set(scope,{id:previewId,token:current.token,digest,until:Date.now()+600000,
         ambiguous:!!prior&&prior.token===current.token&&(prior.ambiguous||prior.digest!==digest)})
-       return json({previewId,hash:plan.hash,level:plan.level,units:plan.units,remaining:plan.remaining,
+       return json({previewId,commit:plan.level===4?identity(root).head:null,hash:plan.hash,level:plan.level,units:plan.units,remaining:plan.remaining,
         host:plan.roles[current.stage]??'—',limit:plan.limits[current.stage]??0})
       }catch{return json({error:'계획의 승인 위치, 역할과 한도를 확인하세요.'},400)}
      }

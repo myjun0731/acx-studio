@@ -826,7 +826,7 @@ export default function Flow({draftKey}:{draftKey:string}) {
               );
             })}
           </ol>
-          {isDraft(readStorage(DRAFT_KEY)) && <button type="button" className="flw-btn" onClick={()=>{const d=readStorage(DRAFT_KEY);if(isDraft(d)&&confirm('현재 초안을 기존 공용 초안 사본으로 교체할까요?'))dispatch({type:'load',draft:d})}}>공용 초안 가져오기</button>}
+          {draftKey!==DRAFT_KEY&&isDraft(readStorage(DRAFT_KEY)) && <button type="button" className="flw-btn" onClick={()=>{const d=readStorage(DRAFT_KEY);if(isDraft(d)&&confirm('현재 초안을 기존 공용 초안 사본으로 교체할까요?'))dispatch({type:'load',draft:d})}}>공용 초안 가져오기</button>}
           <button type="button" className="flw-btn flw-btn--ghost" onClick={resetDraft}>
             초안 초기화
           </button>

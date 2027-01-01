@@ -26,10 +26,8 @@ const load=<T,>(key:string,fallback:T,ok:(v:unknown)=>boolean):T=>{
 }
 const save=(key:string,value:unknown)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{/* 저장 불가 환경은 메모리 상태만 사용 */}}
 
-export default function Tools({slug,initialTool,onToolChange,labJump}:{slug:string,labJump?:{tab:"ctx"|"wiki"|"exp"},initialTool?:number,onToolChange?:(n:number)=>void}){
- const [workspace,setWorkspace]=useState('')
- useEffect(()=>{fetch('/v1/workspace').then(r=>r.json()).then(d=>setWorkspace(d.workspaceId||'')).catch(()=>{})},[])
- const draftKey='acx.flow.draft.v2.'+JSON.stringify([workspace,slug])
+export default function Tools({slug,initialTool,onToolChange,labJump,workspace}:{workspace:string,slug:string,labJump?:{tab:"ctx"|"wiki"|"exp"},initialTool?:number,onToolChange?:(n:number)=>void}){
+ const draftKey=workspace?'acx.flow.draft.v2.'+JSON.stringify([workspace,slug]):'acx.flow.draft.v1'
  const [tab,setTab]=useState(()=>clampTool(initialTool)),[q,query]=useState('')
  const [host,pick]=useState<Host>(()=>load<Host>(HOST_KEY,'codex',v=>v==='codex'||v==='claude'))
  const [info,store]=useState<Inventory>(),[events,record]=useState<Event[]>([]),[usage,stats]=useState(''),[error,fail]=useState('')
@@ -112,5 +110,5 @@ export default function Tools({slug,initialTool,onToolChange,labJump}:{slug:stri
  <button type="button" onClick={()=>go(5)}>워크플로에서 배정 수정</button></div>}
  {tab===3&&<div className="toolcard" role="tabpanel" aria-labelledby="tool-tab-3"><h2>작업 이력 · {slug||'선택 필요'}</h2>{events.map((e,i)=><details key={i}><summary>{[e.at,e.type,e.step,e.status].filter(Boolean).join(' · ')}</summary><pre>{JSON.stringify(e,null,2)}</pre></details>)}{slug&&<Profiler key={slug} slug={slug}/>}</div>}
  <div hidden={tab!==4} role="tabpanel" aria-labelledby="tool-tab-4"><Lab key={slug} jump={labJump} slug={slug} host={host} skills={chosen}/></div>
- <div hidden={tab!==5} role="tabpanel" aria-labelledby="tool-tab-5">{workspace?<Flow key={draftKey} draftKey={draftKey}/>:<p>프로젝트 확인 중</p>}</div></div>
+ <div hidden={tab!==5} role="tabpanel" aria-labelledby="tool-tab-5"><Flow key={draftKey} draftKey={draftKey}/></div></div>
 }

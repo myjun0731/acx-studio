@@ -3,10 +3,10 @@ import {useState} from 'react'
 import {proposal} from '../agentPolicy'
 import {orchestrate} from '../orchestrate'
 
-export default function AgentPlan({assistant=false,slug}:{assistant?:boolean,slug?:string}){
+export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:boolean,slug?:string,initial?:string}){
  const [codex,c]=useState(true),[claude,a]=useState(true),[cap,b]=useState(3)
  const [dry,d]=useState('')
- const [request,setRequest]=useState('')
+ const [request,setRequest]=useState(initial)
  const [role,setRole]=useState('설계자')
  const [parallel,setParallel]=useState(true)
  const tasks=[
@@ -19,8 +19,8 @@ export default function AgentPlan({assistant=false,slug}:{assistant?:boolean,slu
   try{plan=JSON.stringify(proposal(request,role,codex,claude,parallel,cap),null,2)}
   catch(e){warning=(e as Error).message;plan=''}
  }
- return <details>
-  <summary>에이전트 작업 계획</summary>
+ return <details open={initial?true:undefined}>
+  <summary>{initial?'목표 분석 · 전송 전 검토':'에이전트 작업 계획'}</summary>
   <p>입력한 요청과 선행 결과만 전달됩니다. 파일을 내려받은 뒤 내용을 검토하세요.</p>
   <label>Codex 역할 <input value={role} maxLength={32} onChange={e=>setRole(e.target.value)}/></label>
   <label><input type="checkbox" checked={parallel} onChange={e=>setParallel(e.target.checked)}/> Claude와 병렬 검토</label>

@@ -68,3 +68,12 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
   })
  })
 }
+
+export function jobHistory(root:string,slug:string){
+ const file=path.join(os.homedir(),'.config','act','studio',hash(root),'analysis.sqlite')
+ const stat=fs.lstatSync(file,{throwIfNoEntry:false})
+ if(!stat||!stat.isFile()||stat.nlink!==1)return []
+ const db=new DatabaseSync(file,{readOnly:true})
+ try{return db.prepare('SELECT id,at,status FROM jobs WHERE slug=? ORDER BY at DESC LIMIT 100').all(slug)}
+ finally{db.close()}
+}
