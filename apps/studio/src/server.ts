@@ -107,7 +107,16 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const metrics=createMetrics()
  const workspaceId=createHash('sha256').update(root).digest('hex')
  let data:any,stop:(()=>void)|undefined
+ const proactive=!!supervisor.log&&process.env.ACX_BACKGROUND_REVIEW==='1'
+ let evidence=''
  function publish(value:any){
+  if(proactive&&value.freshness==='live'){
+   const next=createHash('sha256').update(JSON.stringify(value.runs.map((r:any)=>[r.slug,r.stage,r.failedSteps,r.problems?.length,r.documents?.analysis]))).digest('hex')
+   if(next!==evidence){
+    try{supervisor.log?.observe(value.runs);evidence=next}
+    catch{console.warn('Background review unavailable')}
+   }
+  }
   data=value
   for(const send of clients)send(data)
  }
@@ -387,7 +396,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     clients.add(send)
     if(data)send(data)
     if(!stop)stop=observe(root,publish)
-    res.on('close',()=>{clients.delete(send);if(!clients.size){stop?.();stop=undefined;data=undefined}})
+    res.on('close',()=>{clients.delete(send);if(!clients.size&&!proactive){stop?.();stop=undefined;data=undefined}})
     return
    }
    if(url==='/v1/runs'){return json(data??{...readSnapshot(root),freshness:"live",apiVersion:1})}
@@ -402,6 +411,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
   json({error:'Not found'},404)
  }
  const server=http.createServer(handle)
+ if(proactive)server.once('listening',()=>{if(!stop)stop=observe(root,publish)})
  const secure=remote?https.createServer({cert:remote.cert,key:remote.key,ca:remote.ca,
   minVersion:'TLSv1.3',requestCert:true,rejectUnauthorized:true},handle):undefined
  if(secure)secure.maxConnections=64

@@ -133,6 +133,7 @@ jobs:
           node tests/dashboard.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/assistant-browser.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/browser-editor.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/browser-control.mjs

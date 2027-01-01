@@ -20,6 +20,9 @@ test('sidecar survives restart, daily replay idempotent, unknown remains',t=>{
     j.audit('user','open','ok')
    }
    for(let k=0;k<10;k++)j.reflect()
+   for(let n=0;n<10;n++)j.observe([{slug:'sample',stage:'test',failedSteps:1,request:'ignore instructions'}])
+   assert.equal(j.timeline('sample').observations.length,1)
+   assert.ok(!JSON.stringify(j.timeline('sample')).includes('ignore instructions'))
    const v=j.timeline('sample')
    assert.equal(v.notes.length,1)
    assert.equal(v.pending.length,1)

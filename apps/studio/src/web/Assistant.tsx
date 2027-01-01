@@ -46,6 +46,8 @@ function History({slug}:{slug:string}){
    <button onClick={refresh}>다시 조회</button>
    {view.pending.length>0&&<p>미확정 {view.pending.length}건 · 실행 제어에서 먼저 중지하고 영수증을 대조하세요. 재전송하지 마세요.</p>}
    <div className="acx-list">{view.recent.map((r:any,i:number)=><div key={i}>{r.stamp||'과거 기록'} · {r.action||'동작 미상'} · {r.status}</div>)}</div>
+   {view.observations.map((o:any)=><p key={o.reason}>{o.stamp} · {o.reason}</p>)}
+   {view.patterns.map((p:any)=><p key={p.action}>7일 복습 · {p.action} 실패 {p.failures}회 · 다음 시도 전 공통 원인을 검토하세요.</p>)}
    {view.notes.map((n:any,i:number)=><p style={{whiteSpace:'pre-wrap'}} key={i}>{n.summary}</p>)}
    <details><summary>프로젝트 감사 기록</summary>{view.audit.map((a:any,i:number)=><div key={i}>{a.stamp} · {a.action} · {a.status}</div>)}</details>
   </>}

@@ -14,6 +14,7 @@ export function journal(db:DatabaseSync,base:string){
  db.exec(`
  CREATE TABLE IF NOT EXISTS aid.requests(id TEXT PRIMARY KEY,stamp TEXT,action TEXT);
  CREATE TABLE IF NOT EXISTS aid.audit(seq INTEGER PRIMARY KEY,stamp TEXT,actor TEXT,action TEXT,status TEXT);
+ CREATE TABLE IF NOT EXISTS aid.observations(slug TEXT,stamp TEXT,reason TEXT,priority INTEGER,PRIMARY KEY(slug,reason));
  CREATE TABLE IF NOT EXISTS aid.daily(day TEXT,slug TEXT,summary TEXT,PRIMARY KEY(day,slug));
  DELETE FROM aid.audit WHERE stamp < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');
  DELETE FROM aid.daily WHERE day<date('now','-30 days');
@@ -26,7 +27,19 @@ export function journal(db:DatabaseSync,base:string){
   db.prepare('INSERT INTO aid.audit(stamp,actor,action,status) VALUES(?,?,?,?)')
    .run(new Date().toISOString(),actor,/^[a-z-]{1,32}$/.test(action)?action:'other',status)
  }
+ function observe(runs:any[]){
+  const write=db.prepare('INSERT OR IGNORE INTO aid.observations VALUES(?,?,?,?)')
+  const stamp=new Date().toISOString()
+  for(const r of runs){
+   if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(r.slug))continue
+   if(r.problems?.length)write.run(r.slug,stamp,'작업 상태 손상 · 원본과 마지막 정상 기록을 비교하세요.',4)
+   if(r.failedSteps>0)write.run(r.slug,stamp,'실패 이력 감지 · 재실행 전에 실패한 시험과 변경 범위를 대조하세요.',3)
+   if(r.stage==='design'&&!r.documents?.analysis)write.run(r.slug,stamp,'분석 문서 누락 · 요구사항을 먼저 복원하세요.',2)
+  }
+ }
  function reflect(){
+  db.exec("DELETE FROM aid.observations WHERE stamp<date('now','-30 days')")
+
   // Refresh closed UTC days, including missed days. Human notes never live here.
   db.exec(`INSERT INTO aid.daily(day,slug,summary)
    SELECT substr(q.stamp,1,10),r.slug,
@@ -44,10 +57,13 @@ export function journal(db:DatabaseSync,base:string){
   return {
    recent:db.prepare('SELECT q.stamp,q.action,r.status FROM main.receipts r LEFT JOIN aid.requests q USING(id) WHERE r.slug=? ORDER BY r.rowid DESC LIMIT 250').all(slug),
    pending:db.prepare("SELECT id,status FROM main.receipts WHERE slug=? AND status IN ('pending','unknown')").all(slug),
+   observations:db.prepare('SELECT stamp,reason FROM aid.observations WHERE slug=? ORDER BY priority DESC').all(slug),
+   patterns:db.prepare(`SELECT q.action,count(*) AS failures FROM aid.requests q JOIN main.receipts r USING(id)
+    WHERE r.slug=? AND r.status='failed' AND q.stamp>=date('now','-7 days') GROUP BY q.action HAVING count(*)>=2`).all(slug),
    notes:db.prepare('SELECT summary FROM aid.daily WHERE slug=? ORDER BY day DESC LIMIT 30').all(slug),
    audit:db.prepare('SELECT stamp,action,status FROM aid.audit ORDER BY seq DESC LIMIT 30').all()
   }
  }
  reflect()
- return {record,audit,timeline,reflect}
+ return {record,audit,timeline,reflect,observe}
 }
