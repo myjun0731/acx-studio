@@ -1,3 +1,4 @@
+import {pin8} from './customer8.ts'
 import {allowed8,consume8} from './continue8.ts'
 import {journal} from './journal.ts'
 import {identity} from './isolation.ts'
@@ -77,6 +78,7 @@ export function control(root:string,enabled:boolean,storage?:string,auditOnly=fa
  const persistent=enabled||auditOnly
  const base=storage||path.join(os.homedir(),'.config','act','studio',hash(root))
  if(persistent)fs.mkdirSync(base,{recursive:true,mode:0o700})
+ pin8(root,base,persistent)
  const db=new DatabaseSync(persistent?path.join(base,'studio.sqlite'):':memory:')
  try{
  db.exec('PRAGMA busy_timeout=3000')

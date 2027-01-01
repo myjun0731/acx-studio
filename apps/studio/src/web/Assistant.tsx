@@ -13,6 +13,15 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
  const scope='acx.assistant.preference.'+JSON.stringify([workspace,run?.slug])
  const [mode,change]=useState(()=>preference(scope))
  const [open,show]=useState(mode==='다음에도 이렇게')
+ const [health,showHealth]=useState('')
+ async function audit(){
+  try{
+   const res=await fetch('/v1/assistant/recovery',{headers:{'X-Studio':'control'},cache:'no-store'})
+   const rows=await res.json()
+   if(!res.ok||!Array.isArray(rows))throw Error()
+   showHealth(rows.map(r=>r.name+' · 무결성 정상 · 미확정 작업 '+r.unknown+' · 실행권 '+r.leases+' · 응답 미확인 '+r.unconfirmed+' · 수신 '+r.received).join('\n')||'저장 기록 없음')
+  }catch{showHealth('저장소가 없거나 사용 중입니다. 종료 후 rescue8.mjs audit으로 확인하세요.')}
+ }
  const [goal,set]=useState('')
  const [decision,answer]=useState('')
  const [include,allow]=useState(false)
@@ -28,6 +37,9 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
   {open&&<div className="acx-surface">
    <Desk key={workspace} runs={runs} jump={jump} live={live} agents={agents}/>
    <details><summary>보호와 복구</summary>
+    <button onClick={audit}>로컬 원장과 복구 상태 확인</button>
+    {health&&<pre>{health}</pre>}
+    <p>백업은 실행을 종료하고 rescue8.mjs backup으로 생성하세요. stage는 새 폴더에만 복원합니다. 미확정 응답은 전송 원장과 대조하세요.</p>
     <p>공개로 확인한 요청만 감독형 분석에 사용할 수 있습니다. 전송 전에 호스트와 후속 공유 대상을 확인하세요. 외부 연결과 공유는 별도로 설정해야 합니다.</p>
     <p>판단 기억은 작업별로 아래에서 관리합니다. Windows PC 사본은 사용자 키로 보호됩니다. 브라우저 사본과 별도이며 자동 동기화되지 않습니다.</p>
     <p>복구 파일과 암호를 분리해 보관하세요. 원래 키와 복구 수단을 모두 잃으면 복원할 수 없습니다. 작업 파일, 복습 문서와 계획 내려받기는 평문입니다.</p>

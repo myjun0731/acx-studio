@@ -1,4 +1,6 @@
 import {latest8} from './idle8.ts'
+import {dashboard8} from './recovery8.ts'
+import {audience} from './customer8.ts'
 import {diff8} from './delta8.ts'
 import {tenantProjects} from './portfolio.ts'
 import {Worker as OperatorWorker} from 'node:worker_threads'
@@ -120,7 +122,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const projects=process.env.ACX_ASSISTANT==='1'?tenantProjects(root,registered(process.env.ACX_LOCAL_PROJECTS||'[]'),process.env.ACX_CUSTOMER_ROOTS):[]
  const reading=new Map<number,ReturnType<typeof queryProject>>()
  const metrics=createMetrics()
- const workspaceId=createHash('sha256').update(root).digest('hex')
+ const workspaceId=audience(root)||createHash('sha256').update(root).digest('hex')
  let data:any,stop:(()=>void)|undefined
  const proactive=enabled&&!!supervisor.log&&process.env.ACX_BACKGROUND_REVIEW==='1'
  let evidence=''
@@ -242,6 +244,10 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      allowed()&&!local.signal.aborted&&team.authenticate(req.headers.cookie,fingerprint)===member&&team.roleIn(member,workspaceId)==='owner'&&process.env.ACX_ASSISTANT==='1',p=>relay.request(relayKey,p,local.signal)))}
     catch{return json({error:'중복 요청 또는 결과 미확정 · 원장을 확인하세요.'},409)}
     finally{job=undefined}
+   }
+   if(url==='/v1/assistant/recovery'){
+    if(!owner||tls||req.method!=='GET'||req.headers['x-studio']!=='control'||process.env.ACX_ASSISTANT!=='1')return denied('recovery')
+    try{return json(dashboard8(root))}catch{return json({error:'저장소가 없거나 사용 중입니다.'},409)}
    }
    if(url==='/v1/assistant/idle'){
     if(!owner||tls||req.method!=='GET'||req.headers['x-studio']!=='control'||process.env.ACX_IDLE_REVIEW!=='1'||process.env.ACX_ASSISTANT!=='1')return denied('idle')

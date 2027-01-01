@@ -1,3 +1,4 @@
+import {pin8} from './customer8.ts'
 import path from 'node:path'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -33,6 +34,7 @@ export function jobFile(root:string,write:boolean){
   if(!stat.isDirectory()||stat.isSymbolicLink())throw Error('Invalid job folder')
  }
  validateStore(folder)
+ pin8(root,folder,write)
  if(process.platform==='win32'&&write){
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'acx-dacl-'))
   const save=path.join(tmp,'access.txt')
