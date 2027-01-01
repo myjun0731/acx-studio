@@ -96,3 +96,13 @@ test('one local digest per day with independent bounded tasks',async()=>{
  }
  db.close()
 })
+import {timeline} from '../src/review7.ts'
+test('previous day evidence and distinct review sources',()=>{
+ const now=new Date(2026,5,5,12)
+ const events=['error','ok'].map((outcome,i)=>({kind:'step',stage:'test',outcome,at:new Date(+now+i).toISOString()}))
+ const rows=[{slug:'x',events,request:'never'}]
+ assert.equal(timeline(rows,8).filter(s=>s.includes('x/test')).length,1)
+ assert.match(timeline(rows,6).join(''),/이벤트 없음/)
+ assert.doesNotMatch(timeline(rows,0,new Date(2026,5,6)).join(''),/x\/test/)
+ assert.match(timeline(rows,0,now).join(''),/error/)
+})

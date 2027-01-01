@@ -1,5 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 export type Run = {
+  events?:{at:string,kind:string,stage:string,outcome:string}[];
+  truncated?:boolean;
   documents?: Record<string,string|null>;
   slug: string;
   stage: string | null;
