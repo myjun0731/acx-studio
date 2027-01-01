@@ -14,6 +14,17 @@ test('synthetic pairs only: no verdict for small or unbalanced samples, reject i
  assert.throws(()=>evaluate(rows.map(r=>({...r,protocol:'ACX6-1'}))))
  assert.equal(evaluate(rows.slice(1)).median,undefined)
  assert.equal(evaluate(rows).median,20)
+ assert.equal(evaluate(rows).calls,null)
+ for(const r of rows)for(const run of r.runs){
+  run.calls=run.version==='6.0.0'?10:7
+  run.cost=0
+ }
+ assert.equal(Math.round(evaluate(rows).calls),30)
+ assert.equal(evaluate(rows).cost,null)
+ rows[0].runs[0].calls=-1
+ assert.throws(()=>evaluate(rows))
+ rows[0].runs[0].calls=null
+ assert.equal(evaluate(rows).calls,null)
  assert.equal(evaluate(rows).status,'탐색 결과 · 확증 판정 보류')
  assert.equal(evaluate(rows.map((r,i)=>({...r,id:i*2+1,runs:rows[0].runs}))).median,undefined)
  assert.throws(()=>evaluate([...rows,rows[0]]))
