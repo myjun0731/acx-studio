@@ -88,7 +88,8 @@ export function snapshotSink(res:http.ServerResponse,compact=false){
   const value=latest
   latest=undefined
   const delta=compact?diff8(sent,value):undefined
-  res.write('event: '+(delta?'delta':'snapshot')+'\ndata: '+JSON.stringify(delta??value)+'\n\n')
+  if(delta)res.write('event: delta\ndata: '+JSON.stringify(delta)+'\n\n')
+  else res.write('event: snapshot\ndata: '+JSON.stringify(value)+'\n\n')
   if(compact)sent=value
  }
  res.once('close',()=>{closed=true;latest=undefined;res.off('drain',flush)})

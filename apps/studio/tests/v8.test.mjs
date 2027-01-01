@@ -191,3 +191,13 @@ test('compact stream over coalesced changes, deletion, reorder and restart',()=>
  const same=diff8(base,{...base,seq:2})
  assert.ok(JSON.stringify(same).length<200)
 })
+import {snapshotSink} from '../src/server.ts'
+import {EventEmitter} from 'node:events'
+test('old SSE always sends full frames, compact clients can recover after gaps',()=>{
+ for(const compact of [false,true]){
+  const frames=[]
+  const send=snapshotSink(Object.assign(new EventEmitter(),{write:x=>frames.push(x)}),compact)
+  for(const seq of [1,2,17])send({seq,epoch:'x',freshness:'live',runs:[{slug:'a'}]})
+  assert.deepEqual(frames.map(f=>f.split('\n')[0]),['event: snapshot',compact?'event: delta':'event: snapshot','event: snapshot'])
+ }
+})
