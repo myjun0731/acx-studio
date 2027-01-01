@@ -149,6 +149,13 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
   const [status, setStatus] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
   const [preview,setPreview]=useState<{key:string;data:Preview}|null>(null)
+  const [windowLimit,setLimit]=useState<{starts:number;hours:number;host:string;step:string}|null>(null)
+  function scoped(d:unknown){
+    if(!windowLimit)return d
+    const {starts,hours,host,step}=windowLimit
+    return {...(d as object),delegation:{version:1,slug,starts,until:starts+hours*3600000,
+      hosts:host?[host]:['claude','codex'],steps:step?[step]:['analysis','design','implement','test','review','report']}}
+  }
   async function inspectDraft(){
     if(!state||busy)return
     setPreview(null)
@@ -158,7 +165,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
     setBusy(true)
     try{
       const res=await fetch(url,{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},
-       body:JSON.stringify({action:'preview',token:state.token,draft:draft.draft})})
+       body:JSON.stringify({action:'preview',token:state.token,draft:scoped(draft.draft)})})
       const data=await res.json()
       if(!res.ok||typeof data.hash!=='string'){fail(data.error||'계획 조회 실패');return}
       setPreview({key:url+state.token,data})
@@ -210,7 +217,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
     if (action === "bind") {
       const d = readDraft(draftKey);
       if (!d.ok) { fail(d.reason, "general"); return; }
-      draft = d.draft;
+      draft = scoped(d.draft);
     }
     if (action === "approve") {
       if (!approvable) { fail("분석/설계 단계에서 모든 문서가 채워져 있어야 승인할 수 있습니다.", "general"); return; }
@@ -301,6 +308,14 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
           <div>{APPROVAL_STAGES.has(state.stage)?'문서 승인 단계':'현재 단계'} · {state.host} · 남은 가상 예산 {state.plan?.units??'—'} 단위</div>
           <div>외부 호출 한도 · {state.budget?.localOnly?'로컬 전용':
             '회당 USD '+(state.budget?.perCall??'미설정')+' / 총 USD '+(state.budget?.total??'미설정')} · 반출 동의 별도 확인</div>
+          {state.role!=='reviewer'&&<fieldset><legend>위임 제한 · {slug}</legend>
+          <label><input type="checkbox" checked={!!windowLimit} onChange={e=>{setPreview(null);setLimit(e.target.checked?{starts:Date.now(),hours:1,host:'',step:''}:null)}}/> 이번 연결에 추가 제한 적용</label>
+          {windowLimit&&<div>
+           <label>유효 시간 <select value={windowLimit.hours} onChange={e=>{setPreview(null);setLimit({...windowLimit,hours:Number(e.target.value)})}}>{[1,2,4,8,24].map(n=><option key={n}>{n}</option>)}</select></label>
+           <label>호스트 <select value={windowLimit.host} onChange={e=>{setPreview(null);setLimit({...windowLimit,host:e.target.value})}}><option value="">기존 역할 유지</option><option>codex</option><option>claude</option></select></label>
+           <label>단계 <select value={windowLimit.step} onChange={e=>{setPreview(null);setLimit({...windowLimit,step:e.target.value})}}><option value="">기존 단계 유지</option>{['analysis','design','implement','test','review','report'].map(x=><option key={x}>{x}</option>)}</select></label>
+           <p>{new Date(windowLimit.starts+windowLimit.hours*3600000).toLocaleString()} 만료 · 범위 밖 단계는 중지합니다.</p>
+          </div>}</fieldset>}
           {state.role!=='reviewer'&&<button style={S.btn} onClick={inspectDraft} disabled={busy}>초안 미리보기</button>}
           {!sample&&state.role!=='reviewer'&&<small> 흐름 연결 전 초안을 미리보세요. 이전 공용 초안은 플로 편집기의 ‘공용 초안 가져오기’로 복사할 수 있습니다.</small>}
           {sample&&<output>조회 시점 초안 {sample.hash.slice(0,12)} {sample.commit&&"· 기준 "+sample.commit} · L{sample.level} · {sample.host} · 전체 {sample.remaining}회 · 현 단계 최대 {sample.limit}회 · {sample.units}단위</output>}

@@ -17,6 +17,7 @@ const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('h
 function ensure(condition:unknown,message:string):asserts condition{
  if(!condition)throw new Error(message)
 }
+import {delegation,permits} from './delegation.ts'
 export function compile(d:any){
  ensure(d&&Array.isArray(d.nodes)&&d.nodes.length<=64&&d.roles,'계획 형식 오류')
  const bounded=(n:number,min:number,max:number)=>Number.isInteger(n)&&n>=min&&n<=max
@@ -44,7 +45,8 @@ export function compile(d:any){
   limits[n.kind]=stageLimit(n.retries,n.maxCalls)
  }
  ensure(!expected.length&&!pending.length,'미완성 계획')
- return {limitVersion:2,hash:hash(d),level:d.autonomy,roles:bindings,before,limits,remaining:d.globalMaxCalls,units:d.budgetUnits,used:{} as Record<string,number>,deadline:Date.now()+86400000}
+ const window=delegation(d.delegation)
+ return {delegation:window,limitVersion:2,hash:hash(d),level:d.autonomy,roles:bindings,before,limits,remaining:d.globalMaxCalls,units:d.budgetUnits,used:{} as Record<string,number>,deadline:window?.until??Date.now()+86400000}
 }
 type Plan=ReturnType<typeof compile>&{revision:number,isolation?:ReturnType<typeof identity>|null}
 export function control(root:string,enabled:boolean,storage?:string){
@@ -148,6 +150,7 @@ export function control(root:string,enabled:boolean,storage?:string){
    }else if(action==='bind'){
     ensure(!v.plan||v.paused,'계획 교체 전 중지 필요')
     const p:Plan={...compile(input.draft),revision:v.revision,isolation:input.draft?.autonomy===4?identity(root):null}
+    if(p.delegation)ensure(p.delegation.slug===slug&&p.deadline>Date.now()&&p.deadline<=Date.now()+86400000,'작업 또는 만료 시각 확인 필요')
     if(reviewedHead)ensure(p.isolation?.head===reviewedHead,'검토한 커밋이 변경되었습니다.')
     const old=v.plan
     const refresh=old&&old.level===4&&p.level===4&&old.hash===p.hash&&old.revision===v.revision&&old.deadline>Date.now()&&hash(old.isolation||null)!==hash(p.isolation)
@@ -185,6 +188,7 @@ export function control(root:string,enabled:boolean,storage?:string){
      const {stage}=JSON.parse(current.state)
      if(stage==='done'){detail='완료';break}
      const host=p.roles[stage]
+     ensure(permits(p.delegation,slug,stage,host),'위임 기간, 단계 또는 호스트 범위 밖')
      ensure(host&&Date.now()<p.deadline,'작업 기한 만료')
      const cost=host==='claude'?3:2
      const step=stage==='analysis'?'analyze':stage
@@ -215,6 +219,10 @@ export function control(root:string,enabled:boolean,storage?:string){
      const command=consuming?'resume':'run'
      event(slug,command,'started',stage+' · '+host)
      uncertain=true
+     if(Date.now()>=p.deadline||!permits(p.delegation,slug,stage,host)){
+      uncertain=false
+      throw Error('실행 전 위임 만료')
+     }
      const r=await invoke([command,slug,'--host',host])
      uncertain=false
      detail=[stage,host,r.waiting||r.next?.call||r.transition||'finished'].join(' · ')
