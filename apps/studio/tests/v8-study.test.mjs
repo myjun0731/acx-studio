@@ -14,6 +14,8 @@ test('synthetic pairs only: no verdict for small or unbalanced samples, reject i
  assert.throws(()=>evaluate(rows.map(r=>({...r,protocol:'ACX6-1'}))))
  assert.equal(evaluate(rows.slice(1)).median,undefined)
  assert.equal(evaluate(rows).median,20)
+ assert.match(evaluate(rows).status,/Wilson/)
+ assert.match(evaluate(rows).status,/성공 전환 0명/)
  assert.equal(evaluate(rows).calls,null)
  for(const r of rows)for(const run of r.runs){
   run.calls=run.version==='7.0.0'?10:7

@@ -28,12 +28,21 @@ label{display:block}output{font-size:2rem;font-variant-numeric:tabular-nums}p{ov
 <p id="msg" role="status"></p><a id="save" hidden>두 기록 내려받기</a>
 <p>참여 취소 시 페이지를 닫고 이미 내려받은 파일도 삭제하세요.</p></section>
 <section><h2>진행자용 일괄 비교</h2><label>동의가 유효한 JSON 파일 전체 선택<input type="file" id="input" accept=".json" multiple></label>
+<label>기록을 제출하지 못한 이탈 인원 (별도 집계) <input id="dropouts" type="number" min="0" step="1" max="9999"></label>
 <p id="report" role="status">판정 보류 · 실제 기록이 필요합니다.</p></section>
 <script>
+function interval8(k,n){
+ if(!n)return '자료 없음'
+ const z=1.96,p=k/n,z2=z*z
+ const center=(p+z2/(2*n))/(1+z2/n)
+ const spread=z*Math.sqrt(p*(1-p)/n+z2/(4*n*n))/(1+z2/n)
+ return [Math.max(0,center-spread),Math.min(1,center+spread)].map(x=>(100*x).toFixed(1)+'%').join('–')
+}
 function evaluate(rows){
  const seen=new Set(), values=[]
  const sums={calls:[0,0],cost:[0,0]},missing=new Set()
  const savings=[]
+ let gained=0,lost=0,absolute=0
  let paired=0,timeouts=0,absent=0,zero=0
  let before=0,after=0,first=0
  for(const r of rows){
@@ -55,6 +64,9 @@ function evaluate(rows){
    }
   }
   if(a.success&&b.success)paired++
+  if(!a.success&&b.success)gained++
+  if(a.success&&!b.success)lost++
+  if(a.calls===0&&b.calls!=null)absolute+=b.calls
   timeouts+=Number(a.elapsed===900000)+Number(b.elapsed===900000)
   if(a.calls==null||b.calls==null)absent++
   else if(a.calls===0)zero++
@@ -64,7 +76,7 @@ function evaluate(rows){
   values.push(a.ms&&b.ms?100*(a.ms-b.ms)/a.ms:null)
  }
  const n=values.length
- const summary=' · 양쪽 성공 '+paired+'쌍 · 시간 초과 '+timeouts+'건 · 호출 누락 '+absent+'쌍 · 기준 호출 0인 '+zero+'쌍'
+ const summary=' · 버전별 성공률 95% Wilson 구간 7 '+interval8(before,n)+' / 8 '+interval8(after,n)+' (차이의 구간은 아님) · 성공 전환 '+gained+'명 · 실패 전환 '+lost+'명 · 기준 호출 0인 쌍의 추가 호출 합 '+absolute+'회 · 양쪽 성공 '+paired+'쌍 · 시간 초과 '+timeouts+'건 · 호출 누락 '+absent+'쌍 · 기준 호출 0인 '+zero+'쌍'
  savings.sort((x,y)=>x-y)
  if(values.includes(null)||before!==n||after!==n)return {n,status:'미완료 또는 개입 0초 포함 · 비율 보류 · 성공 인원 '+before+' → '+after+'명'+summary}
  if(n<5||Math.abs(2*first-n)>1)return {n,status:'판정 보류 · 최소 5명과 균형 있는 순서 필요'+summary}
@@ -151,8 +163,10 @@ el('input').onchange=async()=>{
    seen.add(row.id)
    rows.push(row)
   }
+  const dropped=el('dropouts').value
+  if(!el('dropouts').validity.valid)throw Error()
   const r=evaluate(rows)
-  el('report').textContent=r.n+'명 · '+r.status+(r.median===undefined?'':' · 해당 표본의 개입 시간 변화율 중앙값(감소가 양수) '+r.median.toFixed(2)+'% · 성공 인원 '+r.before+' → '+r.after+'명')
+  el('report').textContent='미제출 이탈 '+(dropped===''?'미상':dropped+'명')+' · 제출 '+r.n+'명 · '+r.status+(r.median===undefined?'':' · 해당 표본의 개입 시간 변화율 중앙값(감소가 양수) '+r.median.toFixed(2)+'% · 성공 인원 '+r.before+' → '+r.after+'명')
   if(r.median!==undefined){
    const show=v=>v===null?'보류':v.toFixed(2)+'%'
    el('report').textContent+=' · 불필요 호출 감소율 중앙값 '+show(r.calls)+' / 합산 실비 감소율 '+show(r.cost)
