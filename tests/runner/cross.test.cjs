@@ -126,6 +126,10 @@ test('Codex session: the review is cross-checked by claude-cli; the secret never
   const h = st.history[st.history.length - 1]
   assert.equal(h.review, 'cross')
   assert.equal(h.votes[1].reviewer, 'claude-cli')
+  const summarize = () => require(path.join(RUNNER,'api.cjs')).cross.summary(dir,'m',st)[0].status
+  assert.equal(summarize(), 'partial') // intentionally masked fixture, no immediate invalidation
+  fs.appendFileSync(path.join(dir,'src','slug.js'),'\n// edit after review\n')
+  assert.equal(summarize(), 'stale')
   const c = acx(dir, ['calls', 'm'], env)
   assert.equal(c.code, 0, c.stderr)
   assert.equal(c.json.ledger.ok, true)
