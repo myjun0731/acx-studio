@@ -1,5 +1,6 @@
 import {latest8} from './idle8.ts'
 import {dashboard8} from './recovery8.ts'
+import {lab8} from './lab8.ts'
 import {audience} from './customer8.ts'
 import {diff8} from './delta8.ts'
 import {tenantProjects} from './portfolio.ts'
@@ -118,6 +119,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const previews=new Map<string,{id:string,token:string,digest:string,commit:string|null,until:number,ambiguous:boolean}>()
  let job:AbortController|undefined
  const relay=relayGate()
+ const lab=!remote&&process.env.ACX_ASSISTANT==='1'&&process.env.ACX_ISSUE_LAB_PIN?lab8(process.env.ACX_ISSUE_LAB_PIN):null
  const jobs=new Map<string,{id:string,expires:number}>()
  const projects=process.env.ACX_ASSISTANT==='1'?tenantProjects(root,registered(process.env.ACX_LOCAL_PROJECTS||'[]'),process.env.ACX_CUSTOMER_ROOTS):[]
  const reading=new Map<number,ReturnType<typeof queryProject>>()
@@ -180,6 +182,14 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    const denied=(action:string)=>{
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
+   }
+   if(url==='/v1/assistant/lab8'){
+    if(!lab||!owner||tls||remote||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('lab')
+    let raw=''
+    req.setEncoding('utf8')
+    for await(const c of req){raw+=c;if(raw.length>4096)return json({error:'크기 초과'},413)}
+    if(team.authenticate(req.headers.cookie,fingerprint)!==member||team.roleIn(member,workspaceId)!=='owner')return denied('lab')
+    try{return json(lab(member.id,JSON.parse(raw)))}catch{return json({error:'재인증, 최신 개정, 만료 또는 연결 상태 확인'},409)}
    }
    if(url==='/v1/assistant/vault'){
     if(!owner||tls||remote||process.platform!=='win32'||process.env.ACX_ASSISTANT!=='1'||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('vault')

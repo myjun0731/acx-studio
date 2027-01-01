@@ -1,5 +1,6 @@
 import {useState,useRef} from 'react'
 import {outline} from '../outline'
+import {Lab8} from './Lab8'
 import {Issue8} from './Issue8'
 import {ReviewBook} from './ReviewBook'
 import {Desk} from './Desk'
@@ -46,6 +47,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
    </details>
    <ReviewBook key={workspace} runs={runs}/>
    <Issue8 key={workspace}/>
+   <Lab8 key={'lab-'+workspace}/>
    {!run&&<p>목표 입력만으로 작업이 등록되지 않습니다.</p>}
    <Preferences scope={scope} change={v=>{change(v);permit(false)}}/>
    {mode&&<p>현재 선호 · {mode}</p>}
