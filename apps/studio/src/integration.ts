@@ -83,7 +83,7 @@ function perform(root:string,action:string,ids:string[],token:string,minimal:boo
   if(token!==head)throw Error('Review the candidate and confirm HEAD before running its tests')
   save({...record,passed:false})
   if(guard.check(candidate,suite==='default'?'node --test':'node --test '+suite).decision!=='allow')throw Error('Test command requires approval or was denied')
-  const env=minimal?childEnv():{...process.env}
+  const env:NodeJS.ProcessEnv=minimal?childEnv():{...process.env}
   delete env.NODE_TEST_CONTEXT
   delete env.NODE_OPTIONS
   const result=spawnSync(process.execPath,['--test','--test-reporter=tap',...(suite==='default'?[]:[suite])],{cwd:candidate,env,windowsHide:true,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024})
