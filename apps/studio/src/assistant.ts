@@ -2,8 +2,9 @@ export function restricted(text:string){
  return /말고|하지\s*마|금지|로컬|밖으로|보내지|내보내지|외부|["“”‘’]|공유|전송|업로드|반출|지시(?! 문서 기준$)|명령|local.only|offline|do not send|no network|private|password|secret|api.key|token|삭제|배포|고객|\b(send|upload|share|post|publish)\b/i.test(text.normalize('NFKC'))
 }
 export function canPlan(goal:string,decision:string,slug:string){
+ if(/어제|그거|취소|중단해|아니고/.test(goal.normalize('NFKC')))return false
  const r=triage(goal,slug)
- return !!slug&&!!goal.trim()&&r.mode!=='deny'&&(r.mode==='act'||!!decision.trim())&&
+ return !!slug&&!!goal.trim()&&r.mode!=='deny'&&(r.mode==='act'||!!decision.trim()||/^(?:실행\s*계획|오류\s*수정\s*방안)\s*(?:작성|정리)(?:해줘)?[.!?]*$/.test(goal.normalize('NFKC').trim()))&&
  !restricted(goal)&&!restricted(decision)&&triage(decision,slug).mode!=='deny'
 }
 // Classification is local advice, never an execution grant.

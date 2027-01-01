@@ -13,3 +13,15 @@ test('compatibility registry',()=>{
   }
  })
 })
+import {outline} from '../src/outline.ts'
+import {canPlan} from '../src/assistant.ts'
+test('target mismatch, correction and document intent',()=>{
+ const runs=['search','billing'].map(slug=>({slug,updatedAt:null}))
+ assert.deepEqual(outline('검색 쪽 로그인 안 돼','billing',runs).candidates,['search'])
+ assert.equal(outline('검색 말고 다른 거','search',runs).target,'')
+ assert.equal(canPlan('어제 하던 거 이어서 해','무관한 값','billing'),false)
+ for(const goal of ['실행 계획 작성해줘','오류 수정 방안 정리']){
+  assert.equal(outline(goal,'search',runs).mode,'draft')
+  assert.ok(canPlan(goal,'','search'))
+ }
+})
