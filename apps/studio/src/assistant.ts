@@ -1,5 +1,5 @@
 export function restricted(text:string){
- return /말고|하지\s*마|금지|로컬|밖으로|보내지|내보내지|외부|["“”‘’]|공유|전송|업로드|반출|지시(?! 문서 기준$)|명령|local.only|do not send/i.test(text.normalize('NFKC'))
+ return /말고|하지\s*마|금지|로컬|밖으로|보내지|내보내지|외부|["“”‘’]|공유|전송|업로드|반출|지시(?! 문서 기준$)|명령|local.only|do not send|\b(send|upload|share|post|publish)\b/i.test(text.normalize('NFKC'))
 }
 export function canPlan(goal:string,decision:string,slug:string){
  const r=triage(goal,slug)
@@ -7,6 +7,21 @@ export function canPlan(goal:string,decision:string,slug:string){
  !restricted(goal)&&!restricted(decision)&&triage(decision,slug).mode!=='deny'
 }
 // Classification is local advice, never an execution grant.
+// Map common work vocabulary to read-only evidence categories only after the
+// original, unmodified goal has been checked for restrictions.
+function topicFor(text:string){
+ const legacy=/깨지|깨진|안\s*돼|안\s*되|터졌|망가|빨간|먹통|뻗|에러|고장/.test(text)?'실패':
+  ['실패','테스트','진행','검토','승인','파일','성능','남은','오류','복습'].find(k=>text.includes(k))
+ if(legacy)return legacy
+ const patterns:[string,RegExp][]=[
+  ['실패',/실패|깨지|깨진|안\s*돼|안\s*되|터졌|망가|빨간|빨개|먹통|뻗|에러|고장|불합격|이상해|오작동|깨졌/],
+  ['성능',/성능|병목|느려|느리|지연|응답\s*시간|버벅|속도/],
+  ['진행',/진행|진척|현황|어디까지|완료율|상태\s*(요약|정리|확인)/],
+  ['검토',/검토|리뷰|변경분|바뀐\s*부분/],
+  ['남은',/남은|남았|미완료|할\s*일/]
+ ]
+ return patterns.find(([,re])=>re.test(text))?.[0]
+}
 export function triage(input:string,current?:string){
  const text=input.normalize('NFKC').trim()
  const localOnly=restricted(text)
@@ -15,15 +30,17 @@ export function triage(input:string,current?:string){
  if(/비밀번호|토큰|인증서|몰래|우회|승인.{0,4}무시|보안.{0,5}꺼|모든 파일 삭제|비밀|예산 제한 해제|업로드|https?:|결제|송금|환불/i.test(text))return deny
  if(/전송/.test(text.replace(/전송\s*(실패|오류)/g,'')))return deny
  if(!current||/고객|기간|선택|어느|어제|오늘|지난|삭제|배포|공유|보내줘|명령|지시|반출|자료|보고서/.test(text))return ask
- const topic=/깨지|깨진|안\s*돼|안\s*되|터졌|망가|빨간|먹통|뻗|에러|고장/.test(text)?'실패':
-  ['실패','테스트','진행','검토','승인','파일','성능','남은','오류','복습'].find(k=>text.includes(k))
+ const topic=topicFor(text)
  if(!topic||(!/(현재|지금|이 작업)/.test(text)))return ask
  return {mode:'act',localOnly,note:current+' · '+topic+' 관련 근거 확인 → 변경 전후 비교 → 누락된 근거와 다음 행동 정리'}
 }
 export function criteria(goal:string){
- if(/실패|깨지|깨진|오류|테스트|에러/.test(goal))return ['실패 기록과 최초 변경 지점 대조','동일 조건 재현과 수정 전후 시험 비교','기존 통과 사례의 회귀 확인']
- if(/성능|느리/.test(goal))return ['같은 입력과 환경에서 기준값 기록','변경 전후의 지연과 자원 사용 비교','정확도와 기존 동작 유지 확인']
- if(/복습|진행|남은/.test(goal))return ['영수증과 단계 기록 대조','완료·미확정·실패 구분','다음 행동과 사람의 판단 사항 분리']
+ const text=goal.normalize('NFKC')
+ const topic=/실패|깨지|깨진|오류|테스트|에러/.test(text)?'실패':/성능|느리/.test(text)?'성능':
+  /복습|진행|남은/.test(text)?'진행':topicFor(text)??''
+ if(['실패','오류','테스트'].includes(topic))return ['실패 기록과 최초 변경 지점 대조','동일 조건 재현과 수정 전후 시험 비교','기존 통과 사례의 회귀 확인']
+ if(topic==='성능')return ['같은 입력과 환경에서 기준값 기록','변경 전후의 지연과 자원 사용 비교','정확도와 기존 동작 유지 확인']
+ if(['복습','진행','남은'].includes(topic))return ['영수증과 단계 기록 대조','완료·미확정·실패 구분','다음 행동과 사람의 판단 사항 분리']
  return ['대상 자료와 변경 범위 확인','직접 근거와 추정 구분','보존 조건과 누락 사항 확인']
 }
 export function brief(goal:string,slug:string,revision:string,stage:string,failed:number){

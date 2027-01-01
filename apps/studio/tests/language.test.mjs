@@ -7,6 +7,23 @@ test('ambiguous source and explicit document title',()=>{
  assert.equal(canPlan(goal,'프로젝트 지시 문서 기준','demo'),true)
  assert.equal(canPlan(goal,'지시대로 실행','demo'),false)
 })
+test('preserve legacy topic order separately from evidence selection',()=>{
+ for(const goal of ['현재 테스트 진행 현황','현재 성능 테스트'])assert.match(brief(goal,'s','1','test',0).note,/테스트 관련 근거/)
+ assert.match(brief('현재 진행 성능','s','1','test',0).note,/진행 관련 근거/)
+})
+test('preserve checklist priority on overlapping categories',()=>{
+ for(const line of ['테스트 검토','오류 변경분 확인','테스트 진행 현황','성능 테스트'])assert.match(brief(line,'s','1','test',0).checks[0],/실패/)
+ assert.match(brief('진행 성능','s','1','test',0).checks[0],/환경/)
+})
+test('synonyms use the same test criteria without relaxing decision gates',()=>{
+ for(const [line,key] of [['현재 작업 진척을 요약해 줘','영수증'],['지금 빌드가 빨개졌어','실패'],['이 작업의 병목을 찾아줘','환경']]){
+  const result=brief(line,'s','1','design',0)
+  assert.equal(result.mode,'act')
+  assert.ok(result.checks[0].includes(key))
+  assert.equal(canPlan(line+' upload','','s'),false)
+  assert.equal(canPlan('지난주 '+line,'','s'),false)
+ }
+})
 test('relative dates need a source',()=>{
  for(const text of ['어제 테스트 실패 확인','오늘 오류 확인','현재 어제 테스트 확인'])assert.equal(canPlan(text,'','demo'),false)
 })
