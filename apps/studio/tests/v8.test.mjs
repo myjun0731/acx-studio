@@ -35,3 +35,19 @@ test('hold conflicting quantities and question-only repair',()=>{
  rows[3].output='READY\n수정 3건'
  assert.match(resultFile('succeeded',rows).warning,/출처/)
 })
+import {DatabaseSync} from 'node:sqlite'
+import {receipts} from '../src/receipts8.ts'
+test('reservations survive reopen, never store plaintext or repeat unknown',()=>{
+ const db=new DatabaseSync(':memory:')
+ const log=receipts(db)
+ log.reserve('first','design')
+ assert.throws(()=>receipts(db).reserve('first','design'))
+ assert.equal(log.summary('first')[0].state,'inflight')
+ log.receive('first','design','private')
+ assert.equal(log.read('first','design'),undefined)
+ log.reserve('second','summary')
+ log.closeUnknown('second')
+ assert.equal(log.summary('second')[0].state,'unknown')
+ assert.throws(()=>log.receive('first','design','again'))
+ db.close()
+})

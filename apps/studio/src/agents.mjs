@@ -73,6 +73,10 @@ if(!isMainThread){
   const result=await orchestrate(tasks,async(task,inputs,signal)=>{
     if(!live)return 'dry run'
     const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
+    if(process.env.ACX_STRICT_PUBLIC==='1'){
+      const {eligible}=await import('./profile.ts')
+      if(!eligible('공개',[{...task,prompt}],process.env.ACX_ANALYSIS_HOSTS??'codex,claude'))throw Error('Restricted host or data')
+    }
     if(prompt.length>24000)throw Error('Context limit')
     return new Promise((resolve,reject)=>{
       const worker=new Worker(new URL(import.meta.url),{workerData:{host:task.host,prompt,limit}})

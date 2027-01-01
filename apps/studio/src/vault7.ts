@@ -5,7 +5,7 @@ import path from 'node:path'
 import {jobFile} from './jobStore.ts'
 
 // Only browser-sealed payloads reach this boundary. No password is sent to the server.
-function protect(value:string,open:boolean){
+export function protect(value:string,open:boolean){
  if(process.platform!=='win32')throw Error('OS key store unavailable')
  const command=`$ErrorActionPreference="Stop"; Add-Type -AssemblyName System.Security; $b=[Convert]::FromBase64String([Console]::In.ReadToEnd()); [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::${open?'Unprotect':'Protect'}($b,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser))`
  return execFileSync(path.join(process.env.SystemRoot!,'System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',command],{input:value,encoding:'utf8',windowsHide:true,timeout:8000,stdio:['pipe','pipe','ignore']}).trim()

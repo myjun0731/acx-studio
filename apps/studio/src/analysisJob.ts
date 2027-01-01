@@ -8,6 +8,7 @@ import {orchestrate} from './orchestrate.ts'
 import {mask} from './devtools.ts'
 import {DatabaseSync} from 'node:sqlite'
 import {jobFile} from './jobStore.ts'
+import {receipts} from './receipts8.ts'
 import fs from 'node:fs'
 
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -26,6 +27,11 @@ export function checked(root:string,slug:string,raw:unknown){
 if(!isMainThread&&workerData?.analysisJob){
  const {root,slug,raw,id,flag}=workerData
  const {plan}=checked(root,slug,raw)
+ const journal=new DatabaseSync(jobFile(root,true))
+ try{
+ const log=receipts(journal)
+ const save=process.env.ACX_SAVE_PROTECTED==='1'
+ if(save&&process.platform!=='win32')throw Error('Protected storage unavailable')
  const controller=new AbortController()
  // Dispatch the pair as one authorized batch, then deliver both outputs in DAG order.
  const batch=new Map<string,string>()
@@ -71,26 +77,33 @@ if(!isMainThread&&workerData?.analysisJob){
    try{
     remaining-=2
     if(remaining<0)throw Error('Call limit')
+    for(const t of plan.tasks.slice(0,2))log.reserve(id,t.id)
     const pair=await api.state.analyze(root,slug,'pair','',id,plan)
     for(const i of [0,1])batch.set(plan.tasks[i].id,verified(pair[i]))
+    for(const [key,value] of batch)log.receive(id,key,value,save)
     return batch.get(task.id)!
    }catch(e){controller.abort();throw e}
   }
   if(remaining--<=0){controller.abort();throw Error('Call limit')}
+  log.reserve(id,task.id)
   const answer=verified(api.state.analyze(root,slug,task.host,prompt,id,plan))
   if(plan.delivery&&task.id==='summary'&&reconcile(dep('design'),dep('risks'))==='REVISE'&&verdict(answer)==='ACCEPT'){
+   log.receive(id,task.id,answer,false)
    return JSON.stringify({decision:'ASK',reason:'교정 요청과 승인 의견 충돌 · 근거 검토 필요'})
   }
+  log.receive(id,task.id,answer,save)
   if(plan.delivery&&task.id==='repair'&&needsAnswer(answer))waiting=true
   return answer
  },{concurrency:1,signal:controller.signal})
  parentPort!.postMessage({waiting,status:waiting?'waiting':result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
+ }finally{journal.close()}
 }
 
 export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal,authorize?:()=>boolean,review?:(p:import('./relay7.ts').Preview)=>Promise<boolean>){
  const publicOnly=authorize!==undefined
  authorize??=()=>true
- const {id}=checked(root,slug,raw)
+ if(process.env.ACX_SAVE_PROTECTED==='1'&&process.platform!=='win32')throw Error('Protected storage unavailable')
+ const {id,plan}=checked(root,slug,raw)
  if(id!==approval||signal.aborted)throw Error('승인 범위가 변경됐습니다.')
  if(!authorize())throw Error('권한 만료')
  const file=jobFile(root,true)
@@ -103,7 +116,12 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
   if(!inserted.changes){
    const row=db.prepare('SELECT status FROM jobs WHERE id=? AND slug=?').get(id,slug)
    if(!row)throw Error('작업 충돌')
-   return Promise.resolve({status:'기존 기록 · '+row.status+' · 재전송 없음 · 원장 확인 필요',replayed:true})
+   const log=receipts(db),steps=log.summary(id)
+   if(row.status==='done'&&process.env.ACX_SAVE_PROTECTED==='1'){
+    const answers=plan.tasks.filter(t=>steps.some(s=>s.step===t.id)).map(t=>({id:t.id,status:'succeeded',output:log.read(id,t.id)}))
+    if(answers.length&&answers.every(a=>a.output))return Promise.resolve({status:'succeeded',replayed:true,answers})
+   }
+   return Promise.resolve({steps,status:'기존 기록 · '+row.status+' · 재전송 없음 · 원장 확인 필요',replayed:true})
   }
  }finally{db.close()}
  const flag=new Int32Array(new SharedArrayBuffer(4))
@@ -129,7 +147,7 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
     if(jobFile(root,true)!==file)throw Error('Storage changed')
     const end=new DatabaseSync(file)
     const ok=code===0&&['succeeded','waiting'].includes(result?.status)
-    try{end.prepare('UPDATE jobs SET status=? WHERE id=?').run(ok?(result.waiting?'waiting':'done'):'unknown',id)}finally{end.close()}
+    try{receipts(end).closeUnknown(id);end.prepare('UPDATE jobs SET status=? WHERE id=?').run(ok?(result.waiting?'waiting':'done'):'unknown',id)}finally{end.close()}
     if(!ok)reject(Error('결과 미확정 · 호출 원장을 대조하세요.'))
     else resolve(result)
    }catch{reject(Error('저장 경로 확인 실패 · 미확정 원장을 확인하세요.'))}
