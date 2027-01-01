@@ -1,9 +1,15 @@
-import {jobFile} from '../src/jobStore.ts'
+import {jobFile,restrictedAcl} from '../src/jobStore.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+test('Windows DACL rejects broad writes and malformed entries',()=>{
+ assert.ok(restrictedAcl('D:AI(A;ID;FA;;;SY)(A;ID;0x1200a9;;;BU)(A;;FRFX;;;AU)'))
+ for(const sid of ['BU','AU','WD','S-1-1-0','S-1-5-11','S-1-5-32-545'])
+  for(const right of ['FA','FW','GW','0x1301bf','0x10000000','0x2'])assert.ok(!restrictedAcl('D:(A;;'+right+';;;'+sid+')'))
+ for(const x of ['','D:NO_ACCESS_CONTROL','D:(XA;;FA;;;WD)','D:()'])assert.ok(!restrictedAcl(x))
+})
 test('isolated analysis store rejects shared files and linked ancestors',t=>{
  const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'store6-')))
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
