@@ -25,7 +25,7 @@ function compact(items) {
   })
 }
 
-function send(root, st, o) {
+function prepare(root, st, o) {
   const chk = config.externalCheck(root, st, o.adapter)
   if (chk.sandboxed) throw new AcxError(`this step calls ${o.adapter} (another model): ${chk.missing[0]}. Nothing was recorded. Run the same acx command again outside the sandbox (ask the user to approve it once); do not change the sandbox settings`, 2)
   if (!chk.allowed) return { ok: false, reason: chk.missing[0], missing: chk.missing }
@@ -35,13 +35,49 @@ function send(root, st, o) {
     compact(prep.items).map((i, index) => `===== ${index + 1}. ${i.name} =====\n${i.text}`).join('\n\n') + '\n'
   const cap = st.config.policy.maxPromptBytes
   if (cap !== undefined && Buffer.byteLength(prompt) > cap) return { ok: false, reason: 'Prompt exceeds policy.maxPromptBytes; reduce scope before retrying' }
+  return { ok:true, prompt, prep, reservation:{ slug:o.slug, step:o.step, purpose:o.purpose, adapter:o.adapter, model:o.model, policy:st.config.policy, inputHash:ledger.sha(prompt), inputBytes:Buffer.byteLength(prompt), masked:prep.masked, excluded:prep.excluded } }
+}
+
+function send(root, st, o) {
+  const prepared = prepare(root, st, o)
+  if (!prepared.ok) return prepared
+  const { prompt, prep } = prepared
   let reserved
   try {
-    reserved = ledger.reserve(root, { slug: o.slug, step: o.step, purpose: o.purpose, adapter: o.adapter, model: o.model, policy: st.config.policy, inputHash: ledger.sha(prompt), inputBytes: Buffer.byteLength(prompt), masked: prep.masked, excluded: prep.excluded })
+    reserved = ledger.reserve(root, prepared.reservation)
   } catch (e) { return { ok: false, reason: e.message } }
   const started = Date.now()
   let r
-  try { r = adapters.call(o.adapter, { root, prompt, schema: o.schema, model: o.model, limit: st.config.policy.perCallUSD }, o.exec) } catch (e) { r = { ok: false, failure: 'PROCESS', detail: e.message } }
+  try { r = adapters.call(o.adapter, { root, prompt, isolated: o.purpose === 'supervised-analysis', schema: o.schema, model: o.model, limit: st.config.policy.perCallUSD }, o.exec) } catch (e) { r = { ok: false, failure: 'PROCESS', detail: e.message } }
+  return finish(root, st, o, prep, reserved, started, r)
+}
+
+function parallelCall(adapter, opts) {
+  const { Worker } = require('node:worker_threads')
+  return new Promise((resolve) => {
+    const failed = () => resolve({ ok:false, failure:'PROCESS' })
+    try {
+      const w = new Worker(require.resolve('./analysis-call.cjs'), { workerData:{adapter,opts}, execArgv:[] })
+      let result
+      w.once('message', value => { result = value })
+      w.once('error', () => { result = null })
+      w.once('exit', code => code === 0 && result ? resolve(result) : failed())
+    } catch { failed() }
+  })
+}
+
+async function sendPair(root, st, requests) {
+  const parts = requests.map(o => prepare(root, st, o))
+  if (parts.some(p => !p.ok)) throw Error('Pair policy refused')
+  const reservations = ledger.reservePair(root, parts.map(p => p.reservation))
+  const started = Date.now()
+  const replies = await Promise.all(requests.map((o,i) => parallelCall(o.adapter, {
+    root, isolated:true, prompt:parts[i].prompt, schema:o.schema, model:o.model, limit:st.config.policy.perCallUSD
+  })))
+  return replies.map((r,i) => finish(root, st, requests[i], parts[i].prep, reservations[i], started, r))
+}
+
+function finish(root, st, o, prep, reserved, started, r) {
   const text = r.ok ? JSON.stringify(r.content) : null
   const cost = costOf(st.config.policy, o.adapter, r)
   ledger.complete(root, reserved, { ok: r.ok, failure: r.failure, requestId: r.requestId, session: r.session, model: r.model, usd: cost.usd, usdSource: cost.source, outputHash: text ? ledger.sha(text) : null, metrics: r.metrics, durationMs: Date.now() - started })
@@ -62,4 +98,4 @@ function costOf(policy, adapter, r) {
   return { usd: null, source: null }
 }
 
-module.exports = { costOf, send, responseFile, compact }
+module.exports = { costOf, sendPair, send, responseFile, compact }

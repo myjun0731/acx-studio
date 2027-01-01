@@ -70,6 +70,7 @@ function claude(o, exec = spawnSync) {
   // prompt (B stage, 2026-12-17): --max-budget-usd only stops between turns, so the first turn must be small.
   const args = bin.prefix.concat(['-p', '--output-format', 'json', '--tools', '', '--strict-mcp-config', '--disable-slash-commands',
     '--no-session-persistence', '--system-prompt', SYSTEM, '--session-id', session, '--json-schema', JSON.stringify(o.schema)])
+  if (o.isolated) args.push('--setting-sources', 'local')
   if (o.model) args.push('--model', o.model)
   if (o.limit) args.push('--max-budget-usd', String(o.limit))
   const cwd = tmpdir()
@@ -98,6 +99,9 @@ function codex(o, exec = spawnSync) {
   const outFile = path.join(cwd, 'last.json')
   fs.writeFileSync(schemaFile, JSON.stringify(o.schema))
   const args = bin.prefix.concat(['exec', '--sandbox', 'read-only', '--ephemeral', '--skip-git-repo-check', '--cd', cwd, '--color', 'never', '--output-schema', schemaFile, '--json', '-o', outFile])
+  if (o.isolated) args.splice(bin.prefix.length + 1, 0, '--ignore-user-config', '--ignore-rules',
+    '-c', 'approvals_reviewer="auto_review"', '-c', 'features.shell_tool=false',
+    '-c', 'features.multi_agent=false', '-c', 'web_search="disabled"')
   if (o.model) args.push('-m', o.model)
   args.push('-')
   try {
