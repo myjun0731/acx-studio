@@ -38,7 +38,12 @@ for menu in re.findall(r"^const destinations=.*|^export const tools=.*|^const wi
         add('F02','menu',name,'dashboard')
 server = read(src/'server.ts')
 for route in 'session v1/team v1/capabilities v1/dev-tools v1/editor v1/runs v1/control/:slug v1/evidence/:slug v1/diagnostics v1/health v1/events v1/workspace v1/runs/:slug/artifacts/:kind v1/runs/:slug/inspect'.split():
-    if route.split('/')[-1] not in server and ':' not in route:
+    if ':slug' in route:
+        match = (r'/v1/(control|evidence)/' if route.startswith(('v1/control','v1/evidence'))
+                 else r'/v1/runs/([^/]+)/(?:artifacts/([a-z]+)|inspect)')
+        if match not in server.replace(r'\/','/'):
+            continue
+    elif "'/"+route+"'" not in server:
         continue
     add('F03','route','/'+route,'server/browser-control')
 for action in 'pause resume checkpoint approve verify recovery step continue bind reconcile'.split():

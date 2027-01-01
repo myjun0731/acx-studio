@@ -35,7 +35,12 @@ test('real local service',async t=>{
  fs.writeFileSync(path.join(root,'.sdlc','broken','state.json'),'{')
  await t.test('broken state isolated, supported host filtering',async()=>{
   const data=await (await get('runs')).json()
+  assert.equal(data.apiVersion,1)
   assert.equal(data.totals.broken,1)
+  assert.equal(data.runs.find(s=>s.slug==='broken').stage,null)
+  assert.equal((await get('control/demo')).status,200)
+  assert.equal((await get('evidence/demo')).status,200)
+  assert.equal((await (await get('capabilities')).json()).enabled,false)
   assert.equal(data.runs.find(s=>s.slug==='demo').stage,'test')
   const info=await (await get('workspace')).json()
   assert.ok(info.skills.some(s=>s.hosts.includes('codex')))
