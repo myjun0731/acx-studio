@@ -95,19 +95,24 @@ function History({slug,review}:{slug:string,review:(value:string)=>void}){
 }
 function Review({slug}:{slug:string}){
  const [rows,set]=useState<any[]>([])
+ const [check,show]=useState<any>()
  const [msg,say]=useState('로컬 개발 도구 권한이 필요합니다. 원장 확인은 실행 승인과 별개입니다.')
  async function inspect(){
-  set([]);say('검토 근거 확인 중…')
+  show(null);set([]);say('검토 근거 확인 중…')
   try{
-   const res=await fetch('/v1/assistant/review/'+encodeURIComponent(slug),{method:'POST',headers:{'X-Studio':'control'}})
+   const res=await fetch('/v1/assistant/review/'+encodeURIComponent(slug),{method:'POST',headers:{'X-Studio':'control','X-Evidence':'1'}})
    if(!res.ok)throw Error()
    const data=await res.json()
-   set(data);say(data.length?'조회 시점의 검토 범위입니다. 변경 후 다시 확인하세요.':'교차 검토 이력이 없습니다.')
+   show(data.check);set(data.rows??data);say((data.rows??data).length?'조회 시점의 검토 범위입니다. 변경 후 다시 확인하세요.':'교차 검토 이력이 없습니다.')
   }catch{say('미검증 · 개발 도구 권한과 Git 상태, 검토 기록을 확인하세요.')}
  }
  const labels:Record<string,string>={single:'단독',unverified:'미검증',stale:'변경 후 만료',partial:'일부 제외',disagree:'의견 불일치',issues:'수정 필요','ledger-confirmed':'원장 응답 확인'}
  return <details><summary>교차 검증 센터</summary>
   <button onClick={inspect}>검토 근거 대조</button><p>{msg}</p>
+  {check&&<section><h4>완료 조건별 시험 기록</h4>
+   <p>{check.issues.join(' · ')||'조회 시점에 기록이 연결되어 있습니다. 최신 변경과 시험 범위를 직접 확인하세요.'}</p>
+   {check.rows.map((a:any,i:number)=><p key={i}>{a.id} · 시험 {a.tests}건 · {a.linked?'연결됨':'확인 필요'}</p>)}
+  </section>}
   {rows.map((r,i)=><p key={i}><b>{labels[r.status]}</b> · {r.current}<br/>{r.host} 중요 지적 {Number.isInteger(r.session)?r.session:'미상'} · {r.peer} {r.verdict}</p>)}
  </details>
 }

@@ -1,4 +1,5 @@
 import {Worker as OperatorWorker} from 'node:worker_threads'
+import {evidence as reviewEvidence} from './evidence.ts'
 import {hostReport} from './hostReport.ts'
 import {checked,supervise,jobHistory} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
@@ -228,7 +229,14 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      safe(root,['.sdlc',slug,'run','calls',v.callId+'.json'])
     }
     safe(root,['.sdlc',slug,'01-analysis.md'])
-    return json(runnerApi.cross.summary(root,slug,st))
+    const rows=runnerApi.cross.summary(root,slug,st)
+     if(req.headers['x-evidence']==='1'){
+      let trace=null
+      try{trace=JSON.parse(read(safe(root,['.sdlc',slug,'trace.json'])))}catch{}
+      if(team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('review')
+      return json({rows,check:reviewEvidence(st,trace,rows)})
+     }
+     return json(rows)
    }
    const history=url.match(/^\/v1\/assistant\/history\/([\w-]+)$/)
    if(history&&req.method==='GET'){
