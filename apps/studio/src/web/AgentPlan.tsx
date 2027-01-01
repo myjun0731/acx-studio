@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 
+import {digest8,budget8,checkClaims} from '../facts8'
 import {sections,assemble8,checkpoint8} from '../sections8'
 import {delivery,formats,resultFile} from '../delivery'
 import {classes} from '../profile'
@@ -19,6 +20,9 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  const chunks=sections(long)
  const [slot,selectSlot]=useState(-1)
  const [answers,collect]=useState<Record<number,string>>({})
+ const [usd,price]=useState('')
+ const digest=digest8(long,answers,chunks.length)
+ const total=budget8(chunks.length,cap,usd)
  const assembled=assemble8(chunks,answers)
  const confirmPlain=()=>confirm('작업 '+(slug||'미선택')+'의 자료를 로컬 평문 파일로 저장할까요? 외부 전송은 없습니다. 저장 위치를 확인하세요.')
  const [scope,setScope]=useState('')
@@ -54,6 +58,12 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
    {chunks.map((chunk,i)=><button key={i} onClick={()=>{selectSlot(i);setScope(context);setRequest('부분 '+(i+1)+'/'+chunks.length+'\n'+chunk);d('')}}>부분 {i+1} / {chunks.length} 복사 {answers[i]?'· 기록됨':''}</button>)}
    {current>=0&&<label>부분 {current+1} 검토본<textarea maxLength={8000} value={answers[current]??''} onChange={e=>collect({...answers,[current]:e.target.value})}/></label>}
    <p>검토본 {Object.values(answers).filter(x=>x.trim()).length} / {chunks.length} · 모두 기록하면 순서대로 연결합니다. 사실과 표현의 일관성은 직접 검토하세요.</p>
+   {long&&<section><h4>부분별 핵심 문장과 위험 · 로컬 자동 발췌</h4>
+    <p>비어 있는 부분 {digest.missing} · 수치 대조 일치 {digest.checked} · 확인 필요 {digest.held}</p>
+    <p>원본과 검토본에 같은 기준일·항목·출처를 적으세요. 예시　1월 매출 = 2만원 [출처: 장부@3]</p>
+    <pre>{digest.items.join('\n')}</pre>
+    <label>호출당 상한 USD <input value={usd} inputMode="decimal" onChange={e=>price(e.target.value)}/></label>
+    <p>{total?'각 부분에 현재 호출 상한 적용 시 최대 '+total.calls+'회 · USD '+total.usd:'계획별 예상 상한 미입력'} · 실제 청구는 원장에서 확인</p></section>}
    {assembled&&<a onClick={e=>{if(!confirmPlain())e.preventDefault()}} download="combined.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(assembled)}>연결본 저장 · 평문</a>}
    {long&&slug&&<button onClick={()=>{
     if(!confirmPlain())return
@@ -92,13 +102,13 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
    <p>{warning||'읽기 전용 분석 · 각 작업의 모든 선행 결과가 해당 호스트에 전달됩니다.'}</p>
    {plan&&<><ol>{(JSON.parse(download).payload??JSON.parse(plan)).tasks.map((t:any)=><li key={t.id}>{t.dependsOn.join(' + ')||'시작'} → {t.id} · {t.host} · {t.role}<p>{t.prompt}</p></li>)}</ol>
     <button onClick={async()=>{const p=JSON.parse(download).payload??JSON.parse(plan);const result=await orchestrate(p.tasks,async()=> 'dry run',{concurrency:p.concurrency});if(result.status==='succeeded')d(download)}}>전송 없이 모의 실행</button>
-    {dry===download&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit retain={current>=0?retain:undefined} deliver={!!format} key={slug+download} slug={slug} plan={download}/>}</>}</>}
+    {dry===download&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit source={request} retain={current>=0?retain:undefined} deliver={!!format} key={slug+download} slug={slug} plan={download}/>}</>}</>}
   </div>}
   {plan&&request.trim()&&(format||role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(download)}>계획 내려받기</a>}
   {adaptive?<p>감독형 전용 · 터미널에서 node apps/studio/src/agents.mjs plan.json --supervised 작업명 으로 검토하고 승인 ID를 마지막에 추가해 실행하세요.</p>:<p><code>node apps/studio/src/agents.mjs plan.json</code>으로 점검 후 실제 전송하려면 <code>--send</code>를 추가하세요. 구독 사용량이 소모됩니다.</p>}
  </details>
 }
-function Submit({slug,plan,deliver,retain}:{retain?:(text:string)=>void,slug:string,plan:string,deliver:boolean}){
+function Submit({slug,plan,deliver,retain,source}:{source:string,retain?:(text:string)=>void,slug:string,plan:string,deliver:boolean}){
  const [file,save]=useState<ReturnType<typeof resultFile>>()
  const [classification,classify]=useState<string>('미분류')
  const [info,set]=useState<any>()
@@ -147,6 +157,7 @@ function Submit({slug,plan,deliver,retain}:{retain?:(text:string)=>void,slug:str
  {[true,false].map(ok=><button key={String(ok)} onClick={()=>relay('relay',ok).then(()=>preview(null)).catch(()=>say('승인 만료 또는 변경'))}>{ok?'이번 전송만 승인':'공유 거절'}</button>)}</section>}
  {busy&&<button onClick={()=>action('stop')}>후속 호출 중지</button>}
  {file&&retain&&<button onClick={()=>retain(file.text)}>선택한 부분 검토본으로 기록</button>}
+ {file&&<p>요청 원문과 대조 · 수치 확인 필요 {checkClaims(source,file.text).held}줄 · 형식 외 사실은 직접 확인하세요.</p>}
  {file&&<a download="deliverable.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(file.text)}>{file.label} {file.warning} · 평문 저장</a>}
  <p style={{whiteSpace:'pre-wrap'}}>{message}</p></div>
 }
