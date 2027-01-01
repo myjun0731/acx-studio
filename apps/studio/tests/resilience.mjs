@@ -107,7 +107,9 @@ function deadPid() {
   return r.pid
 }
 
-const BENIGN = /state writer busy|review conflict|outcome unknown|operation conflict/
+// A late contender may reach preview after the winner has advanced the stage.
+const reviewConflict = /review (?:stage )?conflict/
+const BENIGN = /state writer busy|outcome unknown|operation conflict/
 
 async function cycle(n, o, stats) {
   const dir = repo()
@@ -122,15 +124,16 @@ async function cycle(n, o, stats) {
     const race = await Promise.all(ids.map(id => acxAsync(dir, approveArgs('analysis', tokenA, id), {timeoutMs: o.timeoutMs})))
     for (const r of race) {
       assert.equal(r.killed, false, 'writer timed out')
-      assert.ok(r.code === 0 || (r.code === 2 && BENIGN.test(r.stderr)), `unexpected writer outcome ${r.code}: ${r.stderr}`)
+      assert.ok(r.code === 0 || (r.code === 2 && (BENIGN.test(r.stderr) || reviewConflict.test(r.stderr))), `unexpected writer outcome ${r.code}: ${r.stderr}`)
     }
     const fresh = race.filter(r => r.code === 0 && !r.json.replayed)
     assert.equal(fresh.length, 1, `exactly one writer commits (got ${fresh.length})`)
     stats.busy += race.filter(r => /busy/.test(r.stderr)).length
-    stats.conflicts += race.filter(r => /review conflict/.test(r.stderr)).length
+    stats.conflicts += race.filter(r => reviewConflict.test(r.stderr)).length
     stats.replays += race.filter(r => r.code === 0 && r.json.replayed).length
     assert.equal(fs.existsSync(lockFile(dir)), false, 'no writer lock left after the race')
     assert.equal(approvals(dir, 'analysis').length, 1)
+    assert.equal(readState(dir).stage, 'design')
     const winner = ids[race.indexOf(fresh[0])]
 
     // 2a. Stale lock from a dead process blocks writes without touching state.
