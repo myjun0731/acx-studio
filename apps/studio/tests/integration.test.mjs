@@ -24,7 +24,7 @@ function setup(t,conflict=false,fail=false){
   git('commit','-qm',id)
  }
  git('switch','-q','main')
- return {run:(action,token)=>integrate(root,action,['a','b'],token),git}
+ return {root,run:(action,token)=>integrate(root,action,['a','b'],token),git}
 }
 test('parallel integration requires clean candidate, passing tests and exact approval',t=>{
  const {run,git}=setup(t)
@@ -71,4 +71,12 @@ test('explicit test-files handles host workflows, preserves failure gate and inv
  assert.throws(()=>run('merge',approval),/approval/)
  const bad=setup(t,false,true).run
  assert.throws(()=>bad('test-files',bad('prepare').head),/Tests failed/)
+})
+test('integration lock recovery never steals a live or changed lock',t=>{
+ const {root,run}=setup(t)
+ const lock=path.join(root,'.git','acx-integration.lock')
+ fs.writeFileSync(lock,String(process.pid))
+ const {confirmation}=run('inspect-lock')
+ assert.throws(()=>run('recover-lock',confirmation),/Live/)
+ assert.throws(()=>run('prepare'),/EEXIST/)
 })

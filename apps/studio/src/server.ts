@@ -150,7 +150,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
    }
    if(url==='/v1/assistant/integrate'){
-    if(!owner||tls||!tools||!supervisor.log||process.env.ACX_TRUSTED_INTEGRATION!=='1'||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('integration')
+    if(!owner||tls||!enabled||!editor||!tools||!supervisor.log||process.env.ACX_TRUSTED_INTEGRATION!=='1'||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('integration')
     let raw=''
     req.setEncoding('utf8')
     for await(const chunk of req){raw+=chunk;if(raw.length>2048)return json({error:'한도'},413)}

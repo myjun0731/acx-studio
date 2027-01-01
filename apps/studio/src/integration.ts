@@ -20,6 +20,25 @@ function clean(dir:string,includeIgnored=false){
 export function integrate(root:string,action:string,ids:string[],token='',minimal=false){
  const common=fs.realpathSync(git(root,'rev-parse','--path-format=absolute','--git-common-dir'))
  const lock=path.join(common,'acx-integration.lock')
+ if(action==='inspect-lock'||action==='recover-lock'){
+  const stat=fs.lstatSync(lock)
+  if(!stat.isFile()||stat.nlink!==1||stat.size>20)throw Error('Invalid integration lock')
+  const pid=Number(fs.readFileSync(lock,'utf8'))
+  if(!Number.isSafeInteger(pid)||pid<=0)throw Error('Invalid owner')
+  const confirmation=digest([common,pid,stat.ino,stat.birthtimeMs])
+  let gone=false
+  try{process.kill(pid,0)}catch(e:any){gone=e.code==='ESRCH'}
+  if(action==='inspect-lock')return {pid,gone,confirmation}
+  if(!gone||confirmation!==token)throw Error('Live or changed integration owner')
+  const claim=lock+'.recovery'
+  fs.writeFileSync(claim,String(process.pid),{flag:'wx',mode:0o600})
+  try{
+   const current=fs.lstatSync(lock)
+   if(current.ino!==stat.ino||current.birthtimeMs!==stat.birthtimeMs||fs.readFileSync(lock,'utf8')!==String(pid))throw Error('Lock changed')
+   fs.unlinkSync(lock)
+   return {recovered:true}
+  }finally{fs.unlinkSync(claim)}
+ }
  fs.writeFileSync(lock,String(process.pid),{flag:'wx',mode:0o600})
  try{return perform(root,action,ids,token,minimal)}
  finally{fs.unlinkSync(lock)}
