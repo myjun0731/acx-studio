@@ -1,6 +1,6 @@
 # ACX Studio
 
-**7.0.0** · Windows · Node.js 24 · Git
+**8.0.0 개발 후보** · [검증 범위와 제약](docs/studio-8-candidate.md) · Windows · Node.js 24 · Git
 
 Claude Code와 Codex가 함께 쓰는 로컬 개발 환경입니다. 저장소별 요구사항, 설계, 작업, 테스트 증거와 에이전트 인계를 한 화면에서 확인할 수 있습니다.
 

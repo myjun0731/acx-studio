@@ -122,6 +122,15 @@ function runOf(root, slug, stages, record) {
     const hist = Array.isArray(st.history) ? st.history.filter((h) => h && typeof h === 'object') : []
     run.failedSteps = hist.filter(h => h.type === 'step' && (h.status === 'error' || h.gate === 'fail' ||
       h.recoveryConflict || h.failed?.length || ['review.exhausted', 'implement.blocked'].includes(h.transition))).length
+    if(process.env.ACX_REVIEW_HISTORY==='1'){
+      run.events = hist.slice(-64).map(h=>({
+        at:time(h.at),
+        kind:['approve','reject','rewind','step','start','handoff'].includes(h.type)?h.type:'other',
+        stage:['analysis','design','tasks','implement','review','test','done'].includes(h.step)?h.step:'other',
+        outcome:h.status==='error'||h.gate==='fail'||h.failed?.length||h.recoveryConflict?'error':h.status==='ok'||h.status==='success'?'ok':'recorded'
+      })).filter(e=>e.at)
+      run.truncated = hist.length>64
+    }
     const h = hist[hist.length - 1]
     if (h) {
       run.last = { type: clean(h.type, 20) || null, step: clean(h.step, 20) || null, status: clean(h.status, 20) || null, at: time(h.at) }

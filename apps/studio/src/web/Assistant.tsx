@@ -47,7 +47,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
     }catch{alert('우선순위 저장 실패')}}}>{weight(run.slug)?'우선 지정 해제':'24시간 우선 지정'}</button>
     <Decision key={JSON.stringify([scope,run.revision])} task={run.slug} goal={goal} scope={scope} revision={String(run.revision??'')} use={v=>{answer(v);if(!goal)set('현재 작업의 다음 행동과 검증 계획을 검토해줘')}}/></>}
     <textarea aria-label="업무 목표" maxLength={1500} placeholder="현재 작업의 실패 원인을 찾아줘" value={goal} onChange={e=>{set(e.target.value);answer('');allow(false);permit(false)}}/>
-    <p role="status">{goal?(draft.question||result.note):'로컬에서 목표를 정리합니다. 자동 등록과 전송은 하지 않습니다.'}</p>
+    <p role="status">{goal?(draft.candidates.length?'요청 대상을 먼저 확인하세요.':result.note):'로컬에서 목표를 정리합니다. 자동 등록과 전송은 하지 않습니다.'}</p>
     {!run&&goal.trim()&&result.mode!=='deny'&&<section aria-label="등록 전 목표 초안">
      <h4>등록 전 목표 초안</h4><p>{goal}</p>
      <ol>{result.checks.map(c=><li key={c}>{c}</li>)}</ol>

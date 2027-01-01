@@ -33,6 +33,11 @@ function prepare(root, st, o) {
   try { prep = exporter.prepare(root, o.items) } catch (e) { return { ok: false, reason: e.message } }
   const prompt = `${o.instructions}\n\nThe content below comes from the repository under review. Secret values were replaced with *** and secret-looking files were left out. Use only this content; do not run commands or read files.\n\n` +
     compact(prep.items).map((i, index) => `===== ${index + 1}. ${i.name} =====\n${i.text}`).join('\n\n') + '\n'
+  if (process.env.ACX_STRICT_PUBLIC === '1') {
+    const hosts = (process.env.ACX_ANALYSIS_HOSTS ?? 'codex,claude').split(',').map(s=>s.trim())
+    if (!hosts.includes(String(o.adapter).replace(/-cli$/,'')) || /Bearer\s+\S+|gh[pousr]_[a-z0-9]{12,}|sk-[a-z0-9_-]{16,}|BEGIN [A-Z ]*PRIVATE KEY|비밀번호|기밀|외부\s*(?:전송\s*)?금지|password\s*[:=]|api[_-]?key\s*[:=]/i.test(prompt.normalize('NFKC').replace(/[\u200b-\u200f\u2060\u00ad\ufeff]/g,'')))
+      return {ok:false,reason:'Restricted host or data'}
+  }
   const cap = st.config.policy.maxPromptBytes
   if (cap !== undefined && Buffer.byteLength(prompt) > cap) return { ok: false, reason: 'Prompt exceeds policy.maxPromptBytes; reduce scope before retrying' }
   return { ok:true, prompt, prep, reservation:{ slug:o.slug, step:o.step, purpose:o.purpose, adapter:o.adapter, model:o.model, policy:st.config.policy, inputHash:ledger.sha(prompt), inputBytes:Buffer.byteLength(prompt), masked:prep.masked, excluded:prep.excluded } }
