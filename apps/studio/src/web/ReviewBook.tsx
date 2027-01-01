@@ -3,8 +3,9 @@ import {forms,journal,lessons} from '../review7'
 import type {Run} from './workspaceData'
 export function ReviewBook({runs}:{runs:Run[]}){
  const [form,select]=useState(0),[idea,pick]=useState(0),[trial,set]=useState(false),[active,apply]=useState<number|null>(null)
- const report=journal(runs,form)
- return <details><summary>업무 복습과 교훈</summary>
+ const [open,show]=useState(false)
+ const report=open?journal(runs,form):''
+ return <details onToggle={e=>show(e.currentTarget.open)}><summary>업무 복습과 교훈</summary>
  <label>서식 <select value={form} onChange={e=>select(Number(e.target.value))}>{forms.map((f,i)=><option key={f} value={i}>{f}</option>)}</select></label>
  <p>작업 ID와 갱신 시각이 포함된 평문입니다. 저장 위치를 확인하세요.</p>
  <pre>{report}</pre>
