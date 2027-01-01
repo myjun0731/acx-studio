@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useState,useMemo} from 'react'
 
 import {digest8,budget8,checkClaims} from '../facts8'
 import {sections,assemble8,checkpoint8} from '../sections8'
@@ -21,7 +21,7 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  const [slot,selectSlot]=useState(-1)
  const [answers,collect]=useState<Record<number,string>>({})
  const [usd,price]=useState('')
- const digest=digest8(long,answers,chunks.length)
+ const digest=useMemo(()=>digest8(long,answers,chunks.length),[long,answers,chunks.length])
  const total=budget8(chunks.length,cap,usd)
  const assembled=assemble8(chunks,answers)
  const confirmPlain=()=>confirm('작업 '+(slug||'미선택')+'의 자료를 로컬 평문 파일로 저장할까요? 외부 전송은 없습니다. 저장 위치를 확인하세요.')

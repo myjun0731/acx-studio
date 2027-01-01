@@ -1,3 +1,4 @@
+import {quantities} from './facts8.ts'
 import {validateTasks} from './orchestrate.ts'
 export function unpack(input:any){
  if(input?.schema===undefined)return input
@@ -45,9 +46,9 @@ export function reconcile(a:string,b:string){
   return match&&match[2].trim()&&!/^(READY|REVISE|ASK)\s*$/m.test(match[2])?match[1]:'ASK'
  }
  // Differing quantitative claims require reconciliation by a person.
- const values=(s:string)=>s.normalize('NFKC').replace(/\[출처:[^\]]*\]/g,'').match(/[+-]?\d+(?:[,.]\d+)*\s*(?:만원|원|건|개|%|일|월|년|시|분|명|회)/g)?.map(v=>v.replace(/\s/g,'' )).sort()??[]
- const left=values(a),right=values(b)
- if(left.length&&right.length&&JSON.stringify(left)!==JSON.stringify(right))return 'ASK'
+ const left=quantities(a),right=quantities(b)
+ if(left.conflict||right.conflict||JSON.stringify(left.typed)!==JSON.stringify(right.typed))return 'ASK'
+ if(left.other.length&&right.other.length&&JSON.stringify(left.other)!==JSON.stringify(right.other))return 'ASK'
  const pair=[vote(a),vote(b)]
  return pair.includes('ASK')?'ASK':pair.includes('REVISE')?'REVISE':'READY'
 }

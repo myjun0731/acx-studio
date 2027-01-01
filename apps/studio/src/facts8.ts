@@ -14,24 +14,48 @@ function facts(text:string){
  }
  return rows
 }
-export function checkClaims(source:string,answer:string){
+export function quantities(text:string){
+ const typed:string[]=[],other:string[]=[]
+ const seen=new Map<string,string>()
+ let conflict=false
+ for(const line of text.normalize('NFKC').split(/\r?\n/)){
+  const [row]=facts(line)
+  if(row){
+   if(seen.has(row.key)&&seen.get(row.key)!==row.value)conflict=true
+   seen.set(row.key,row.value)
+   typed.push(JSON.stringify([row.key,row.value]))
+  }else{
+   const values=line.replace(/\[출처:[^\]]*\]/g,'').match(/[+-]?\d+(?:[,.]\d+)*\s*(?:만원|억원|원|밀리초|초|ms|건|개|%|일|월|년|시|분|명|회)/g)??[]
+   other.push(...values.map(v=>v.replace(/\s/g,'')))
+  }
+ }
+ return {conflict,typed:typed.sort(),other:other.sort()}
+}
+function references(source:string){
  const refs=new Map<string,Set<string>>()
  for(const r of facts(source)){
   const values=refs.get(r.key)??new Set<string>()
   values.add(r.value);refs.set(r.key,values)
  }
+ return refs
+}
+export function checkClaims(source:string,answer:string){
+ return compare(references(source),answer)
+}
+function compare(refs:Map<string,Set<string>>,answer:string){
  const parsed=facts(answer)
  const numeric=answer.normalize('NFKC').split(/\r?\n/).filter(s=>/\d/.test(s))
  const unmatched=parsed.filter(r=>refs.get(r.key)?.size!==1||!refs.get(r.key)?.has(r.value)).length
  return {checked:parsed.length-unmatched,held:unmatched+numeric.length-parsed.length}
 }
 export function digest8(source:string,answers:Record<number,string>,count:number){
+ const refs=references(source)
  const rows=Array.from({length:count},(_,i)=>answers[i]??'')
  const unique=new Set<string>(),items:string[]=[]
  let missing=0,held=0,checked=0
  rows.forEach((text,i)=>{
   if(!text.trim()){missing++;return}
-  const report=checkClaims(source,text)
+  const report=compare(refs,text)
   held+=report.held;checked+=report.checked
   const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
   const lead=lines.find(s=>!unique.has(s))
