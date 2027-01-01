@@ -1,0 +1,13 @@
+.acx-a{margin:12px 0;line-height:1.55}
+.acx-a button,.acx-a textarea,.acx-a select,.acx-a input{font:inherit;color:inherit;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:8px;background:transparent;padding:8px 12px;max-width:100%}
+.acx-a button{cursor:pointer;text-align:left}
+.acx-a button:hover,.acx-a button:focus-visible{background:#159c921c}
+.acx-a .acx-trigger{border-left:4px solid #169a91;font-weight:650}
+.acx-surface{margin-top:10px;padding:18px;border:1px solid #169a9166;border-radius:14px;background:linear-gradient(125deg,#169a9110,transparent)}
+.acx-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px}
+.acx-a h3{margin:4px 0 12px;overflow-wrap:anywhere}
+.acx-a textarea{width:100%;min-height:80px;box-sizing:border-box}
+.acx-list{display:grid;gap:6px;max-height:250px;overflow:auto;overflow-wrap:anywhere}
+.acx-a small{opacity:.82;letter-spacing:.03em}
+.acx-a summary{cursor:pointer;font-weight:600;padding:10px 0}
+.acx-a details{margin-top:12px;border-top:1px solid #169a9138;overflow-wrap:anywhere}

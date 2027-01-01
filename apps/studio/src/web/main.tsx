@@ -6,6 +6,7 @@ import {useSnapshot,type Run} from './workspaceData';
 import { StrictMode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createRoot } from 'react-dom/client';
+import Assistant from './Assistant'
 import Tools from './Tools';
 import {lazy,Suspense} from 'react';
 const Editor=lazy(()=>import('./Editor'));
@@ -297,6 +298,7 @@ function App() {
         <main ref={mainRef} tabIndex={0} aria-label="프로젝트 작업 영역" className="main">
           <div className="dash-title"><div><span className="eyebrow">WORKSPACE</span><h2>프로젝트 현황 {c.metrics.length>0&&<button className="metric-toggle" aria-label="현황 지표 전환" aria-expanded={!collapsed} onClick={()=>collapse(!collapsed)}>{collapsed?'펼치기 ＋':'접기 −'}</button>}</h2></div><NewRun/></div>
           {isOwner && <HealthPanel/>}
+          {isOwner&&<Assistant key={run?.slug} run={run} runs={data?.runs??[]} jump={jumpIssue} live={conn==='live'}/>} 
           <Attention runs={data?.runs??[]} jump={jumpIssue}/>
           {c.metrics.length>0 && data?.totals != null && typeof data.totals === 'object' && Object.keys(data.totals as object).length > 0 && (
             <div hidden={collapsed} className="totals">
