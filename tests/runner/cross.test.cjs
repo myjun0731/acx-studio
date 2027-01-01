@@ -288,7 +288,7 @@ test('a PATH without the claude program: the folder acx doctor --record stored i
 test('supervised CLI binds plan and prevents duplicate sends',()=>{
  const {dir,env,log}=atReview({reply:{answer:'ok'}})
  const file=path.join(dir,'.sdlc','m','plan.json')
- fs.writeFileSync(file,JSON.stringify({limit:1,tasks:[{id:'one',host:'claude',role:'review',prompt:'test',dependsOn:[]}]}))
+ fs.writeFileSync(file,JSON.stringify({limit:1,tasks:[{id:'one',host:'claude',role:'review',prompt:'test',dependsOn:[]},{id:'two',host:'codex',role:'review',prompt:'recheck',dependsOn:['one']}]}))
  const home=path.dirname(dir)
  const script=path.resolve(__dirname,'../../apps/studio/src/agents.mjs')
  const run=(...args)=>spawnSync(process.execPath,[script,file,'--supervised','m',...args],{cwd:dir,encoding:'utf8',timeout:60000,env:{...process.env,...env,HOME:home,USERPROFILE:home}})
@@ -300,5 +300,5 @@ test('supervised CLI binds plan and prevents duplicate sends',()=>{
  assert.equal(sent.status,0,sent.stderr)
  assert.equal(JSON.parse(sent.stdout).answers[0].output,'ok')
  assert.notEqual(run(id).status,0)
- assert.equal(loggedCalls(log).length,1)
+ assert.equal(loggedCalls(log).length,2)
 })

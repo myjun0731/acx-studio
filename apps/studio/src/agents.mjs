@@ -2,6 +2,7 @@
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
 import {spawnSync} from 'node:child_process'
 import {createRequire} from 'node:module'
+import path from 'node:path'
 import os from 'node:os'
 import fs from 'node:fs'
 import {orchestrate} from './orchestrate.ts'
@@ -28,7 +29,10 @@ if(!isMainThread){
   const controller=new AbortController()
   if(approval==='--supervised'){
     const {checked,supervise}=await import('./analysisJob.ts')
-    const root=fs.realpathSync(process.cwd()),slug=process.argv[4]
+    const git=spawnSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8',windowsHide:true})
+    if(git.status!==0)throw Error('Git project required')
+    const root=path.resolve(git.stdout.trimEnd()),slug=process.argv[4]
+    if(path.relative(fs.realpathSync.native(root),fs.realpathSync.native(process.cwd())))throw Error('Run at the project root')
     const raw=JSON.parse(fs.readFileSync(plan,'utf8'))
     const info=checked(root,slug,raw)
     if(!process.argv[5])console.log(JSON.stringify(info,null,2))
