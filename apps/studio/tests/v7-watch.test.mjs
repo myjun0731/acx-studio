@@ -21,5 +21,15 @@ test('lease fencing, stale owner, dedup, emergency stop and reset',()=>{
   assert.ok(!JSON.stringify(advise([r],3,[],0)).includes('SECRET'))
   assert.deepEqual(advise([r],2,['x'],0),[])
   assert.throws(()=>advise([r],4,[],0))
+  const snapshot=[{...r,revision:2}]
+  a.grant('x',2,100000,90005)
+  assert.ok(!a.run('a',snapshot,90006))
+  assert.ok(!b.run('b',[{...r,revision:3}],90006))
+  assert.ok(!b.run('b',snapshot,100000))
+  assert.ok(b.run('b',snapshot,90006))
+  assert.ok(!b.run('b',snapshot,90007))
+  assert.ok(!b.result().result.includes('SECRET'))
+  a.stop()
+  assert.equal(b.result(),undefined)
  }finally{db.close()}
 })

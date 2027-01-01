@@ -1,12 +1,27 @@
 import {createHash} from 'node:crypto'
 export function watcher(db){
  db.exec(`PRAGMA busy_timeout=3000;
+ CREATE TABLE IF NOT EXISTS watchGrant(id INTEGER PRIMARY KEY, slug TEXT, revision INTEGER, until INTEGER, result TEXT);
  CREATE TABLE IF NOT EXISTS watch7(id INTEGER PRIMARY KEY, owner TEXT, expires INTEGER, stopped INTEGER, last TEXT);
  INSERT OR IGNORE INTO watch7 VALUES(1,'',0,0,'')`)
  const status=()=>db.prepare('SELECT * FROM watch7 WHERE id=1').get()
  return {
   status,
-  stop:()=>db.exec("UPDATE watch7 SET owner='',expires=0,stopped=1"),
+  stop:()=>db.exec("BEGIN IMMEDIATE;UPDATE watch7 SET owner='',expires=0,stopped=1;DELETE FROM watchGrant;COMMIT"),
+  grant(slug,revision,until,now=Date.now()){
+   if(typeof slug!=='string'||!/^[a-z0-9][a-z0-9._-]{0,99}$/i.test(slug)||!Number.isSafeInteger(revision)||revision<1||!Number.isSafeInteger(until)||until<=now||until>now+86400000)throw Error('위임 범위 확인')
+   if(!db.prepare('INSERT INTO watchGrant SELECT 1,?,?,?,NULL FROM watch7 WHERE stopped=0').run(slug,revision,until).changes)throw Error('중지됨')
+  },
+  result:()=>db.prepare('SELECT * FROM watchGrant').get(),
+  revoke:()=>db.exec('DELETE FROM watchGrant'),
+  run(id,runs,now=Date.now()){
+   const g=this.result()
+   if(!g||g.result||g.until<=now)return false
+   const r=runs.find(r=>r.slug===g.slug)
+   if(!r||r.revision!==g.revision||r.problems.length)return false
+   const report=JSON.stringify({at:now,failures:Number(r.failedSteps)||0,analysis:!!r.documents?.analysis,design:!!r.documents?.design,trace:!!r.documents?.trace})
+   return db.prepare('UPDATE watchGrant SET result=? WHERE result IS NULL AND slug=? AND revision=? AND until=? AND until>? AND EXISTS(SELECT 1 FROM watch7 WHERE owner=? AND stopped=0 AND expires>?)').run(report,g.slug,g.revision,g.until,now,id,now).changes===1
+  },
   reset:()=>db.exec("UPDATE watch7 SET stopped=0 WHERE owner=''"),
   release:id=>db.prepare("UPDATE watch7 SET owner='',expires=0 WHERE owner=?").run(id),
   claim:(id,t)=>db.prepare('UPDATE watch7 SET owner=?,expires=? WHERE stopped=0 AND (expires<=? OR owner=?)').run(id,t+90000,t,id).changes===1,

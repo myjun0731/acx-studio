@@ -5,7 +5,7 @@ import {readSnapshot} from './observer.ts'
 import {jobFile} from './jobStore.ts'
 import {watcher,advise} from './watch7.mjs'
 const [action,mode='1',...exclude]=process.argv.slice(2)
-if(!['once','watch','stop','reset','status'].includes(action)||!['1','2','3'].includes(mode))throw Error('once|watch [1..3] [excluded slugs...] | stop | reset | status')
+if(!['once','watch','stop','reset','status','grant','revoke'].includes(action)||action!=='grant'&&!['1','2','3','4'].includes(mode)||mode==='4'&&exclude.length>0)throw Error('once|watch [1..4] [excluded slugs...] | grant slug | revoke | stop | reset | status')
 const root=fs.realpathSync(process.cwd())
 const db=new DatabaseSync(jobFile(root,true)),w=watcher(db),id=randomUUID()
 let timer
@@ -15,8 +15,12 @@ function tick(){
   if(!w.claim(id,Date.now()))throw Error('중지됨 또는 다른 관찰자 실행 중')
   const hour=new Date().getHours()
   if(action==='once'||hour>=8&&hour<21){
+   if(mode==='4'){
+    if(w.run(id,readSnapshot(root).runs))console.log(w.result().result)
+   }else{
    const data=advise(readSnapshot(root).runs,Number(mode),exclude,Date.now())
    if(w.publish(id,Date.now(),data))console.log(JSON.stringify(data))
+   }
   }
   if(action==='watch')timer=setTimeout(tick,30000)
   else finish()
@@ -27,7 +31,16 @@ if(['once','watch'].includes(action)){
  process.once('SIGTERM',()=>{finish();process.exit()})
  tick()
 }else{
- if(action!=='status')w[action]()
- console.log(JSON.stringify(w.status()))
+ if(action==='grant'){
+  const row=readSnapshot(root).runs.find(r=>r.slug===mode)
+  if(!process.stdin.isTTY||!row?.revision||row.problems.length)throw Error('직접 승인과 유효한 작업 필요')
+  const tty=(await import('node:readline/promises')).createInterface({input:process.stdin,output:process.stdout})
+  try{
+   console.log(JSON.stringify({root,slug:mode,revision:row.revision}))
+   if(await tty.question('1시간 내 로컬 실패 수와 근거 문서 유무 1회 점검 위임 (YES) ')!=='YES')throw Error('취소')
+   w.grant(mode,row.revision,Date.now()+3600000)
+  }finally{tty.close()}
+ }else if(action!=='status')w[action]()
+ console.log(JSON.stringify({...w.status(),delegation:w.result()}))
  db.close()
 }
