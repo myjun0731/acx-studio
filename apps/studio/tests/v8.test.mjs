@@ -116,3 +116,18 @@ test('rotate active preference into isolated first record with new key',async()=
  assert.match(lessonIssue(Error('limit')),/32/)
  assert.match(lessonIssue(Error('duplicate')),/동시/)
 })
+import {agenda} from '../src/agenda8.ts'
+import {tenantProjects} from '../src/portfolio.ts'
+import path from 'node:path'
+test('customer allowlist and local agenda at 10k rows',()=>{
+ const [a,b,c]=['a','b','c'].map(s=>path.resolve(s))
+ assert.deepEqual(tenantProjects(a,[b,c],JSON.stringify({[a]:'x',[b]:'x',[c]:'y'})),[b])
+ assert.throws(()=>tenantProjects(a,[c],'{}'))
+ for(const n of [100,1000,10000]){
+  const rows=Array.from({length:n},(_,i)=>({slug:String(i),stage:i?'test':'done'}))
+  const tabs=agenda(rows,new Map([['1',{due:'2026-03-01'}],['2',{due:'2026-02-28'}]]),new Date(2026,2,1))
+  assert.equal(tabs['오늘'].length,1)
+  assert.equal(tabs['기한 초과'].length,1)
+  assert.equal(tabs['미완료'].length,n-1)
+ }
+})

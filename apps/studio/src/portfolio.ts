@@ -13,6 +13,14 @@ export function registered(value:string){
   return path.resolve(root)
  }))]
 }
+export function tenantProjects(root:string,projects:string[],config?:string){
+ if(config===undefined)return projects
+ const owners=JSON.parse(config)
+ if(!owners||typeof owners!=='object'||Array.isArray(owners))throw Error('Customer map required')
+ const owner=owners[path.resolve(root)]
+ if(typeof owner!=='string'||!owner.trim())throw Error('Current project has no customer')
+ return projects.filter(p=>owners[path.resolve(p)]===owner)
+}
 export function overview(root:string){
  if(path.relative(root,fs.realpathSync(root))||fs.lstatSync(root).isSymbolicLink())throw Error('Linked path')
  const {runs}=readSnapshot(root)

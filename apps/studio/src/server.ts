@@ -1,3 +1,4 @@
+import {tenantProjects} from './portfolio.ts'
 import {Worker as OperatorWorker} from 'node:worker_threads'
 import {evidence as reviewEvidence} from './evidence.ts'
 import {hostReport} from './hostReport.ts'
@@ -110,7 +111,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  let job:AbortController|undefined
  const relay=relayGate()
  const jobs=new Map<string,{id:string,expires:number}>()
- const projects=process.env.ACX_ASSISTANT==='1'?registered(process.env.ACX_LOCAL_PROJECTS||'[]'):[]
+ const projects=process.env.ACX_ASSISTANT==='1'?tenantProjects(root,registered(process.env.ACX_LOCAL_PROJECTS||'[]'),process.env.ACX_CUSTOMER_ROOTS):[]
  const reading=new Map<number,ReturnType<typeof queryProject>>()
  const metrics=createMetrics()
  const workspaceId=createHash('sha256').update(root).digest('hex')
