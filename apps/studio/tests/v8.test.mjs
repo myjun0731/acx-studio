@@ -167,3 +167,13 @@ test('protected answer stays scoped on Windows', {skip:process.platform!=='win32
  assert.throws(()=>log.read('id','other'))
  db.close()
 })
+import {assemble8,checkpoint8} from '../src/sections8.ts'
+test('manual checkpoint restoration checks scope and missing segments',()=>{
+ const text='x'.repeat(4000)
+ const raw=JSON.stringify({schema:'studio.sections/8',slug:'x',text,answers:['one','two']})
+ const value=checkpoint8(raw,'x')
+ assert.equal(assemble8(sections(text),value.answers),'one\n\ntwo')
+ assert.equal(assemble8(sections(text),{1:'two'}),'')
+ assert.throws(()=>checkpoint8(raw,'y'))
+ assert.throws(()=>checkpoint8(raw.replace(',"two"',''),'x'))
+})

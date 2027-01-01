@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 
-import {sections} from '../sections8'
+import {sections,assemble8,checkpoint8} from '../sections8'
 import {delivery,formats,resultFile} from '../delivery'
 import {classes} from '../profile'
 import {proposal,upgrade} from '../agentPolicy'
@@ -17,6 +17,17 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  const [request,setRequest]=useState(initial)
  const [long,write]=useState('')
  const chunks=sections(long)
+ const [slot,selectSlot]=useState(-1)
+ const [answers,collect]=useState<Record<number,string>>({})
+ const assembled=assemble8(chunks,answers)
+ const confirmPlain=()=>confirm('작업 '+(slug||'미선택')+'의 자료를 로컬 평문 파일로 저장할까요? 외부 전송은 없습니다. 저장 위치를 확인하세요.')
+ const [scope,setScope]=useState('')
+ const context=JSON.stringify([slug,format,long])
+ const current=scope===context?slot:-1
+ function retain(text:string){
+  if(current<0||!chunks[current]||!text.trim()||text.length>8000)return
+  collect(old=>({...old,[current]:text}))
+ }
  const [role,setRole]=useState('설계자')
  const [parallel,setParallel]=useState(true)
  const tasks=[
@@ -38,14 +49,36 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
   <p>역할은 분석 관점만 지정합니다. 추가 도구나 파일 권한은 부여되지 않습니다. 의견이 다르면 근거와 재현 결과를 대조하고 판단이 필요한 부분은 보류하세요.</p>
   <label><input type="checkbox" checked={!!format||parallel} disabled={!!format} onChange={e=>setParallel(e.target.checked)}/> {assistant?'Claude와 독립 검토':'Claude와 병렬 검토'}</label>
   {assistant&&<details><summary>긴 자료 분할 · 로컬</summary>
-   <textarea aria-label="긴 자료" maxLength={120000} value={long} onChange={e=>write(e.target.value)}/>
+   <textarea aria-label="긴 자료" maxLength={120000} value={long} onChange={e=>{write(e.target.value);collect({});selectSlot(-1);setRequest('');d('')}}/>
    <p>각 부분을 선택해 요청에 복사하세요. 승인과 비용은 계획별로 적용됩니다. 부분 간 근거와 누락을 직접 확인하세요.</p>
-   {chunks.map((chunk,i)=><button key={i} onClick={()=>{setRequest('부분 '+(i+1)+'/'+chunks.length+'\n'+chunk);d('')}}>부분 {i+1} / {chunks.length} 복사</button>)}
-   {long&&<a download="sections.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(chunks))}>분할 원본 저장 · 평문</a>}
+   {chunks.map((chunk,i)=><button key={i} onClick={()=>{selectSlot(i);setScope(context);setRequest('부분 '+(i+1)+'/'+chunks.length+'\n'+chunk);d('')}}>부분 {i+1} / {chunks.length} 복사 {answers[i]?'· 기록됨':''}</button>)}
+   {current>=0&&<label>부분 {current+1} 검토본<textarea maxLength={8000} value={answers[current]??''} onChange={e=>collect({...answers,[current]:e.target.value})}/></label>}
+   <p>검토본 {Object.values(answers).filter(x=>x.trim()).length} / {chunks.length} · 모두 기록하면 순서대로 연결합니다. 사실과 표현의 일관성은 직접 검토하세요.</p>
+   {assembled&&<a onClick={e=>{if(!confirmPlain())e.preventDefault()}} download="combined.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(assembled)}>연결본 저장 · 평문</a>}
+   {long&&slug&&<button onClick={()=>{
+    if(!confirmPlain())return
+    const value=JSON.stringify({schema:'studio.sections/8',slug,text:long,answers:chunks.map((_,i)=>answers[i]??'')})
+    const blob=new Blob([value])
+    if(blob.size>4000000)return alert('4MB 초과 · 검토본을 나눠 보관하세요.')
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(blob);a.download='sections-checkpoint.json';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   }}>이어쓰기 저장 · 평문</button>}
+   {slug&&<label>이어쓰기 복원<input type="file" accept=".json" onChange={async e=>{
+    const f=e.target.files?.[0];e.target.value=''
+    if(!f)return
+    try{
+     if(f.size>4000000)throw Error()
+     const prior=checkpoint8(await f.text(),slug)
+     if(!confirm('작업 '+slug+'의 현재 분할 원본과 검토본을 교체할까요? 출처와 프로젝트를 직접 확인하세요.'))return
+     write(prior.text);collect(prior.answers);selectSlot(-1);setRequest('');d('')
+    }catch{alert('복원 파일의 작업 ID, 크기와 형식을 확인하세요.')}
+   }}/></label>}
+   {long&&<a onClick={e=>{if(!confirmPlain())e.preventDefault()}} download="sections.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(chunks))}>분할 원본 저장 · 평문</a>}
   </details>}
-  <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>setRequest(e.target.value)}/></label></p>
+  <p><label>검토 요청 <textarea maxLength={4000} value={request} onChange={e=>{selectSlot(-1);setRequest(e.target.value)}}/></label></p>
   {assistant&&<div className="acx-a">
-   <label>목표 결과물 <select value={format} onChange={e=>{choose(e.target.value);d('');if(e.target.value){c(true);a(true);pair(false);setParallel(true);adapt(true);structure(true);b(Math.max(4,cap||0))}}}><option value="">일반 분석</option>{formats.map(f=><option key={f}>{f}</option>)}</select></label>
+   <label>목표 결과물 <select value={format} onChange={e=>{choose(e.target.value);collect({});selectSlot(-1);d('');if(e.target.value){c(true);a(true);pair(false);setParallel(true);adapt(true);structure(true);b(Math.max(4,cap||0))}}}><option value="">일반 분석</option>{formats.map(f=><option key={f}>{f}</option>)}</select></label>
    {format&&<p>초안 → 독립 검토 → 종합 → 필요시 한 번 수정합니다. 첫 두 의견 중 질문이나 형식 오류가 있으면 종합 전 보류합니다. 교정 요청과 종합 승인이 충돌하면 보류합니다. 내용의 사실 여부는 직접 확인하세요. 파일 변경이나 발송은 하지 않습니다.</p>}
    <fieldset disabled={!!format}>
    <label><input type="checkbox" checked={codex} onChange={e=>c(e.target.checked)}/> Codex</label>
@@ -59,13 +92,13 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
    <p>{warning||'읽기 전용 분석 · 각 작업의 모든 선행 결과가 해당 호스트에 전달됩니다.'}</p>
    {plan&&<><ol>{(JSON.parse(download).payload??JSON.parse(plan)).tasks.map((t:any)=><li key={t.id}>{t.dependsOn.join(' + ')||'시작'} → {t.id} · {t.host} · {t.role}<p>{t.prompt}</p></li>)}</ol>
     <button onClick={async()=>{const p=JSON.parse(download).payload??JSON.parse(plan);const result=await orchestrate(p.tasks,async()=> 'dry run',{concurrency:p.concurrency});if(result.status==='succeeded')d(download)}}>전송 없이 모의 실행</button>
-    {dry===download&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit deliver={!!format} key={slug+download} slug={slug} plan={download}/>}</>}</>}
+    {dry===download&&<><p>모의 실행 통과 · 외부 전송 0건</p>{slug&&<Submit retain={current>=0?retain:undefined} deliver={!!format} key={slug+download} slug={slug} plan={download}/>}</>}</>}
   </div>}
   {plan&&request.trim()&&(format||role.trim()||!codex)&&<a download="plan.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(download)}>계획 내려받기</a>}
   {adaptive?<p>감독형 전용 · 터미널에서 node apps/studio/src/agents.mjs plan.json --supervised 작업명 으로 검토하고 승인 ID를 마지막에 추가해 실행하세요.</p>:<p><code>node apps/studio/src/agents.mjs plan.json</code>으로 점검 후 실제 전송하려면 <code>--send</code>를 추가하세요. 구독 사용량이 소모됩니다.</p>}
  </details>
 }
-function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
+function Submit({slug,plan,deliver,retain}:{retain?:(text:string)=>void,slug:string,plan:string,deliver:boolean}){
  const [file,save]=useState<ReturnType<typeof resultFile>>()
  const [classification,classify]=useState<string>('미분류')
  const [info,set]=useState<any>()
@@ -113,6 +146,7 @@ function Submit({slug,plan,deliver}:{slug:string,plan:string,deliver:boolean}){
  <pre style={{whiteSpace:'pre-wrap'}}>{pending.prompt}</pre>
  {[true,false].map(ok=><button key={String(ok)} onClick={()=>relay('relay',ok).then(()=>preview(null)).catch(()=>say('승인 만료 또는 변경'))}>{ok?'이번 전송만 승인':'공유 거절'}</button>)}</section>}
  {busy&&<button onClick={()=>action('stop')}>후속 호출 중지</button>}
+ {file&&retain&&<button onClick={()=>retain(file.text)}>선택한 부분 검토본으로 기록</button>}
  {file&&<a download="deliverable.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(file.text)}>{file.label} {file.warning} · 평문 저장</a>}
  <p style={{whiteSpace:'pre-wrap'}}>{message}</p></div>
 }
