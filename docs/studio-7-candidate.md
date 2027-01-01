@@ -2,7 +2,7 @@
 
 기존 런처와 6.0.0 설치를 유지한다. 실제 프로젝트를 열기 전에 별도 복사본으로 시험한다. Node 24 이상에서 apps/studio 아래 npm ci --ignore-scripts 후 npm run build를 실행한다.
 
-- launch.mjs --profile=assistant 는 로컬 브리핑을 연다. view, analysis, development, delegated의 권한 차이는 src/profile.ts에서 확인한다. analysis는 공개 자료로 확인한 감독형 분석에 사용한다. 감독형 분석은 선행 답변을 전송할 때마다 3분 이내에 직접 승인해야 한다. 비대화형 감독 CLI는 후속 공유를 거부한다. 기존 독립 CLI의 --send는 이 절차를 제공하지 않는다. 원문 전송이 허용되지 않으면 모의 실행에서 멈춘다.
+- launch.mjs --profile=assistant 는 로컬 브리핑을 연다. view, analysis, development, delegated의 권한 차이는 src/profile.ts에서 확인한다. analysis는 공개 자료로 확인한 감독형 분석에 사용한다. 대시보드와 대화형 감독 CLI는 선행 답변을 전송할 때마다 3분 이내에 직접 승인해야 한다. 새 스키마의 비대화형 감독 CLI는 후속 공유가 필요한 계획을 시작 전에 거부한다. 스키마 없는 기존 비대화형 감독 CLI는 자동 보완 계획을 포함해 승인한 계획의 선행 결과를 일괄 공유한다. 개별 승인을 강제하려면 미리보기에서는 작업명 뒤에, 실행에서는 승인 ID 뒤에 --review-each를 매번 지정한다. 기존 독립 CLI의 --send는 이 절차를 제공하지 않는다. 원문 전송이 허용되지 않으면 모의 실행에서 멈춘다.
 - Windows에서 판단 기억을 별도 암호화 파일로 보관한 뒤 같은 파일을 검증해야 PC에 저장할 수 있다. 복구 파일과 암호를 분리한다. 브라우저, PC 사본, 수동 파일은 각각 삭제해야 한다. 다른 기기에서는 원래 연결 이름과 같은 작업 및 개정으로 파일을 연다.
 - 프로젝트 루트에서 node <studio>/src/goals.mjs --draft 작업명 출력 JSON을 UTF-8로 저장한다. node <studio>/src/goals.mjs plan.json 으로 검토한 뒤 마지막 인수에 표시된 지문을 넣어 실행한다. 직접 YES가 필요하다. 단계, 실패 수, 추적 파일 유무만 확인한다. 모델 호출과 파일 변경은 기존 승인 절차를 사용한다.
 - node <studio>/src/watch.mjs once 2 는 한 번 추천한다. watch 3 작업명 은 해당 작업을 제외하고 오전 8시부터 오후 9시 전까지 30초마다 점검한다. 1은 관찰, 2는 추천, 3은 초안이다. 결과는 ID를 포함하므로 터미널을 보호한다. status로 상태를 보고 stop으로 중지한다. reset 후 직접 재실행한다. S4는 grant 작업명으로 직접 승인한 작업과 개정에서 한 시간 이내에 한 번 실패 건수와 근거 유무를 기록한다. watch 4 또는 once 4로 실행하고 status로 확인한다. revoke 또는 stop으로 회수한다. 이전 결과를 확인한 뒤 revoke해야 재위임할 수 있다.

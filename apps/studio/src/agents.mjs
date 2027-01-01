@@ -38,10 +38,21 @@ if(!isMainThread){
     const root=path.resolve(git.stdout.trimEnd()),slug=process.argv[4]
     if(path.relative(fs.realpathSync.native(root),fs.realpathSync.native(process.cwd())))throw Error('Run at the project root')
     const info=checked(root,slug,raw)
-    if(!process.argv[5])console.log(JSON.stringify(info,null,2))
+    // Existing versionless automation approved the entire plan, including dependency edges.
+    if(process.argv.length>7||process.argv.length===7&&(process.argv[6]!=='--review-each'||process.argv[5]==='--review-each'))throw Error('Unknown approval option')
+    const reviewEach=process.argv.slice(5).includes('--review-each')
+    const approvalId=process.argv[5]==='--review-each'?undefined:process.argv[5]
+    const legacyBatch=!('schema' in raw)&&!process.stdin.isTTY&&!reviewEach
+    const ticket=legacyBatch?info.id:'each-'+info.id
+    if(!approvalId)console.log(JSON.stringify({...info,id:ticket,transferApproval:legacyBatch?'legacy-plan':'each'},null,2))
     else{
+      if(approvalId!==ticket)throw Error('Approval or transfer mode mismatch')
+      if(!legacyBatch&&!process.stdin.isTTY&&info.plan.tasks.some(t=>t.dependsOn.length))
+       throw Error('Direct confirmation required for dependent transfers')
+      if(legacyBatch&&info.plan.tasks.some(t=>t.dependsOn.length))console.error('Legacy plan approval includes all dependency transfers')
       process.once('SIGINT',()=>controller.abort())
-      const result=await supervise(root,slug,raw,process.argv[5],controller.signal,undefined,async p=>{
+      const result=await supervise(root,slug,raw,info.id,controller.signal,undefined,async p=>{
+       if(legacyBatch)return !controller.signal.aborted
        if(!process.stdin.isTTY||controller.signal.aborted)return false
        const tty=(await import('node:readline/promises')).createInterface({input:process.stdin,output:process.stderr})
        tty.once('SIGINT',()=>controller.abort())
