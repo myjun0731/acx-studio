@@ -1,3 +1,4 @@
+import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
 import http from 'node:http'
 import https from 'node:https'
@@ -96,6 +97,8 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const team=localTeam({onAudit:supervisor.log?.audit})
  const clients=new Set<ReturnType<typeof snapshotSink>>()
  const previews=new Map<string,{id:string,token:string,digest:string,until:number,ambiguous:boolean}>()
+ const projects=process.env.ACX_ASSISTANT==='1'?registered(process.env.ACX_LOCAL_PROJECTS||'[]'):[]
+ const reading=new Map<number,ReturnType<typeof queryProject>>()
  const metrics=createMetrics()
  const workspaceId=createHash('sha256').update(root).digest('hex')
  let data:any,stop:(()=>void)|undefined
@@ -141,6 +144,17 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    const denied=(action:string)=>{
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
+   }
+   if(url.startsWith('/v1/assistant/projects')){
+    if(!owner||tls||req.method!=='GET'||req.headers['x-studio']!=='control')return denied('portfolio')
+    if(url==='/v1/assistant/projects')return json({count:projects.length})
+    const match=url.match(/^\/v1\/assistant\/projects\/(\d)$/)
+    const i=match?Number(match[1]):-1
+    if(!projects[i])return denied('portfolio')
+    if(!reading.has(i))reading.set(i,queryProject(projects[i]).finally(()=>reading.delete(i)))
+    const row=await reading.get(i)
+    if(team.authenticate(req.headers.cookie,fingerprint)!==member||team.roleIn(member,workspaceId)!=='owner')return denied('portfolio')
+    return json(row)
    }
    const review=url.match(/^\/v1\/assistant\/review\/([\w-]+)$/)
    if(review){

@@ -20,6 +20,7 @@ export default function Assistant({runs,run,jump,live}:{runs:Run[],run?:Run|null
      <b>{q.slug}</b> · {q.reason}<br/><small>{q.stage||'확인 필요'} · {q.updatedAt||'갱신 시각 미상'}</small></button>)}
      {!queue.length&&<p>현재 목록에 추가 확인 항목이 없습니다.</p>}</div></div>
    </div>
+   <Portfolio/>
    {run&&<Review slug={run.slug}/>}
    {run&&<History slug={run.slug}/>}
   </div>}
@@ -60,5 +61,29 @@ function Review({slug}:{slug:string}){
  return <details><summary>교차 검증 센터</summary>
   <button onClick={inspect}>검토 근거 대조</button><p>{msg}</p>
   {rows.map((r,i)=><p key={i}><b>{labels[r.status]}</b> · {r.current}<br/>{r.host} 중요 지적 {Number.isInteger(r.session)?r.session:'미상'} · {r.peer} {r.verdict}</p>)}
+ </details>
+}
+function Portfolio(){
+ const [rows,set]=useState<any[]>([])
+ const [msg,say]=useState('')
+ async function refresh(){
+  set([]);say('조회 중…')
+  async function load(extra=''){
+   const res=await fetch('/v1/assistant/projects'+extra,{headers:{'X-Studio':'control'},cache:'no-store'})
+   if(!res.ok)throw Error()
+   return res.json()
+  }
+  try{
+   const {count}=await load()
+   say(count?'조회 시점의 읽기 전용 요약':'등록된 프로젝트가 없습니다. 시작 시 ACX_LOCAL_PROJECTS에 신뢰하는 로컬 절대 경로의 JSON 배열을 지정하세요.')
+   await Promise.all(Array.from({length:count},async(_,i)=>{
+    const row=await load('/'+i).catch(()=>null)
+    set(prev=>[...prev,{i,row}])
+   }))
+  }catch{say('조회 권한을 확인하세요.')}
+ }
+ return <details onToggle={e=>{if(!e.currentTarget.open)set([])}}><summary>등록 프로젝트 현황</summary>
+  <button disabled={msg==='조회 중…'} onClick={refresh}>요약 조회</button><p>{msg}</p>
+  {rows.map(({row:r,i})=><p key={i}>{r?r.name+' · '+r.id.slice(0,8)+' · 진행 '+r.active+' / '+r.total+' · 문제 '+r.issues+' · '+r.at:'프로젝트 '+(i+1)+' · 연결 확인 필요'}</p>)}
  </details>
 }
