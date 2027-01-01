@@ -57,7 +57,6 @@ export function control(root:string,enabled:boolean,storage?:string){
  CREATE TABLE IF NOT EXISTS runs(slug TEXT PRIMARY KEY,plan TEXT,paused INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,slug TEXT,at TEXT,action TEXT,status TEXT,detail TEXT);
  CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY,slug TEXT,digest TEXT,status TEXT);
- CREATE TABLE IF NOT EXISTS request_context(id TEXT PRIMARY KEY REFERENCES receipts(id),created TEXT NOT NULL,action TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS leases(slug TEXT PRIMARY KEY,id TEXT,pid INTEGER);
  CREATE TABLE IF NOT EXISTS versions(id TEXT,slug TEXT,at TEXT,body TEXT,PRIMARY KEY(slug,id));
  DELETE FROM events WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');
@@ -115,7 +114,6 @@ export function control(root:string,enabled:boolean,storage?:string){
    ensure(action==='pause'||view(slug,read()).token===token,'동시 요청 충돌')
    if(owns)db.prepare('INSERT INTO leases VALUES(?,?,?)').run(slug,id,process.pid)
    db.prepare('INSERT INTO receipts VALUES(?,?,?,?)').run(id,slug,digest,'pending')
-   db.prepare('INSERT INTO request_context VALUES(?,?,?)').run(id,new Date().toISOString(),action)
    db.prepare('INSERT OR IGNORE INTO runs(slug) VALUES(?)').run(slug)
    db.exec('COMMIT')
   }catch(e){db.exec('ROLLBACK');throw e}

@@ -169,7 +169,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'Method'},405)
    }
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({...(owner&&process.env.ACX_ASSISTANT==='1'?{assistant:true}:{}),role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
    if(url==='/v1/dev-tools'){
     // Owner-only, local opt-in: the request names one fixed action and never a command.
     if(!owner||!tools)return denied('dev-tools')
