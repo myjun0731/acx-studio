@@ -63,11 +63,13 @@ function items(root, st) {
 
 // -> {mode: 'cross', vote, unresolvedHigh} | {mode: 'single', reason}
 function run(root, slug, st, adapter, o = {}) {
-  const r = external.send(root, st, { slug, step: 'review', purpose: 'cross-review', adapter, items: items(root, st), instructions: INSTRUCTIONS, schema: SCHEMA, exec: o.exec })
+  const scope = items(root, st)
+  const scopeHash = ledger.sha(JSON.stringify([st.baseRef, st.revision, scope]))
+  const r = external.send(root, st, { slug, step: 'review', purpose: 'cross-review', adapter, items: scope, instructions: INSTRUCTIONS, schema: SCHEMA, exec: o.exec })
   if (!r.ok) return { mode: 'single', reason: `cross review not possible: ${r.reason}`, callId: r.callId }
   const findings = Array.isArray(r.content.findings) ? r.content.findings : []
   const high = findings.filter((f) => f && (f.severity === 'critical' || f.severity === 'high')).length
-  const vote = { reviewer: adapter, family: adapters.FAMILY[adapter], callId: r.callId, verdict: r.content.verdict, unresolvedHigh: high, findings: findings.length, masked: r.masked, excluded: r.excluded.length, usd: r.usd }
+  const vote = { scopeHash, reviewer: adapter, family: adapters.FAMILY[adapter], callId: r.callId, verdict: r.content.verdict, unresolvedHigh: high, findings: findings.length, masked: r.masked, excluded: r.excluded.length, usd: r.usd }
   return { mode: 'cross', vote, unresolvedHigh: high }
 }
 
@@ -100,4 +102,26 @@ function verifyVotes(root, slug, st) {
   return out
 }
 
-module.exports = { run, items, verifyVotes, SCHEMA }
+// Compare the actual review input, not a role assignment. Never return source text.
+function summary(root, slug, st) {
+  if (st.dir !== '.sdlc/' + slug || !/^[a-f0-9]{40,64}$/.test(st.baseRef)) throw Error('Invalid scope')
+  const rows = st.history.filter(h => h.review)
+  if (!rows.length) return []
+  const checks = verifyVotes(root, slug, st)
+  const scope = items(root, st)
+  const current = ledger.sha(JSON.stringify([st.baseRef, st.revision, scope]))
+  return rows.map(h => {
+    const v = h.votes?.find(x => x.callId)
+    const verified = v && checks.some(c => c.callId === v.callId && c.status === 'cross')
+    const partial = v?.masked || v?.excluded || scope.some(i => /^(withheld|files left out)/.test(i.name))
+    const status = !v ? 'single' : !verified || !v.scopeHash ? 'unverified' :
+      v.scopeHash !== current ? 'stale' : partial ? 'partial' : h.disagreement ? 'disagree' :
+      v.verdict !== 'pass' || v.unresolvedHigh || h.verdictMismatch ? 'issues' : 'ledger-confirmed'
+    return { status, host: h.host === 'claude' ? 'Claude Code' : h.host === 'codex' ? 'Codex' : 'session',
+      peer: v?.reviewer === 'claude-cli' ? 'Claude Code' : v?.reviewer === 'codex-cli' ? 'Codex' : '—',
+      verdict: ['pass','fail'].includes(v?.verdict) ? v.verdict : 'unknown',
+      session: h.votes?.[0]?.unresolvedHigh, current: current.slice(0,12) }
+  })
+}
+
+module.exports = { summary, run, items, verifyVotes, SCHEMA }

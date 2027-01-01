@@ -20,5 +20,6 @@ module.exports = Object.freeze({
   usage: expose('usage', ['summarize']),
   guard: expose('guard', ['check']),
   adapters: expose('adapters', ['call']),
+  cross: expose('cross', ['summary']),
   external: expose('external', ['send'])
 })

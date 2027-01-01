@@ -5,6 +5,7 @@ import {TLSSocket} from 'node:tls'
 type Remote={origin:string,cert:Buffer,key:Buffer,ca:Buffer}
 import fs from 'node:fs'
 import path from 'node:path'
+import {api as runnerApi} from './runner.ts'
 import {identity} from './isolation.ts'
 import {createHash,randomUUID} from 'node:crypto'
 import {localTeam} from './team.ts'
@@ -140,6 +141,20 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    const denied=(action:string)=>{
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
+   }
+   const review=url.match(/^\/v1\/assistant\/review\/([\w-]+)$/)
+   if(review){
+    if(!owner||!tools||!supervisor.log||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('review')
+    const slug=review[1]
+    const st=JSON.parse(read(safe(root,['.sdlc',slug,'state.json'])))
+    if(!st.history?.some((h:any)=>h.review))return json([])
+    if(!(await tools.run('status')).ok)return json({error:'Git 상태 확인 필요'},409)
+    for(const h of st.history)for(const v of h.votes||[])if(v.callId){
+     if(!/^[a-zA-Z0-9_-]{1,120}$/.test(v.callId))return denied('review')
+     safe(root,['.sdlc',slug,'run','calls',v.callId+'.json'])
+    }
+    safe(root,['.sdlc',slug,'01-analysis.md'])
+    return json(runnerApi.cross.summary(root,slug,st))
    }
    const history=url.match(/^\/v1\/assistant\/history\/([\w-]+)$/)
    if(history&&req.method==='GET'){
