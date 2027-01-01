@@ -1,3 +1,8 @@
+.v7-desk{padding:14px 0;margin-bottom:14px;border-bottom:1px solid #169a9155;overflow-wrap:anywhere}
+.v7-desk nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.acx-a .v7-desk button[aria-pressed=true]{background:#09665e;color:white}
+.v7-desk header b{font-size:1.15rem}
+.acx-a :focus-visible{outline:3px solid #1ab6a8;outline-offset:2px}
 .acx-a{margin:12px 0;line-height:1.55}
 .acx-a button,.acx-a textarea,.acx-a select,.acx-a input{font:inherit;color:inherit;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:8px;background:transparent;padding:8px 12px;max-width:100%}
 .acx-a button{cursor:pointer;text-align:left}

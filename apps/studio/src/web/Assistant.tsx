@@ -1,4 +1,5 @@
 import {useState,useRef} from 'react'
+import {Desk} from './Desk'
 import AgentPlan from './AgentPlan'
 import {Preferences,preference} from './Preferences'
 import {Decision} from './Decision'
@@ -21,7 +22,8 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
  return <section className="acx-a">
   <button className="acx-trigger" aria-expanded={open} onClick={()=>show(!open)}>{open?'비서 접기':'업무 비서 열기'} · 확인할 작업 {queue.length}</button>
   {open&&<div className="acx-surface">
-   {!run&&<p>작업을 선택하세요. 목표 입력만으로 작업이 등록되지 않습니다.</p>}
+   <Desk runs={runs} jump={jump} live={live} agents={agents}/>
+   {!run&&<p>목표 입력만으로 작업이 등록되지 않습니다.</p>}
    <Preferences scope={scope} change={v=>{change(v);permit(false)}}/>
    {mode&&<p>현재 선호 · {mode}</p>}
    {live&&queue.length>0&&mode!=='다시 제안하지 않기'&&<p role="status">{mode==='먼저 물어보기'?'이 작업을 검토할까요?':'우선 확인 추천'} · {queue[0].slug} · {queue[0].reason}</p>}
@@ -35,6 +37,11 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
     <Decision key={JSON.stringify([scope,run.revision])} task={run.slug} goal={goal} scope={scope} revision={String(run.revision??'')} use={v=>{answer(v);if(!goal)set('현재 작업의 다음 행동과 검증 계획을 검토해줘')}}/></>}
     <textarea aria-label="업무 목표" maxLength={1500} placeholder="현재 작업의 실패 원인을 찾아줘" value={goal} onChange={e=>{set(e.target.value);permit(false)}}/>
     <p role="status">{goal?result.note:'로컬에서 목표를 정리합니다. 자동 등록과 전송은 하지 않습니다.'}</p>
+    {!run&&goal.trim()&&result.mode!=='deny'&&<section aria-label="등록 전 목표 초안">
+     <h4>등록 전 목표 초안</h4><p>{goal}</p>
+     <ol>{result.checks.map(c=><li key={c}>{c}</li>)}</ol>
+     <p>대상 작업과 자료를 먼저 정하세요. 이 초안은 현재 화면에서만 유지됩니다. 작업을 바꾸기 전에 필요한 내용을 복사하세요.</p>
+    </section>}
     {result.hint&&<p>{result.hint}</p>}
     {goal&&run&&<section aria-label="작업 명세 초안"><b>명세 초안 · 사람 확인 전</b><p>{result.source}</p><p>{result.scope}</p><p>완료 기준 · {result.acceptance}</p>
      {result.mode!=='deny'&&<details><summary>검증 계획과 복구 조건</summary>
