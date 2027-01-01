@@ -2,10 +2,10 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 export type Run = {
   documents?: Record<string,string|null>;
   slug: string;
-  stage: string;
+  stage: string | null;
   request: string;
   updatedAt: string | null;
-  revision: string | number;
+  revision: string | number | null;
   problems: string[];
   failedSteps: unknown;
   ledger: unknown;
@@ -24,7 +24,10 @@ export type DocKind = 'analysis' | 'design' | 'tasks' | 'trace';
 export type Conn = 'connecting' | 'live' | 'offline';
 
 function isSnapshot(v: unknown): v is Snapshot {
-  return !!v && typeof v === 'object' && Array.isArray((v as Snapshot).runs);
+  return !!v && typeof v === 'object' && Array.isArray((v as Snapshot).runs)
+    && (v as Snapshot).runs.every(r => r && typeof r.slug==='string'
+      && (r.stage===null || typeof r.stage==='string') && Array.isArray(r.problems)
+      && (r.revision===null || typeof r.revision==='number' || typeof r.revision==='string'));
 }
 
 /* ---------- data hooks ---------- */

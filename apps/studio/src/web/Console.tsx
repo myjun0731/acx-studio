@@ -21,7 +21,8 @@ const LABELS: Record<Action, string> = {
 };
 const ACTIONS = Object.keys(LABELS) as Action[];
 const DRAFT_KEY = "acx.flow.draft.v1";
-const APPROVAL_STAGES = new Set(["analysis", "design"]);
+import {approvals} from '../stages.ts';
+const APPROVAL_STAGES = new Set<string>(approvals);
 
 // 서버(control.ts) 오류 문구를 복구 안내 유형으로 분류한다. 새 동작은 없고 기존 버튼만 안내한다.
 function classify(msg: string): FeedbackKind {

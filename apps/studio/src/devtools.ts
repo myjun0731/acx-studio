@@ -6,7 +6,7 @@ import {privatePath} from './editor.ts'
 
 // Owner-only local developer tools. Every action maps to a fixed command line: the browser
 // chooses an action name, never a program, argument, path or environment value.
-const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/dashboard.cjs')
+const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').dashboard
 const win=process.platform==='win32'
 
 export const actions=['status','diff','test','diagnostics','help'] as const

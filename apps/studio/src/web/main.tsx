@@ -45,7 +45,8 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'tools', label: '도구' },
 ];
 
-const STAGES = ['analysis', 'design', 'implement', 'test', 'review', 'report', 'done'];
+import {timeline} from '../stages.ts';
+const STAGES: readonly string[] = timeline;
 const STAGE_LABEL: Record<string, string> = {
   intake: '접수',
   analysis: '분석',
@@ -278,7 +279,7 @@ function Sidebar(props: {
 
 /* ---------- overview ---------- */
 
-function Timeline({ stage }: { stage: string }) {
+function Timeline({ stage }: { stage: string | null }) {
   if (!stage) return <p className="bad">단계를 확인할 수 없습니다.</p>;
   const cur = stageIndex(stage);
   const list = cur < 0 && stage ? [...STAGES, stage] : STAGES;

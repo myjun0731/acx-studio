@@ -10,7 +10,7 @@ const require=createRequire(import.meta.url)
 const state=require('../../../plugins/sdlc/runner/lib/state.cjs')
 const {clean}=require('../../../plugins/sdlc/runner/lib/dashboard.cjs')
 const runner=path.resolve(import.meta.dirname,'../../../plugins/sdlc/runner/acx.cjs')
-const stages=['analysis','design','implement','test','review','report']
+import {executable as stages} from './stages.ts'
 const roles=['analyst','architect','developer','tester','reviewer','reporter']
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex')
 function ensure(condition:unknown,message:string):asserts condition{

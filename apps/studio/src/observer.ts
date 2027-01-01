@@ -25,7 +25,7 @@ export function readSnapshot(root:string){
    if(directory(dir))directory(path.join(dir,'run'))
   }
  }
- const {snapshot}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/dashboard.cjs')
+ const {snapshot}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').dashboard
  const result=snapshot(root)
  for(const run of result.runs){
   run.documents=Object.fromEntries(Object.entries(artifacts).map(([kind,name])=>{

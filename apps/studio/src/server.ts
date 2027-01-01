@@ -17,7 +17,7 @@ import {control} from './control.ts'
 import {devTools} from './devtools.ts'
 import {createMetrics} from './metrics.ts'
 
-const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/lib/dashboard.cjs')
+const {clean}=createRequire(import.meta.url)('../../../plugins/sdlc/runner/api.cjs').dashboard
 const dist=path.resolve(import.meta.dirname,'../dist')
 const artifacts:Record<string,string>={analysis:'01-analysis.md',design:'02-design.md',tasks:'02-tasks.json',trace:'trace.json',state:'state.json'}
 const slugPattern=/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/
