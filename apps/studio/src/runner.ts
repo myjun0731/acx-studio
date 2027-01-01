@@ -14,11 +14,12 @@ export function decode(status:number|null,out:string,command:string){
  if(status===api.exit.refused)throw new RunnerFailure('refused','실행 거절 · 입력, 승인 상태와 정책을 확인하세요')
  if(status!==0&&status!==3)throw new RunnerFailure('failed','실행 오류 · 마지막 기록과 복구 상태를 확인하세요')
  if(status===3&&!out.trim()&&command==='run')return {waiting:'session'}
- if(status===3&&!['run','resume','next'].includes(command))throw new RunnerFailure('invalid','대기 응답 확인 필요')
+ 
  let data
  try{data=JSON.parse(out)}catch{}
+ if(status===3&&data&&typeof data==='object'&&!Array.isArray(data)&&command!=='next'&&data.ok!==false&&(data.waiting||data.next?.call))return {...data,waiting:data.waiting||(data.next?.call==='approve'?'user':'session')}
  if(!data||typeof data!=='object'||Array.isArray(data)||
-    (command==='next'?typeof data.call!=='string':command==='recovery'?data.schema!=='acx.sdlc.recovery/1':data.ok!==true))
+    (command==='next'?typeof data.call!=='string'&&typeof data.next?.call!=='string':command==='recovery'?data.schema!=='acx.sdlc.recovery/1':data.ok!==true))
   throw new RunnerFailure('invalid','응답 형식 오류 · 결과 확인 필요')
  if(status===3&&!data.waiting&&command!=='next')return {...data,waiting:data.next?.call==='approve'?'user':'session'}
  return data

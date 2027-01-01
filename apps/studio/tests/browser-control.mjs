@@ -27,7 +27,10 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  page.on('dialog',d=>d.accept())
  await page.goto('http://127.0.0.1:'+server.address().port+'/#'+ticket)
- await page.locator('.run-header').waitFor()
+ await page.locator('.run-header').waitFor().catch(async error=>{
+  console.error(errors, (await page.locator('body').innerText()).slice(0,250))
+  throw error
+ })
  await page.locator('#tab-tools').click()
  const btn=name=>page.getByRole('button',{name,exact:true})
  await page.getByRole('tab',{name:'실행 제어',exact:true}).click()

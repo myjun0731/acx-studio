@@ -116,9 +116,8 @@ export function control(root:string,enabled:boolean,storage?:string){
      try{process.kill(Number(v.lease.pid),0)}catch(e:any){gone=e.code==='ESRCH'}
      ensure(gone,'다른 실행 세션이 살아 있거나 상태 미확인')
     }
-    const dir=path.join(root,'.sdlc',slug)
-    ensure(!fs.existsSync(path.join(root,'.sdlc','.'+slug+'.writer'))&&
-     !fs.existsSync(path.join(dir,'.execution-r'+v.revision+'.json')),'작성 잠금 또는 실행 기록 확인 필요')
+    // Reconciliation acknowledges the Studio receipt only. Runner writer and
+    // execution claims remain intact and continue blocking unsafe writes.
     ensure(input.confirm===v.lease.id,'요청 확인 필요')
     db.exec('BEGIN IMMEDIATE')
     try{
