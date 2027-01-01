@@ -1,4 +1,5 @@
 import {useState,useRef} from 'react'
+import {outline} from '../outline'
 import {Desk} from './Desk'
 import AgentPlan from './AgentPlan'
 import {Preferences,preference} from './Preferences'
@@ -18,6 +19,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
  function weight(slug:string){try{return Number(localStorage.getItem(priority(slug)))>Date.now()?5:0}catch{return 0}}
  const queue=inbox(runs,weight)
  const [ask,permit]=useState(false)
+ const draft=outline(goal,run?.slug||'',runs)
  const result=brief(goal,run?.slug||'',String(run?.revision??''),run?.stage||'단계 미상',failures(run?.failedSteps))
  return <section className="acx-a">
   <button className="acx-trigger" aria-expanded={open} onClick={()=>show(!open)}>{open?'비서 접기':'업무 비서 열기'} · 확인할 작업 {queue.length}</button>
@@ -42,6 +44,9 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
      <ol>{result.checks.map(c=><li key={c}>{c}</li>)}</ol>
      <p>대상 작업과 자료를 먼저 정하세요. 이 초안은 현재 화면에서만 유지됩니다. 작업을 바꾸기 전에 필요한 내용을 복사하세요.</p>
     </section>}
+    {goal.trim()&&run&&draft.mode!=='deny'&&<div>
+     {draft.question?<p>확인 질문 · {draft.question} {draft.candidates.join(' · ')}</p>:<p>로컬 초안 · {draft.target} · {draft.checks.join(' → ')} · 변경 및 전송 없음</p>}
+    </div>}
     {result.hint&&<p>{result.hint}</p>}
     {goal&&run&&<section aria-label="작업 명세 초안"><b>명세 초안 · 사람 확인 전</b><p>{result.source}</p><p>{result.scope}</p><p>완료 기준 · {result.acceptance}</p>
      {result.mode!=='deny'&&<details><summary>검증 계획과 복구 조건</summary>
