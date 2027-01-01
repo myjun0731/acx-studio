@@ -232,7 +232,9 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    const history=url.match(/^\/v1\/assistant\/history\/([\w-]+)$/)
    if(history&&req.method==='GET'){
     if(!owner||tls||!supervisor.log||req.headers['x-studio']!=='control')return denied('history')
-    return json({...supervisor.log.timeline(history[1]),jobs:jobHistory(root,history[1])})
+    const period=new URL(req.url!,origin).searchParams
+    const recap=supervisor.log.recap(history[1],Number(period.get('from')),Number(period.get('to')))
+    return json({...supervisor.log.timeline(history[1]),recap,jobs:jobHistory(root,history[1])})
    }
    if(url==='/v1/team'){
     if(req.method==='GET'){

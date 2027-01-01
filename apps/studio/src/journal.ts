@@ -59,6 +59,17 @@ export function journal(db:DatabaseSync,base:string){
    GROUP BY substr(q.stamp,1,10),r.slug
    ON CONFLICT(day,slug) DO UPDATE SET summary=excluded.summary`)
  }
+ function recap(slug:string,from:number,to:number){
+  if(!Number.isSafeInteger(from)||!Number.isSafeInteger(to)||from<Date.now()-30*86400000||
+     to>Date.now()||to-from<22*3600000||to-from>26*3600000)return null
+  const rows=db.prepare(`SELECT q.action,r.status,count(*) AS n FROM aid.requests q
+    JOIN main.receipts r USING(id) WHERE r.slug=? AND q.stamp>=? AND q.stamp<?
+    GROUP BY q.action,r.status ORDER BY q.action,r.status`).all(slug,new Date(from).toISOString(),new Date(to).toISOString())
+  if(!rows.length)return null
+  const pending=rows.some(r=>r.status==='pending'||r.status==='unknown')
+  return {from,to,rows,next:pending?'미확정 영수증을 원장과 대조하세요.':rows.some(r=>r.status==='failed')?
+   '실패한 단계의 전제와 입력 변경을 비교하세요.':'완료 조건별 시험 결과를 확인하세요.'}
+ }
  function timeline(slug:string){
   return {
    recent:db.prepare('SELECT q.stamp,q.action,r.status FROM main.receipts r LEFT JOIN aid.requests q USING(id) WHERE r.slug=? ORDER BY r.rowid DESC LIMIT 250').all(slug),
@@ -71,5 +82,5 @@ export function journal(db:DatabaseSync,base:string){
   }
  }
  reflect()
- return {record,audit,timeline,reflect,observe}
+ return {record,audit,timeline,reflect,observe,recap}
 }

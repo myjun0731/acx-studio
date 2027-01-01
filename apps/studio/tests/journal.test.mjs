@@ -31,6 +31,21 @@ test('sidecar survives restart, daily replay idempotent, unknown remains',t=>{
   }finally{db.close()}
  }
 })
+test('raw day windows isolate tasks, include start, exclude end and support DST',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'day-'))
+ const db=new DatabaseSync(':memory:')
+ t.after(()=>{db.close();fs.rmSync(root,{recursive:true,force:true})})
+ db.exec('CREATE TABLE receipts(id TEXT PRIMARY KEY,slug TEXT,status TEXT)')
+ const j=journal(db,root)
+ const start=Date.now()-3*86400000
+ for(const [id,slug,hour] of [['a','one',0],['b','one',23],['c','one',25],['d','two',1]]){
+  db.prepare("INSERT INTO receipts VALUES(?,?,'unknown')").run(id,slug)
+  db.prepare("INSERT INTO aid.requests VALUES(?,?,'step')").run(id,new Date(start+hour*3600000).toISOString())
+ }
+ for(const [h,n] of [[23,1],[25,2]])assert.equal(j.recap('one',start,start+h*3600000).rows[0].n,n)
+ db.exec('DELETE FROM aid.requests')
+ assert.equal(j.recap('one',start,start+86400000),null)
+})
 test('opted in server observes a failed task with no browser or submissions',async t=>{
  const {studio}=await import('../src/server.ts')
  const {once}=await import('node:events')

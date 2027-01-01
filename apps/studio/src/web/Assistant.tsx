@@ -61,7 +61,11 @@ function History({slug,review}:{slug:string,review:(value:string)=>void}){
  const [view,set]=useState<any>()
  async function refresh(){
   try{
-   const r=await fetch('/v1/assistant/history/'+encodeURIComponent(slug),{headers:{'X-Studio':'control'},cache:'no-store'})
+   const end=new Date()
+   end.setHours(0,0,0,0)
+   const start=new Date(end)
+   start.setDate(start.getDate()-1)
+   const r=await fetch('/v1/assistant/history/'+encodeURIComponent(slug)+'?from='+start.getTime()+'&to='+end.getTime(),{headers:{'X-Studio':'control'},cache:'no-store'})
    set(r.ok?await r.json():null)
   }catch{set(null)}
  }
@@ -69,13 +73,21 @@ function History({slug,review}:{slug:string,review:(value:string)=>void}){
   <summary>실행 기록과 일일 복습</summary>
   {view===null?<p>로컬 소유자 실행 제어 모드에서 기록을 확인하세요.</p>:view&&<>
    <button onClick={refresh}>다시 조회</button>
+   <h4>어제의 업무 · {Intl.DateTimeFormat().resolvedOptions().timeZone}</h4>
+   {view.recap?<div>
+    <small>{new Date(view.recap.from).toLocaleString()}부터 {new Date(view.recap.to).toLocaleString()} 전까지 · 이 작업의 처리 기록</small>
+    {view.recap.rows.map((r:any)=><p key={r.action+':'+r.status}>{r.action} · {r.status} {r.n}건</p>)}
+    <p>다음 확인 제안 · {view.recap.next}</p>
+    <small>원인은 미확정입니다. 이 제안은 판단 기준에 저장되지 않습니다.</small>
+   </div>:<p>해당 날짜의 원기록을 확인할 수 없습니다.</p>}
    {view.pending.length>0&&<p>미확정 {view.pending.length}건 · 실행 제어에서 먼저 중지하고 영수증을 대조하세요. 재전송하지 마세요.</p>}
    <div className="acx-list">{view.recent.map((r:any,i:number)=><div key={i}>{r.stamp||'과거 기록'} · {r.action||'동작 미상'} · {r.status}</div>)}</div>
    {view.jobs.map((j:any)=><p key={j.id}>감독형 분석 {j.id.slice(0,12)} · {j.at} · {j.status==='done'?'완료':'영수증 대조 필요 · 자동 재전송 없음'}</p>)}
    {view.observations.map((o:any)=><p key={o.reason}>{o.stamp} · {o.reason}</p>)}
    {view.patterns.map((p:any)=><p key={p.action}>7일 복습 · {p.action} 실패 {p.failures}회 · 다음 시도 전 공통 원인을 검토하세요.</p>)}
-   {view.notes.length>0&&<button onClick={()=>review("최근 업무를 복습해줘. 확인된 사실과 원인 가설, 검증할 반례, 다음 행동을 구분하고 질문과 해설을 작성해줘. "+view.notes[0].summary)}>최근 기록으로 AI 복습 준비</button>}
+   {view.notes.length>0&&<button onClick={()=>review("현재 작업의 최근 업무를 복습해줘. 확인된 사실과 원인 가설, 검증할 반례, 다음 행동을 구분하고 질문과 해설을 작성해줘. "+view.notes[0].summary)}>최근 기록으로 AI 복습 준비</button>}
    {view.notes.length>0&&<a download={'review-'+slug+'.md'} href={'data:text/markdown;charset=utf-8,'+encodeURIComponent(view.notes.map((n:any)=>n.summary).join('\n\n'))}>복습 문서 저장</a>}
+   <h4>일일 요약 · UTC</h4>
    {view.notes.map((n:any,i:number)=><div key={i}><p style={{whiteSpace:'pre-wrap'}}>{n.summary}</p></div>)}
    <details><summary>프로젝트 감사 기록</summary>{view.audit.map((a:any,i:number)=><div key={i}>{a.stamp} · {a.action} · {a.status}</div>)}</details>
   </>}
