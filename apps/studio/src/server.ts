@@ -241,7 +241,9 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      const body=JSON.parse(text)
      const action=body?.action
      const scope=JSON.stringify([workspaceId,member.id,slug])
-     const prior=previews.get(scope)
+     for(const [key,p] of previews)if(p.until<=Date.now())previews.delete(key)
+     const stored=previews.get(scope)
+     const prior=stored?.token===body?.token?stored:undefined
      const fingerprint=(plan:ReturnType<typeof compile>)=>JSON.stringify([plan.hash,plan.limitVersion,plan.level===4?identity(root):null])
      if(action==='preview'){
       if(!team.allowed(member,'bind',workspaceId))return denied('preview')

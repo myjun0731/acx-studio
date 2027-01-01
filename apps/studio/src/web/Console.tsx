@@ -4,7 +4,7 @@ import "./ConsoleFeedback.css";
 
 type Ev = { at: string; action: string; status: string; detail: string };
 type Plan = { level: number; hash: string; remaining: number; units:number; revision:number;deadline:number; roles: Record<string, string> };
-type Preview={hash:string;level:number;units:number;remaining:number;host:string;limit:number}
+type Preview={previewId:string;hash:string;level:number;units:number;remaining:number;host:string;limit:number}
 type State = {
   handoff?:'none'|'blocked'|'received'|'waiting';
   budget?:{total:number|null;perCall:number|null;localOnly:boolean};
@@ -191,6 +191,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
   const approvable = !!state && state.role!=='operator' && APPROVAL_STAGES.has(state.stage) && docs.length > 0 && emptyDocs.length === 0;
 
   const disabled = (a: Action): boolean => {
+    if(a==='bind'&&(!state||!preview?.data.previewId||preview.key!==url+state.token))return true;
     if (state?.role==='reviewer' && !['approve','verify'].includes(a)) return true;
     if (state?.role==='operator' && ['approve','reconcile'].includes(a)) return true;
     if (!state || (busy && a !== 'pause')) return true;
@@ -224,7 +225,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
       const res = await fetch(url, {
         method: "POST",
         headers: { "X-Studio": "control", "Content-Type": "application/json" },
-        body: JSON.stringify({ action, token: before.token, operationId: crypto.randomUUID(), confirm:action==='reconcile'?before.lease?.id:undefined, ...(draft !== undefined ? { draft,previewId:(preview?.data as any)?.previewId,reviewed:true } : {}) }),
+        body: JSON.stringify({ action, token: before.token, operationId: crypto.randomUUID(), confirm:action==='reconcile'?before.lease?.id:undefined, ...(draft !== undefined ? { draft,previewId:preview?.data.previewId,reviewed:true } : {}) }),
       });
       const body: unknown = await res.json();
       if (isState(body)) {
@@ -301,6 +302,7 @@ export default function Console({ slug,draftKey }: { slug: string;draftKey:strin
           <div>외부 호출 한도 · {state.budget?.localOnly?'로컬 전용':
             '회당 USD '+(state.budget?.perCall??'미설정')+' / 총 USD '+(state.budget?.total??'미설정')} · 반출 동의 별도 확인</div>
           {state.role!=='reviewer'&&<button style={S.btn} onClick={inspectDraft} disabled={busy}>초안 미리보기</button>}
+          {!sample&&state.role!=='reviewer'&&<small> 흐름 연결 전 초안을 미리보세요. 이전 공용 초안은 플로 편집기의 ‘공용 초안 가져오기’로 복사할 수 있습니다.</small>}
           {sample&&<output>조회 시점 초안 {sample.hash.slice(0,12)} · L{sample.level} · {sample.host} · 전체 {sample.remaining}회 · 현 단계 최대 {sample.limit}회 · {sample.units}단위</output>}
           {state.events.find(e=>e.status==='error')&&<details><summary>최근 오류 기록</summary>
            {state.events.find(e=>e.status==='error')?.detail}</details>}
