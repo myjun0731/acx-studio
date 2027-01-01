@@ -1,3 +1,5 @@
+import {identity} from './isolation.ts'
+import {stageLimit} from './limits.ts'
 import {preserveStore} from './upgrade.ts'
 import { DatabaseSync } from 'node:sqlite'
 import {createHash} from 'node:crypto'
@@ -38,12 +40,12 @@ export function compile(d:any){
   bindings[n.kind]=d.roles[role]
   before[n.kind]=pending
   pending=[]
-  limits[n.kind]=(n.retries+1)*n.maxCalls
+  limits[n.kind]=stageLimit(n.retries,n.maxCalls)
  }
  ensure(!expected.length&&!pending.length,'미완성 계획')
- return {hash:hash(d),level:d.autonomy,roles:bindings,before,limits,remaining:d.globalMaxCalls,units:d.budgetUnits,used:{} as Record<string,number>,deadline:Date.now()+86400000}
+ return {limitVersion:2,hash:hash(d),level:d.autonomy,roles:bindings,before,limits,remaining:d.globalMaxCalls,units:d.budgetUnits,used:{} as Record<string,number>,deadline:Date.now()+86400000}
 }
-type Plan=ReturnType<typeof compile>&{revision:number}
+type Plan=ReturnType<typeof compile>&{revision:number,isolation?:ReturnType<typeof identity>|null}
 export function control(root:string,enabled:boolean,storage?:string){
  const base=storage||path.join(os.homedir(),'.config','act','studio',hash(root))
  if(enabled)fs.mkdirSync(base,{recursive:true,mode:0o700})
@@ -141,8 +143,8 @@ export function control(root:string,enabled:boolean,storage?:string){
     detail=action==='pause'?'신규 배정 중지 · 실행 중인 단계는 경계에서 정지':'중지 해제'
    }else if(action==='bind'){
     ensure(!v.plan||v.paused,'계획 교체 전 중지 필요')
-    const p={...compile(input.draft),revision:v.revision}
-    ensure(!v.plan||v.plan.revision!==v.revision||v.plan.deadline<Date.now()||v.plan.remaining===0||v.plan.units<3||v.plan.used[v.stage]>=v.plan.limits[v.stage],'진행 중 계획은 버전 고정')
+    const p={...compile(input.draft),revision:v.revision,isolation:input.draft?.autonomy===4?identity(root):null}
+    ensure(!v.plan||v.plan.level===4&&!v.plan.isolation||v.plan.revision!==v.revision||v.plan.deadline<Date.now()||v.plan.remaining===0||v.plan.units<3||v.plan.used[v.stage]>=v.plan.limits[v.stage],'진행 중 계획은 버전 고정')
     db.prepare('UPDATE runs SET plan=? WHERE slug=?').run(JSON.stringify(p),slug)
     detail=p.hash
    }else if(action==='checkpoint')checkpoint(slug,docs)
@@ -164,9 +166,10 @@ export function control(root:string,enabled:boolean,storage?:string){
     ensure(p&&p.level>0&&!v.paused,'계획과 실행 권한 확인 필요')
     ensure(p.revision===v.revision,'개정 변경 · 중지 후 계획 재연결 필요')
     if(action==='continue')ensure(p.level>=3,'L3 이상 필요')
-    if(p.level===4)ensure(fs.lstatSync(path.join(root,'.git')).isFile(),'L4는 별도 Git 작업 트리 필요')
+    if(p.level===4)ensure(p.isolation&&hash(identity(root))===hash(p.isolation),'L4 작업 트리 변경 · 재검토 필요')
     for(let i=0;i<(action==='step'?1:16);i++){
      if(config(slug)?.paused){detail='중지됨';break}
+     if(p.level===4)ensure(hash(identity(root))===hash(p.isolation),'격리 상태 변경')
      const current=read()
      const {stage}=JSON.parse(current.state)
      if(stage==='done'){detail='완료';break}

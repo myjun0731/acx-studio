@@ -64,7 +64,12 @@ for(const [from,to] of [['claude','codex'],['codex','claude']]){
    }))}
   await send('bind',{draft:{...draft,nodes:draft.nodes.filter(n=>n.kind!=='approval')}},409)
   assert.equal((await get()).plan,null)
-  assert.equal((await send('bind',{draft})).host,from)
+  if(from==='codex'){
+   const {previewId}=await send('preview',{draft})
+   await send('bind',{draft:{...draft,budgetUnits:999},previewId},409)
+   await send('bind',{draft,reviewed:true,previewId:'stale'},409)
+   assert.equal((await send('bind',{draft,previewId})).host,from)
+  }else assert.equal((await send('bind',{draft})).host,from)
   await send('pause')
   await send('step',{},409)
   assert.ok(!fs.existsSync(path.join(dir,'run/handoff/implement.md')))

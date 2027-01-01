@@ -27,6 +27,9 @@ const load=<T,>(key:string,fallback:T,ok:(v:unknown)=>boolean):T=>{
 const save=(key:string,value:unknown)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{/* 저장 불가 환경은 메모리 상태만 사용 */}}
 
 export default function Tools({slug,initialTool,onToolChange,labJump}:{slug:string,labJump?:{tab:"ctx"|"wiki"|"exp"},initialTool?:number,onToolChange?:(n:number)=>void}){
+ const [workspace,setWorkspace]=useState('')
+ useEffect(()=>{fetch('/v1/workspace').then(r=>r.json()).then(d=>setWorkspace(d.workspaceId||'')).catch(()=>{})},[])
+ const draftKey='acx.flow.draft.v2.'+JSON.stringify([workspace,slug])
  const [tab,setTab]=useState(()=>clampTool(initialTool)),[q,query]=useState('')
  const [host,pick]=useState<Host>(()=>load<Host>(HOST_KEY,'codex',v=>v==='codex'||v==='claude'))
  const [info,store]=useState<Inventory>(),[events,record]=useState<Event[]>([]),[usage,stats]=useState(''),[error,fail]=useState('')
@@ -50,7 +53,7 @@ export default function Tools({slug,initialTool,onToolChange,labJump}:{slug:stri
  useEffect(()=>save(HOST_KEY,host),[host])
  useEffect(()=>save(FAV_KEY,favs),[favs])
  useEffect(()=>setLimit(PAGE),[q,scope,host,info])
- const team=(()=>{try{return JSON.parse(localStorage.getItem('acx.flow.draft.v1')||'{}').roles??{}}catch{return {}}})()
+ const team=(()=>{try{return JSON.parse(localStorage.getItem(draftKey)||'{}').roles??{}}catch{return {}}})()
  useEffect(()=>{
   const ac=new AbortController()
   const get=(url:string)=>fetch(url,{signal:ac.signal}).then(r=>{if(!r.ok)throw Error('조회 실패');return r.json()})
@@ -80,7 +83,7 @@ export default function Tools({slug,initialTool,onToolChange,labJump}:{slug:stri
 
  return <div className="acx-tools" data-tool={tab}>
  <nav className="toolnav" role="tablist" aria-label="도구" ref={navRef} onKeyDown={onNavKey}>{TOOLS.map((t,i)=><button type="button" role="tab" id={'tool-tab-'+i} aria-selected={tab===i} tabIndex={tab===i?0:-1} className={tab===i?'active':''} key={t} onClick={()=>go(i)}>{t}</button>)}</nav>
- {tab>=6&&<div role="tabpanel" aria-labelledby={'tool-tab-'+tab}>{!slug?<p className="tools-empty">작업을 선택하세요.</p>:tab===6?<Console key={slug} slug={slug}/>:<Evidence key={slug} slug={slug}/>}</div>}
+ {tab>=6&&<div role="tabpanel" aria-labelledby={'tool-tab-'+tab}>{!slug?<p className="tools-empty">작업을 선택하세요.</p>:tab===6?<Console key={draftKey} slug={slug} draftKey={draftKey}/>:<Evidence key={slug} slug={slug}/>}</div>}
  {error&&<p className="tools-error" role="alert">{error}</p>}
  <div hidden={tab!==0} className="toolcard" role="tabpanel" aria-labelledby="tool-tab-0" aria-busy={!info&&!error}>
   <header className="skill-head"><h2>저장소 스킬 · {items.length}{items.length!==hostSkills.length&&<span className="muted"> / {hostSkills.length}</span>}</h2>
@@ -109,5 +112,5 @@ export default function Tools({slug,initialTool,onToolChange,labJump}:{slug:stri
  <button type="button" onClick={()=>go(5)}>워크플로에서 배정 수정</button></div>}
  {tab===3&&<div className="toolcard" role="tabpanel" aria-labelledby="tool-tab-3"><h2>작업 이력 · {slug||'선택 필요'}</h2>{events.map((e,i)=><details key={i}><summary>{[e.at,e.type,e.step,e.status].filter(Boolean).join(' · ')}</summary><pre>{JSON.stringify(e,null,2)}</pre></details>)}{slug&&<Profiler key={slug} slug={slug}/>}</div>}
  <div hidden={tab!==4} role="tabpanel" aria-labelledby="tool-tab-4"><Lab key={slug} jump={labJump} slug={slug} host={host} skills={chosen}/></div>
- <div hidden={tab!==5} role="tabpanel" aria-labelledby="tool-tab-5"><Flow/></div></div>
+ <div hidden={tab!==5} role="tabpanel" aria-labelledby="tool-tab-5">{workspace?<Flow key={draftKey} draftKey={draftKey}/>:<p>프로젝트 확인 중</p>}</div></div>
 }

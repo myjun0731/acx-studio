@@ -31,6 +31,7 @@ const MAX_GLOBAL_CALLS = 200;
 const MAX_BUDGET = 10000;
 const MAX_LABEL = 40;
 const COST_PER_CALL: Readonly<Record<Model, number>> = { claude: 3, codex: 2 };
+import {stageLimit} from '../../limits';
 const DRAFT_KEY = 'acx.flow.draft.v1';
 const VERSIONS_KEY = 'acx.flow.versions.v1';
 
@@ -270,8 +271,8 @@ function writeStorage(key: string, value: unknown): void {
   }
 }
 
-function loadDraft(): Draft {
-  const stored = readStorage(DRAFT_KEY);
+function loadDraft(key:string): Draft {
+  const stored = readStorage(key);
   return isDraft(stored) ? stored : makeInitialDraft();
 }
 
@@ -353,7 +354,7 @@ function reducer(s: Draft, a: Action): Draft {
 
 function nodeCost(d: Draft, n: FlowNode): { calls: number; cost: number } {
   if (n.kind === 'approval') return { calls: 0, cost: 0 };
-  const calls = Math.min(1 + n.retries, n.maxCalls);
+  const calls = stageLimit(n.retries,n.maxCalls);
   const model = n.role ? d.roles[n.role] : 'claude';
   return { calls, cost: calls * COST_PER_CALL[model] };
 }
@@ -465,8 +466,7 @@ function simulate(d: Draft, scenario: Scenario, decision: Decision): SimResult {
       return stop('blocked', '외부 전송은 정책상 금지됩니다.');
     }
     const model = n.role ? d.roles[n.role] : 'claude';
-    const attempts = scenario === 'worst' ? 1 + n.retries : 1;
-    const used = Math.min(attempts, n.maxCalls);
+    const used = scenario === 'worst' ? stageLimit(n.retries,n.maxCalls) : 1;
     const stepCost = used * COST_PER_CALL[model];
     if (calls + used > d.globalMaxCalls) {
       events.push({ tone: 'block', nodeId: n.id, text: `${step}: 전체 최대 호출 ${d.globalMaxCalls}회 초과 예정 → 중단` });
@@ -493,9 +493,9 @@ function simulate(d: Draft, scenario: Scenario, decision: Decision): SimResult {
 
 /* ── 컴포넌트 ─────────────────────────────────────────────── */
 
-export default function Flow() {
+export default function Flow({draftKey}:{draftKey:string}) {
   const uid = useId();
-  const [draft, dispatch] = useReducer(reducer, undefined, loadDraft);
+  const [draft, dispatch] = useReducer(reducer, draftKey, loadDraft);
   const [versions, setVersions] = useState<readonly Version[]>(loadVersions);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [announce, setAnnounce] = useState('');
@@ -530,7 +530,7 @@ export default function Flow() {
     return map;
   }, [issues]);
 
-  useEffect(() => writeStorage(DRAFT_KEY, draft), [draft]);
+  useEffect(() => writeStorage(draftKey, draft), [draft,draftKey]);
   useEffect(() => writeStorage(VERSIONS_KEY, versions), [versions]);
   useEffect(() => {
     const id = pendingFocus.current;
@@ -826,6 +826,7 @@ export default function Flow() {
               );
             })}
           </ol>
+          {isDraft(readStorage(DRAFT_KEY)) && <button type="button" className="flw-btn" onClick={()=>{const d=readStorage(DRAFT_KEY);if(isDraft(d)&&confirm('현재 초안을 기존 공용 초안 사본으로 교체할까요?'))dispatch({type:'load',draft:d})}}>공용 초안 가져오기</button>}
           <button type="button" className="flw-btn flw-btn--ghost" onClick={resetDraft}>
             초안 초기화
           </button>

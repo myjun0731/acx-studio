@@ -23,7 +23,7 @@ const LABELS: Record<Action, string> = {
   pause: "일시정지", resume: "재개", checkpoint: "체크포인트", verify: "검증", recovery: "복구",
 };
 const ACTIONS = Object.keys(LABELS) as Action[];
-const DRAFT_KEY = "acx.flow.draft.v1";
+
 import {approvals} from '../stages.ts';
 const APPROVAL_STAGES = new Set<string>(approvals);
 
@@ -103,7 +103,7 @@ function isState(x: unknown): x is State {
     && typeof o.documents === "object" && o.documents !== null;
 }
 
-function readDraft(): { ok: true; draft: unknown } | { ok: false; reason: string } {
+function readDraft(DRAFT_KEY:string): { ok: true; draft: unknown } | { ok: false; reason: string } {
   try {
     const draft: unknown = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
     return draft === null ? { ok: false, reason: "저장된 흐름 초안이 없습니다. 먼저 흐름을 편집하세요." } : { ok: true, draft };
@@ -138,7 +138,7 @@ function FeedbackPanel({ fb, slug, focusRef }: { fb: Feedback; slug: string; foc
   );
 }
 
-export default function Console({ slug }: { slug: string }) {
+export default function Console({ slug,draftKey }: { slug: string;draftKey:string }) {
   const url = `/v1/control/${encodeURIComponent(slug)}`;
   const [state, setState] = useState<State | null>(null);
   const [error, setError] = useState<Feedback | null>(null);
@@ -153,7 +153,7 @@ export default function Console({ slug }: { slug: string }) {
     if(!state||busy)return
     setPreview(null)
     setError(null)
-    const draft=readDraft()
+    const draft=readDraft(draftKey)
     if(!draft.ok){fail(draft.reason);return}
     setBusy(true)
     try{
@@ -207,7 +207,7 @@ export default function Console({ slug }: { slug: string }) {
     setError(null); setNotice(null);
     let draft: unknown;
     if (action === "bind") {
-      const d = readDraft();
+      const d = readDraft(draftKey);
       if (!d.ok) { fail(d.reason, "general"); return; }
       draft = d.draft;
     }
@@ -224,7 +224,7 @@ export default function Console({ slug }: { slug: string }) {
       const res = await fetch(url, {
         method: "POST",
         headers: { "X-Studio": "control", "Content-Type": "application/json" },
-        body: JSON.stringify({ action, token: before.token, operationId: crypto.randomUUID(), confirm:action==='reconcile'?before.lease?.id:undefined, ...(draft !== undefined ? { draft } : {}) }),
+        body: JSON.stringify({ action, token: before.token, operationId: crypto.randomUUID(), confirm:action==='reconcile'?before.lease?.id:undefined, ...(draft !== undefined ? { draft,previewId:(preview?.data as any)?.previewId,reviewed:true } : {}) }),
       });
       const body: unknown = await res.json();
       if (isState(body)) {

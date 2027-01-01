@@ -5,7 +5,8 @@ import {TLSSocket} from 'node:tls'
 type Remote={origin:string,cert:Buffer,key:Buffer,ca:Buffer}
 import fs from 'node:fs'
 import path from 'node:path'
-import {createHash} from 'node:crypto'
+import {identity} from './isolation.ts'
+import {createHash,randomUUID} from 'node:crypto'
 import {localTeam} from './team.ts'
 import {edit,editorFiles} from './editor.ts'
 import {createRequire} from 'node:module'
@@ -93,6 +94,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const tools=dev?devTools(root):undefined
  const team=localTeam()
  const clients=new Set<ReturnType<typeof snapshotSink>>()
+ const previews=new Map<string,{id:string,token:string,digest:string,until:number,ambiguous:boolean}>()
  const metrics=createMetrics()
  const workspaceId=createHash('sha256').update(root).digest('hex')
  let data:any,stop:(()=>void)|undefined
@@ -238,19 +240,33 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
      for await(const chunk of req){text+=chunk;if(text.length>65536)return json({error:'요청 한도 초과'},413)}
      const body=JSON.parse(text)
      const action=body?.action
+     const scope=JSON.stringify([workspaceId,member.id,slug])
+     const prior=previews.get(scope)
+     const fingerprint=(plan:ReturnType<typeof compile>)=>JSON.stringify([plan.hash,plan.limitVersion,plan.level===4?identity(root):null])
      if(action==='preview'){
       if(!team.allowed(member,'bind',workspaceId))return denied('preview')
       try{
        const current=supervisor.view(slug,docs())
        if(current.token!==body.token)return json({error:'작업 변경 · 새로고침 필요'},409)
        const plan=compile(body.draft)
-       return json({hash:plan.hash,level:plan.level,units:plan.units,remaining:plan.remaining,
+       const digest=fingerprint(plan)
+       const previewId=randomUUID()
+       if(!prior&&previews.size>=4096)return json({error:'미리보기 한도'},429)
+       previews.set(scope,{id:previewId,token:current.token,digest,until:Date.now()+600000,
+        ambiguous:!!prior&&prior.token===current.token&&(prior.ambiguous||prior.digest!==digest)})
+       return json({previewId,hash:plan.hash,level:plan.level,units:plan.units,remaining:plan.remaining,
         host:plan.roles[current.stage]??'—',limit:plan.limits[current.stage]??0})
       }catch{return json({error:'계획의 승인 위치, 역할과 한도를 확인하세요.'},400)}
      }
      if(!['pause','resume','checkpoint','approve','verify','recovery','step','continue','bind','reconcile'].includes(action))return denied('control')
      if(!team.allowed(member,action,workspaceId))return denied(action)
      try{
+      if(action==='bind'&&(prior||body.reviewed||body.previewId)){
+       if(!prior||prior.until<=Date.now()||prior.token!==body.token||
+        (body.reviewed||body.previewId?prior.id!==body.previewId:prior.ambiguous)||
+        prior.digest!==fingerprint(compile(body.draft)))
+        return json({error:'계획 또는 검토 상태가 바뀌었습니다. 다시 미리보기 하세요.'},409)
+      }
       const result=await supervisor.apply(slug,body,docs)
       team.audit(member,action,'ok')
       return json({...result,role})
