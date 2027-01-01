@@ -20,6 +20,26 @@ export default function Assistant({runs,run,jump,live}:{runs:Run[],run?:Run|null
      <b>{q.slug}</b> · {q.reason}<br/><small>{q.stage||'확인 필요'} · {q.updatedAt||'갱신 시각 미상'}</small></button>)}
      {!queue.length&&<p>현재 목록에 추가 확인 항목이 없습니다.</p>}</div></div>
    </div>
+   {run&&<History slug={run.slug}/>}
   </div>}
  </section>
+}
+function History({slug}:{slug:string}){
+ const [view,set]=useState<any>()
+ async function refresh(){
+  try{
+   const r=await fetch('/v1/assistant/history/'+encodeURIComponent(slug),{cache:'no-store'})
+   set(r.ok?await r.json():null)
+  }catch{set(null)}
+ }
+ return <details onToggle={e=>{if(e.currentTarget.open)void refresh()}}>
+  <summary>실행 기록과 일일 복습</summary>
+  {view===null?<p>로컬 소유자 실행 제어 모드에서 기록을 확인하세요.</p>:view&&<>
+   <button onClick={refresh}>다시 조회</button>
+   {view.pending.length>0&&<p>미확정 {view.pending.length}건 · 실행 제어에서 먼저 중지하고 영수증을 대조하세요. 재전송하지 마세요.</p>}
+   <div className="acx-list">{view.recent.map((r:any,i:number)=><div key={i}>{r.stamp||'과거 기록'} · {r.action||'동작 미상'} · {r.status}</div>)}</div>
+   {view.notes.map((n:any,i:number)=><p style={{whiteSpace:'pre-wrap'}} key={i}>{n.summary}</p>)}
+   <details><summary>프로젝트 감사 기록</summary>{view.audit.map((a:any,i:number)=><div key={i}>{a.stamp} · {a.action} · {a.status}</div>)}</details>
+  </>}
+ </details>
 }

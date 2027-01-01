@@ -1,3 +1,4 @@
+import {journal} from './journal.ts'
 import {identity} from './isolation.ts'
 import {stageLimit} from './limits.ts'
 import {preserveStore} from './upgrade.ts'
@@ -62,6 +63,8 @@ export function control(root:string,enabled:boolean,storage?:string){
  DELETE FROM events WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');
  DELETE FROM versions WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');`)
  }catch(error){db.close();throw error}
+ const log=enabled&&process.env.ACX_ASSISTANT==='1'?journal(db,base):undefined
+ const timer=log?setInterval(()=>{try{log.reflect()}catch{console.warn('Review refresh deferred')}},3600000).unref():undefined
  const active=new Set<string>()
  const event=(slug:string,action:string,status:string,detail:string)=>db.prepare('INSERT INTO events(slug,at,action,status,detail) VALUES(?,?,?,?,?)').run(slug,new Date().toISOString(),action,status,clean(detail,350))
  const config=(slug:string)=>db.prepare('SELECT * FROM runs WHERE slug=?').get(slug)
@@ -114,6 +117,7 @@ export function control(root:string,enabled:boolean,storage?:string){
    ensure(action==='pause'||view(slug,read()).token===token,'동시 요청 충돌')
    if(owns)db.prepare('INSERT INTO leases VALUES(?,?,?)').run(slug,id,process.pid)
    db.prepare('INSERT INTO receipts VALUES(?,?,?,?)').run(id,slug,digest,'pending')
+   if(action!=='pause')log?.record(id,action)
    db.prepare('INSERT OR IGNORE INTO runs(slug) VALUES(?)').run(slug)
    db.exec('COMMIT')
   }catch(e){db.exec('ROLLBACK');throw e}
@@ -233,5 +237,5 @@ export function control(root:string,enabled:boolean,storage?:string){
   if(!r.resumed)event(slug,'init','ok','analysis')
   return {slug,resumed:r.resumed}
  }
- return {apply,view,versions,create,close:()=>db.close()}
+ return {apply,view,versions,create,log,close:()=>{clearInterval(timer);db.close()}}
 }

@@ -8,6 +8,7 @@ type Ticket={member:Member,expiresAt:number}
 // fingerprint is set only for sessions created by a remote TLS client; local sessions never carry one.
 type Session={member:Member,fingerprint?:string,expiresAt:number,timer?:ReturnType<typeof setTimeout>}
 export type TeamOptions={
+ onAudit?:(id:string,action:string,status:string)=>void
  inviteTtlMs?:number      // unused invite links (default 24h); the local owner ticket never expires
  sessionTtlMs?:number     // invited member sessions (default 8h)
  ownerSessionTtlMs?:number// local owner session (default Infinity: backward compatible)
@@ -169,6 +170,7 @@ export function localTeam(options:TeamOptions={}){
   }
  }
  function audit(member:Member,action:string,status:string){
+  try{options.onAudit?.(member.id,action,status)}catch{console.warn('Audit write failed')}
   events.unshift({at:new Date(now()).toISOString(),name:member.name,action,status})
   if(events.length>100)events.pop()
  }

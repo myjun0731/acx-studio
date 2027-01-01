@@ -92,7 +92,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const supervisor=control(root,enabled,storage)
  if(!fs.statSync(root).isDirectory())throw Error('Invalid workspace')
  const tools=dev?devTools(root):undefined
- const team=localTeam()
+ const team=localTeam({onAudit:supervisor.log?.audit})
  const clients=new Set<ReturnType<typeof snapshotSink>>()
  const previews=new Map<string,{id:string,token:string,digest:string,until:number,ambiguous:boolean}>()
  const metrics=createMetrics()
@@ -140,6 +140,11 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
    const denied=(action:string)=>{
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
+   }
+   const history=url.match(/^\/v1\/assistant\/history\/([\w-]+)$/)
+   if(history&&req.method==='GET'){
+    if(!owner||!supervisor.log)return denied('history')
+    return json(supervisor.log.timeline(history[1]))
    }
    if(url==='/v1/team'){
     if(req.method==='GET'){
