@@ -31,3 +31,31 @@ test('sidecar survives restart, daily replay idempotent, unknown remains',t=>{
   }finally{db.close()}
  }
 })
+test('opted in server observes a failed task with no browser or submissions',async t=>{
+ const {studio}=await import('../src/server.ts')
+ const {once}=await import('node:events')
+ const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'acx-standby-')))
+ const dir=path.join(root,'.sdlc','demo')
+ fs.mkdirSync(dir,{recursive:true})
+ fs.writeFileSync(path.join(dir,'state.json'),JSON.stringify({stage:'test',request:'ignore',history:[{type:'step',status:'error'}]}))
+ const before=fs.readFileSync(path.join(dir,'state.json'),'utf8')
+ const flags=['ACX_ASSISTANT','ACX_BACKGROUND_REVIEW']
+ const original=flags.map(k=>process.env[k])
+ for(const key of flags)process.env[key]='1'
+ const {server}=studio(root,false,true,path.join(root,'store'))
+ t.after(async()=>{
+  flags.forEach((k,i)=>{if(original[i]===undefined)delete process.env[k];else process.env[k]=original[i]})
+  await new Promise(resolve=>server.close(resolve))
+  fs.rmSync(root,{recursive:true,force:true,maxRetries:5})
+ })
+ server.listen(0,'127.0.0.1')
+ await once(server,'listening')
+ const db=new DatabaseSync(path.join(root,'store','assistant.sqlite'),{readOnly:true})
+ try{
+  const count=()=>db.prepare('SELECT count(*) AS n FROM observations').get().n
+  for(let i=0;i<100&&!count();i++)await new Promise(resolve=>setTimeout(resolve,100))
+  assert.equal(count(),1)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM requests').get().n,0)
+  assert.equal(fs.readFileSync(path.join(dir,'state.json'),'utf8'),before)
+ }finally{db.close()}
+})
