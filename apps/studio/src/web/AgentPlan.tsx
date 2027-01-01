@@ -1,5 +1,6 @@
 import {useState} from 'react'
 
+import {classes} from '../profile'
 import {proposal,upgrade} from '../agentPolicy'
 import {orchestrate} from '../orchestrate'
 
@@ -48,13 +49,14 @@ export default function AgentPlan({assistant=false,slug,initial=""}:{assistant?:
  </details>
 }
 function Submit({slug,plan}:{slug:string,plan:string}){
+ const [classification,classify]=useState<string>('미분류')
  const [info,set]=useState<any>()
  const [message,say]=useState('')
  const [busy,lock]=useState(false)
  async function action(action:string){
   if(action!=='stop')lock(true)
   try{
-   const res=await fetch('/v1/assistant/analysis',{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},body:JSON.stringify({action,slug,plan:JSON.parse(plan),id:info?.id})})
+   const res=await fetch('/v1/assistant/analysis',{method:'POST',headers:{'X-Studio':'control','Content-Type':'application/json'},body:JSON.stringify({action,slug,classification,plan:JSON.parse(plan),id:info?.id})})
    const data=await res.json()
    if(!res.ok){say(data.error);set(null);return}
    if(action==='inspect'){set(data);say('')}
@@ -62,7 +64,8 @@ function Submit({slug,plan}:{slug:string,plan:string}){
   }catch{say('결과 미확정 · 원장 확인 필요')}
   finally{if(action!=='stop')lock(false)}
  }
- return <div><button disabled={busy} onClick={()=>action('inspect')}>반출 정책 확인</button>
+ return <div><label>요청과 후속 공유 자료의 등급 <select disabled={busy} value={classification} onChange={e=>{classify(e.target.value);set(null);say('')}}>{classes.map(c=><option key={c}>{c}</option>)}</select></label>
+ <p>공개 자료인지 직접 확인하세요. 패턴 검사는 모든 민감정보를 판별하지 못합니다. 선행 답변은 생성 후 지정된 후속 호스트와 공유됩니다.</p><button disabled={busy||classification!=='공개'} onClick={()=>action('inspect')}>반출 정책 확인</button>
  {info&&<p>{slug} · 호출당 최대 USD {info.perCall} · 이번 계획 최대 USD {(info.perCall*info.plan.tasks.length).toFixed(4)} (실비 미확정) · 요청 동시성 {info.plan.concurrency} · 실제 {info.effectiveConcurrency}
  <br/>예상 최대 입력 {Math.max(...info.lengths.map((x:any)=>x.estimate))}자 · 이스케이프 포함 최악 {Math.max(...info.lengths.map((x:any)=>x.worst))}자
  <br/>실제 입력이 24,000자를 넘으면 해당 전송을 중단합니다. 이전 호출 비용은 남습니다.

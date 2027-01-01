@@ -56,7 +56,7 @@ export default function Assistant({runs,run,jump,live,workspace,agents,control}:
       '목표, 의도, 확인된 맥락, 범위, 금지 사항, 필수 자료, 보존 조건, 완료 기준, 검증, 복구 순서로 명세 초안을 쓰세요. 실행하지 마세요.',
       '각 완료 조건에 시험과 근거를 연결하고 미확정 판단이 필요한 분기만 표시하세요. 추천 검증 순서: '+result.checks.join(' → '),
       '목표 '+goal,'사용자 판단 '+(decision||'미확정'),include?'현재 단계 '+run.stage+' · 실패 기록 '+(failures(run.failedSteps)):''
-     ].join('\n')}/>:<p>AI 분석은 로컬 소유자 개발 도구가 필요합니다.</p>}
+     ].join('\n')}/>:<p>AI 분석은 로컬 소유자로 open --profile=analysis 를 사용하세요. 편집 권한은 필요하지 않습니다.</p>}
      <button onClick={control}>승인된 작업의 실행 제어 열기</button>
     </>}</div>
     <div><small>02　내가 할 일</small><h3>{live?'우선 확인할 작업':'연결 확인 필요 · 마지막 기록'}</h3>

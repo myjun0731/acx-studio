@@ -72,13 +72,14 @@ export function pauseRepeated(db:DatabaseSync,slug:string,fingerprint:string){
  db.prepare('UPDATE runs SET paused=1 WHERE slug=?').run(slug)
  return true
 }
-export function control(root:string,enabled:boolean,storage?:string){
+export function control(root:string,enabled:boolean,storage?:string,auditOnly=false){
+ const persistent=enabled||auditOnly
  const base=storage||path.join(os.homedir(),'.config','act','studio',hash(root))
- if(enabled)fs.mkdirSync(base,{recursive:true,mode:0o700})
- const db=new DatabaseSync(enabled?path.join(base,'studio.sqlite'):':memory:')
+ if(persistent)fs.mkdirSync(base,{recursive:true,mode:0o700})
+ const db=new DatabaseSync(persistent?path.join(base,'studio.sqlite'):':memory:')
  try{
  db.exec('PRAGMA busy_timeout=3000')
- if(enabled)preserveStore(base,db)
+ if(persistent)preserveStore(base,db)
  db.exec(`
  CREATE TABLE IF NOT EXISTS runs(slug TEXT PRIMARY KEY,plan TEXT,paused INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY,slug TEXT,at TEXT,action TEXT,status TEXT,detail TEXT);
@@ -88,7 +89,7 @@ export function control(root:string,enabled:boolean,storage?:string){
  DELETE FROM events WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');
  DELETE FROM versions WHERE at < strftime('%Y-%m-%dT%H:%M:%fZ','now','-30 days');`)
  }catch(error){db.close();throw error}
- const log=enabled&&process.env.ACX_ASSISTANT==='1'?journal(db,base):undefined
+ const log=persistent&&process.env.ACX_ASSISTANT==='1'?journal(db,base):undefined
  const timer=log?setInterval(()=>{try{log.reflect()}catch{console.warn('Review refresh deferred')}},3600000).unref():undefined
  const active=new Set<string>()
  const event=(slug:string,action:string,status:string,detail:string)=>db.prepare('INSERT INTO events(slug,at,action,status,detail) VALUES(?,?,?,?,?)').run(slug,new Date().toISOString(),action,status,clean(detail,350))

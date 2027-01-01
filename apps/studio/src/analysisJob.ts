@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto'
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
+import {eligible} from './profile.ts'
 import {policy,preflight,nextStep,verdict} from './agentPolicy.ts'
 import {api} from './runner.ts'
 import {orchestrate} from './orchestrate.ts'
@@ -55,6 +56,9 @@ if(!isMainThread&&workerData?.analysisJob){
   })
   if(!allowed||Atomics.load(flag,0)){controller.abort();throw Error('Authorization expired')}
   const prompt=JSON.stringify({role:task.role,request:task.prompt,referenceData:inputs instanceof Map?Object.fromEntries(inputs):inputs})
+  if(workerData.publicOnly&&!eligible('공개',[{host:task.host,role:task.role,prompt}],process.env.ACX_ANALYSIS_HOSTS??'codex,claude')){
+   controller.abort();throw Error('Data classification required')
+  }
   if(prompt.length>24000){controller.abort();throw Error('Context limit')}
   if(plan.paired&&plan.tasks.slice(0,2).some(t=>t.id===task.id)){
    try{
@@ -71,7 +75,9 @@ if(!isMainThread&&workerData?.analysisJob){
  parentPort!.postMessage({waiting,status:waiting?'waiting':result.status,answers:Object.values(result.tasks).map(t=>({id:t.id,status:t.status,output:t.output}))})
 }
 
-export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal,authorize:()=>boolean=()=>true){
+export function supervise(root:string,slug:string,raw:unknown,approval:string,signal:AbortSignal,authorize?:()=>boolean){
+ const publicOnly=authorize!==undefined
+ authorize??=()=>true
  const {id}=checked(root,slug,raw)
  if(id!==approval||signal.aborted)throw Error('승인 범위가 변경됐습니다.')
  if(!authorize())throw Error('권한 만료')
@@ -91,7 +97,7 @@ export function supervise(root:string,slug:string,raw:unknown,approval:string,si
  const flag=new Int32Array(new SharedArrayBuffer(4))
  signal.addEventListener('abort',()=>Atomics.store(flag,0,1),{once:true})
  return new Promise<any>((resolve,reject)=>{
-  const w=new Worker(new URL(import.meta.url),{workerData:{analysisJob:true,id,root,slug,raw,flag},execArgv:[]})
+  const w=new Worker(new URL(import.meta.url),{workerData:{analysisJob:true,publicOnly,id,root,slug,raw,flag},execArgv:[]})
   let result:any
   w.on('message',r=>{
    if(typeof r?.authorize==='string'){

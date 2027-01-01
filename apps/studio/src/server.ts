@@ -4,6 +4,7 @@ import {hostReport} from './hostReport.ts'
 import {checked,supervise,jobHistory} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
+import {eligible} from './profile.ts'
 import http from 'node:http'
 import https from 'node:https'
 import {TLSSocket} from 'node:tls'
@@ -90,12 +91,14 @@ export function snapshotSink(res:http.ServerResponse){
  }
 }
 
-export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string,editor=false,dev=false,remote?:Remote){
+export function studio(dir:string,diagnostics=false,enabled=false,storage?:string,initialSlug?:string,editor=false,dev=false,remote?:Remote,analysisRequested=false){
  if(editor&&!enabled)throw Error('--editor requires --control')
  if(dev&&!editor)throw Error('--dev-tools requires --editor')
  let busy=false
  const root=fs.realpathSync(dir)
- const supervisor=control(root,enabled,storage)
+ const analysisOnly=analysisRequested&&process.env.ACX_ASSISTANT==='1'&&!remote&&!enabled&&!editor&&!dev
+ const analysisAccess=()=>(analysisOnly||!!tools)&&!!supervisor.log
+ const supervisor=control(root,enabled,storage,analysisOnly)
  if(!fs.statSync(root).isDirectory())throw Error('Invalid workspace')
  const tools=dev?devTools(root):undefined
  const team=localTeam({onAudit:supervisor.log?.audit})
@@ -108,7 +111,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
  const metrics=createMetrics()
  const workspaceId=createHash('sha256').update(root).digest('hex')
  let data:any,stop:(()=>void)|undefined
- const proactive=!!supervisor.log&&process.env.ACX_BACKGROUND_REVIEW==='1'
+ const proactive=enabled&&!!supervisor.log&&process.env.ACX_BACKGROUND_REVIEW==='1'
  let evidence=''
  function publish(value:any){
   if(proactive&&value.freshness==='live'){
@@ -187,15 +190,17 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     return json(result)
    }
    if(url==='/v1/assistant/analysis'){
-    if(!owner||tls||!tools||!supervisor.log||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('analysis')
+    if(!owner||tls||!analysisAccess()||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('analysis')
     let raw=''
     req.setEncoding('utf8')
     for await(const chunk of req){raw+=chunk;if(raw.length>65536)return json({error:'요청 한도 초과'},413)}
-    const {action,slug,plan,id}=JSON.parse(raw)
+    const {action,slug,plan,id,classification}=JSON.parse(raw)
     if(team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('analysis')
     if(action==='stop'){job?.abort();return json({status:'진행 중인 호출 이후 중지 요청'})}
     if(job)return json({error:'이미 실행 중입니다.'},409)
     const info=checked(root,slug,plan)
+    const allowed=()=>eligible(classification,info.plan.tasks,process.env.ACX_ANALYSIS_HOSTS??'codex,claude')
+    if(!allowed())return denied('classification')
     if(action==='inspect'){
      jobs.set(member.id,{id:info.id,expires:Date.now()+300000})
      return json(info)
@@ -203,11 +208,12 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     const prev=jobs.get(member.id)
     if(action!=='send'||!prev||prev.id!==id||prev.expires<Date.now()||id!==info.id)return denied('analysis')
     jobs.delete(member.id)
+    supervisor.log!.audit(member.id,'analysis','approved-public')
     job=new AbortController()
     const local=job
     res.once('close',()=>local.abort())
     try{return json(await supervise(root,slug,plan,id,job.signal,()=>
-     !local.signal.aborted&&team.authenticate(req.headers.cookie,fingerprint)===member&&team.roleIn(member,workspaceId)==='owner'&&process.env.ACX_ASSISTANT==='1'))}
+     allowed()&&!local.signal.aborted&&team.authenticate(req.headers.cookie,fingerprint)===member&&team.roleIn(member,workspaceId)==='owner'&&process.env.ACX_ASSISTANT==='1'))}
     catch{return json({error:'중복 요청 또는 결과 미확정 · 원장을 확인하세요.'},409)}
     finally{job=undefined}
    }
@@ -279,7 +285,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'Method'},405)
    }
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({...(owner&&process.env.ACX_ASSISTANT==='1'?{assistant:true,workspaceId,integration:!!tools&&process.env.ACX_TRUSTED_INTEGRATION==='1'}:{}),role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({...(owner&&process.env.ACX_ASSISTANT==='1'?{assistant:true,analysis:!tls&&analysisAccess(),workspaceId,integration:!!tools&&process.env.ACX_TRUSTED_INTEGRATION==='1'}:{}),role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
    if(url==='/v1/dev-tools'){
     // Owner-only, local opt-in: the request names one fixed action and never a command.
     if(!owner||!tools)return denied('dev-tools')

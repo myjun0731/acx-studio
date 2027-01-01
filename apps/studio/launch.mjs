@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import os from 'node:os'
+import {profile} from './src/profile.ts'
 import path from 'node:path'
 import {fork,spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
@@ -52,9 +53,9 @@ export async function openBrowser(url) {
 }
 
 async function worker() {
-  const [{root,control,task,base,id,editor,devTools}]=await once(process,'message')
+  const [{root,control,task,base,id,editor,devTools,analysis}]=await once(process,'message')
   const {studio}=await import('./src/server.ts')
-  const {server,ticket,busy}=studio(root,false,control,undefined,task?.slug,editor,devTools)
+  const {server,ticket,busy}=studio(root,false,control,undefined,task?.slug,editor,devTools,undefined,analysis===true)
   const marker=path.join(base,id+'.run')
   let last=Date.now(),connected=0
   server.on('request',(req,res)=>{
@@ -88,15 +89,23 @@ async function worker() {
 
 export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.cwd()}={}) {
   if(argv.includes('--help')) return [
+    'open --profile=view|assistant|analysis|development|delegated',
     'open [--project PATH | --recent N] [--task SLUG --request TEXT --host codex|claude] [--control [--editor [--dev-tools]]]',
     'list | restore-recent | forget N | clear | running | stop ID',
     'Recent numbers start at 1. Browser is read-only unless --control is requested.',
     '--dev-tools adds owner-only Git status/diff, test and TypeScript diagnostics with fixed commands.'
   ]
+  const mode=profile(argv)
+  if(mode)argv=argv.filter(a=>!a.startsWith('--profile='))
   const {values:v,positionals}=parseArgs({args:argv,allowPositionals:true,options:{
     project:{type:'string'},host:{type:'string'},recent:{type:'string'},
     task:{type:'string'},request:{type:'string'},control:{type:'boolean'},editor:{type:'boolean'},'dev-tools':{type:'boolean'}
   }})
+  if(mode){
+   v.control=mode.control
+   v.editor=mode.editor
+   v['dev-tools']=mode.editor
+  }
   const devTools=!!v['dev-tools']
   if(devTools&&!(v.editor&&v.control)) throw Error('개발 도구는 신뢰하는 프로젝트에서 --control --editor --dev-tools 옵션을 함께 사용하세요.')
   const [action='open',arg]=positionals
@@ -148,7 +157,7 @@ export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.
     }
   }
   const id=randomUUID()
-  const child=fork(file,['--worker'],{cwd:dir,detached:true,windowsHide:true,stdio:['ignore','ignore','ignore','ipc'],execArgv:[]})
+  const child=fork(file,['--worker'],{cwd:dir,env:mode?{...process.env,ACX_ASSISTANT:mode.assistant?'1':'0',ACX_BACKGROUND_REVIEW:'0',ACX_TRUSTED_INTEGRATION:'0'}:process.env,detached:true,windowsHide:true,stdio:['ignore','ignore','ignore','ipc'],execArgv:[]})
   let ready
   try{
     ready=await new Promise((resolve,reject)=>{
@@ -156,7 +165,7 @@ export async function launch(argv,{base=stateDir(),open=openBrowser,cwd=process.
       child.once('error',reject)
       child.once('exit',()=>{clearTimeout(timer);reject(Error('서버 시작 실패'))})
       child.once('message',msg=>{clearTimeout(timer);msg.error?reject(Error(msg.error)):resolve(msg)})
-      child.send({id,base,root,control:!!v.control,editor:!!v.editor,devTools,task})
+      child.send({id,base,root,analysis:mode?.analysis,control:!!v.control,editor:!!v.editor,devTools,task})
     })
     let authenticated=false
     child.on('message',msg=>{if(msg.authenticated) authenticated=true})
