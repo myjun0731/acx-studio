@@ -4,7 +4,7 @@ name: checks
 # locally only: the harness needs the Windows Git shell setup of AGENTS.md, and the term file is not in this repository.
 on:
   push:
-    branches: [main, feature/studio-5, feature/studio-6]
+    branches: [main, feature/studio-5, feature/studio-6, feature/studio-7]
   pull_request:
   workflow_dispatch:
 
@@ -76,6 +76,11 @@ jobs:
           ref: 550b40f9767d3b1cf2ce599af0a48e8db76fa163
           path: .test-v5
           persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: 2db72edd6f206dd62cc20a8f9e1410bd49d3d732
+          path: .test-v6
+          persist-credentials: false
       - run: python -B scripts/studio_v5_contract.py
       - name: Check Studio API, upgrade and browser flows
         working-directory: apps/studio
@@ -83,6 +88,7 @@ jobs:
           npm ci --ignore-scripts
           npm run build
           npm test
+          ACX_ASSISTANT=1 node tests/roundtrip.mjs ../../.test-v6
           ACX_ASSISTANT=1 node tests/roundtrip.mjs ../../.test-v4
           ACX_ASSISTANT=1 node tests/roundtrip.mjs ../../.test-v3 ../../.test-v4 ../../.test-v5
           node tests/assistant-browser.mjs
@@ -139,6 +145,8 @@ jobs:
           node tests/dashboard.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/assistant-browser.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/vault-ports.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tests/browser-editor.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
