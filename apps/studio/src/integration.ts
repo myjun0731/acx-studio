@@ -1,4 +1,5 @@
-// Explicit local operator actions. Never invoked by browser routes.
+// Local operator actions. Browser entry additionally requires trusted project opt-in.
+import {childEnv} from './devtools.ts'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -16,7 +17,14 @@ function clean(dir:string,includeIgnored=false){
  const status=git(dir,'status','--porcelain','--untracked-files=all',...(includeIgnored?['--ignored']:[]))
  if(status)throw Error('Uncommitted or unmanaged files in '+dir)
 }
-export function integrate(root:string,action:string,ids:string[],token=''){
+export function integrate(root:string,action:string,ids:string[],token='',minimal=false){
+ const common=fs.realpathSync(git(root,'rev-parse','--path-format=absolute','--git-common-dir'))
+ const lock=path.join(common,'acx-integration.lock')
+ fs.writeFileSync(lock,String(process.pid),{flag:'wx',mode:0o600})
+ try{return perform(root,action,ids,token,minimal)}
+ finally{fs.unlinkSync(lock)}
+}
+function perform(root:string,action:string,ids:string[],token:string,minimal:boolean){
  root=fs.realpathSync.native(root)
  const repo=(...args:string[])=>git(root,...args)
  if(path.relative(root,fs.realpathSync.native(repo('rev-parse','--show-toplevel'))))throw Error('Repository root required')
@@ -50,7 +58,7 @@ export function integrate(root:string,action:string,ids:string[],token=''){
  const record=JSON.parse(fs.readFileSync(receipt,'utf8'))
  const {head,base,ref,tips}=record
  if(![head,base,...tips].every(x=>typeof x==='string'&&/^[a-f0-9]{40,64}$/.test(x)))throw Error('Invalid receipt')
- if(action==='status')return {...record,candidate,integrated:current()===head,exists:fs.existsSync(candidate)}
+ if(action==='status')return {...record,candidate,integrated:current()===head,exists:fs.existsSync(candidate),changes:repo('diff','--no-ext-diff','--no-textconv','--stat',base,head)}
  function intact(){
   const shared=(dir:string)=>fs.realpathSync(git(dir,'rev-parse','--path-format=absolute','--git-common-dir'))
   if(path.relative(shared(root),shared(candidate)))throw Error('Candidate belongs to another repository')
@@ -75,7 +83,7 @@ export function integrate(root:string,action:string,ids:string[],token=''){
   if(token!==head)throw Error('Review the candidate and confirm HEAD before running its tests')
   save({...record,passed:false})
   if(guard.check(candidate,suite==='default'?'node --test':'node --test '+suite).decision!=='allow')throw Error('Test command requires approval or was denied')
-  const env={...process.env}
+  const env=minimal?childEnv():{...process.env}
   delete env.NODE_TEST_CONTEXT
   delete env.NODE_OPTIONS
   const result=spawnSync(process.execPath,['--test','--test-reporter=tap',...(suite==='default'?[]:[suite])],{cwd:candidate,env,windowsHide:true,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024})

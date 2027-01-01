@@ -1,3 +1,4 @@
+import {Worker as OperatorWorker} from 'node:worker_threads'
 import {checked,supervise} from './analysisJob.ts'
 import {registered,query as queryProject} from './portfolio.ts'
 import {observe,readSnapshot} from './observer.ts'
@@ -148,6 +149,23 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     team.audit(member,action,'denied')
     return json({error:'현재 역할에는 권한이 없습니다.'},403)
    }
+   if(url==='/v1/assistant/integrate'){
+    if(!owner||tls||!tools||!supervisor.log||process.env.ACX_TRUSTED_INTEGRATION!=='1'||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('integration')
+    let raw=''
+    req.setEncoding('utf8')
+    for await(const chunk of req){raw+=chunk;if(raw.length>2048)return json({error:'한도'},413)}
+    const {action,ids,token}=JSON.parse(raw)
+    if(!['prepare','status','test','test-files','merge','cleanup'].includes(action)||!Array.isArray(ids)||!ids.every(v=>typeof v==='string')||typeof token!=='string'||team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('integration')
+    supervisor.log.audit(member.id,'integration-'+action,'start')
+    const result=await new Promise<any>(resolve=>{
+     const worker=new OperatorWorker(new URL('./operator.ts',import.meta.url),{workerData:{root,action,ids,token},execArgv:[]})
+     worker.once('message',resolve);worker.once('error',()=>resolve(null));worker.once('exit',()=>resolve(null))
+    })
+    team.audit(member,'integration-'+action,result?'ok':'error')
+    if(!result)return json({error:'잠금, 작업 트리, 테스트와 승인 지문을 확인하세요.'},409)
+    if(team.authenticate(req.headers.cookie,fingerprint)!==member)return denied('integration')
+    return json(result)
+   }
    if(url==='/v1/assistant/analysis'){
     if(!owner||tls||!tools||!supervisor.log||req.method!=='POST'||req.headers.origin!==origin||req.headers['x-studio']!=='control')return denied('analysis')
     let raw=''
@@ -230,7 +248,7 @@ export function studio(dir:string,diagnostics=false,enabled=false,storage?:strin
     }
     return json({error:'Method'},405)
    }
-   if(url==='/v1/capabilities'&&req.method==='GET')return json({...(owner&&process.env.ACX_ASSISTANT==='1'?{assistant:true}:{}),role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
+   if(url==='/v1/capabilities'&&req.method==='GET')return json({...(owner&&process.env.ACX_ASSISTANT==='1'?{assistant:true,integration:!!tools&&process.env.ACX_TRUSTED_INTEGRATION==='1'}:{}),role,enabled:enabled&&role!=='viewer',editor:owner&&editor,devTools:owner&&!!tools})
    if(url==='/v1/dev-tools'){
     // Owner-only, local opt-in: the request names one fixed action and never a command.
     if(!owner||!tools)return denied('dev-tools')

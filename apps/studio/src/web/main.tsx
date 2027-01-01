@@ -6,6 +6,7 @@ import {useSnapshot,type Run} from './workspaceData';
 import { StrictMode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createRoot } from 'react-dom/client';
+import Integration from './Integration'
 import Assistant from './Assistant'
 import Tools from './Tools';
 import {lazy,Suspense} from 'react';
@@ -108,6 +109,7 @@ function StatusRing({ totals, fallback }: { totals: Record<string, unknown>; fal
 }
 
 function App() {
+  const [integration,enableIntegration]=useState(false)
   const [assistant,enableAssistant]=useState(false)
   const [isOwner,setOwner]=useState(false)
   const [editorEnabled,enableEditor] = useState(false)
@@ -115,7 +117,7 @@ function App() {
   useEffect(()=>{
     const ac=new AbortController()
     fetch('/v1/capabilities',{signal:ac.signal}).then(res=>res.json())
-      .then(v=>{setOwner(v.role==='owner');enableAssistant(v.assistant===true);enableEditor(v.editor===true);enableDevTools(v.editor===true&&v.devTools===true)}).catch(()=>{})
+      .then(v=>{setOwner(v.role==='owner');enableAssistant(v.assistant===true);enableIntegration(v.integration===true);enableEditor(v.editor===true);enableDevTools(v.editor===true&&v.devTools===true)}).catch(()=>{})
     return ()=>ac.abort()
   },[])
   const { data, error, conn, reload } = useSnapshot();
@@ -316,6 +318,7 @@ function App() {
           )}
 
           {editorEnabled && <Suspense fallback={<p>편집기 준비 중…</p>}><Editor/></Suspense>}
+          {devToolsEnabled&&integration&&isOwner&&<Integration/>}
           {devToolsEnabled && <AgentPlan key={assistant?run?.slug:undefined} assistant={assistant} slug={run?.slug}/>}
           {devToolsEnabled && <Suspense fallback={<p>개발 도구 준비 중…</p>}><DevTools/></Suspense>}
           {run && (
